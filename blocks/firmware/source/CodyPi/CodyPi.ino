@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include <stdlib.h>
 #include <Wire.h>
+#include "CodyAirReader.h"
+#include "I2A_Light_Sensor_v1.h"
 #include <avr/wdt.h>
 // #include "CodyNick/I2A_display_v2.h"
 // #include "CodyNick/I2A_Buzzer_joystick_v1_0.h"
@@ -12,11 +14,11 @@
 #include <I2A_PIR_v1_0.h>
 #include <I2A_RFID_v1_2.h>
 #include <I2A_RGB_MAT_v1.h>
-#include <I2A_Soil_Moisture_v1_1.h>
+#include "I2A_Soil_Moisture_v1_1.h"
 #include <I2A_WiFi_IoT_v2.h>
 
 // ---------- Version ----------
-const char CODYPI_VERSION[] = "1.19.7"; //2000ms delay commented in setup()::check Joystick functionality
+const char CODYPI_VERSION[] = "1.19.11"; //2000ms delay commented in setup()::check Joystick functionality
 
 // ---------- Config ----------
 const uint8_t PKT_LEN   = 20; // 4 bytes header + 16 bytes payload
@@ -59,6 +61,7 @@ uint8_t readCalibratedCjpJoystick();
 void setup() {
   Serial.begin(115200);       // Command channel
 
+  init_Light_Sensor(1);
   Wire_Begin();               // Shared I2C init for CodyNick chain gadgets
   init_Soil_Moisture(0);      // Stand-alone soil moisture sensor init (index 0)
   seven_segment_init_V2(0);   // Stand-alone 7-seg init (index 0)
@@ -213,6 +216,58 @@ void handleSerialPackets() {
             }
             if (printable) write_to_sevensegment_Text_V2(text, rxBuf[11]-'0');
           }
+          continue;
+        }
+
+        // DFPlayer I2C bridge: at most five bytes; browser manages long waits.
+        if (memcmp(rxBuf, "CN@@DF@@", 8) == 0) {
+#if defined(WIRE_HAS_TIMEOUT)
+          Wire.setWireTimeout(25000UL, true); Wire.clearWireTimeoutFlag();
+#endif
+          if (rxBuf[8] == 'B') {
+            const uint8_t count = Wire.requestFrom((uint8_t)16, (uint8_t)1);
+            const int value = count == 1 && Wire.available() ? Wire.read() : -1;
+            writeFixedTextResponse("CN@@DF@@B", 9, value == 255 ? "1" : value == 0 ? "0" : "ERR", 11);
+          } else {
+            uint8_t bytes[5]; const uint8_t count = rxBuf[9] - '0';
+            bool valid = rxBuf[8] == 'W' && count >= 1 && count <= 5;
+            for (uint8_t i=0; valid && i<count; i++) {
+              uint8_t value=0;
+              for(uint8_t j=0;j<2;j++) {
+                const char c=rxBuf[10+i*2+j];
+                const int digit=c>='0'&&c<='9'?c-'0':c>='A'&&c<='F'?c-'A'+10:-1;
+                if(digit<0){valid=false;break;} value=(value<<4)|digit;
+              }
+              bytes[i]=value;
+            }
+            if(valid){Wire.beginTransmission((uint8_t)16);Wire.write(bytes,count);valid=Wire.endTransmission()==0;}
+            writeFixedTextResponse("CN@@DF@@", 8, valid ? "OK" : "ERR", 12);
+          }
+          continue;
+        }
+
+        // Air Temp/Hum shares a validated four-byte reading at I2C 98.
+        if (memcmp(rxBuf, "CN@@AIRT@@", 10) == 0 || memcmp(rxBuf, "CN@@AIRH@@", 10) == 0) {
+          const bool humidityRequest = memcmp(rxBuf, "CN@@AIRH@@", 10) == 0;
+          float temperature, humidity; char value[11];
+          if (readAirTH(temperature, humidity)) dtostrf(humidityRequest ? humidity : temperature, 1, 1, value);
+          else strcpy(value, "ERR");
+          writeFixedTextResponse(humidityRequest ? "CN@@AIRH@@" : "CN@@AIRT@@", 10, value, 10);
+          continue;
+        }
+
+        // Stand-alone Light Sensor: logical device 1, I2C address 103.
+        if (memcmp(rxBuf, "CN@@LIGHT@@", 11) == 0) {
+          // The supplied library caches for one second, including its initial value.
+          while (millis() <= 1000) delay(1);
+          const float intensity = get_Light_Sensor_value(1);
+          char value[10];
+          if (!(intensity >= 0.0 && intensity <= 100.0)) {
+            strcpy(value, "ERR");
+          } else {
+            dtostrf(intensity, 1, 1, value);
+          }
+          writeFixedTextResponse("CN@@LIGHT@@", 11, value, 9);
           continue;
         }
 

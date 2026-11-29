@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.32 — Soil Moisture ID104
+
+Use only Soil Moisture I2C ID104 (0x68), with CodyPi 1.19.11. Missing, timed-out or invalid soil gadget readings return zero without stopping the program. Keep existing Blocks/Python APIs and soil simulation. Retain all earlier cumulative features. Physical CJP/gadget validation remains pending.
+
 CodyNick 3.21.1-ai.31 — Toolbox action appearance
 
 Polish toolbox actions with larger rounded buttons, comfortable padding, clear hover/pressed/focus states, and a pink primary Make a Block action. Generate Python and similar actions use a coordinated pale teal appearance. Retain all My Blocks functionality, prior gadgets and Demo projects. Firmware remains CodyPi 1.19.10.

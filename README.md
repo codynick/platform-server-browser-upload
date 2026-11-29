@@ -1,15 +1,17 @@
-# CodyNick Portal 3.21.1-ai.31
+# CodyNick Portal 3.21.1-ai.32
 
-Add General > My Blocks > Make a Block for reusable command stacks with Number, Text and Boolean inputs. Custom blocks support nested calls, local parameters, rename/edit/reorder, duplication, native undo/redo, project save/load and published viewer rendering. Generate async browser Python and transfer it explicitly to the Python editor. Hardware/Simulation targets remain on the blocks inside the definition. Stop interrupts calls and loops; recursion is limited to 32 frames. Retain all prior gadgets, audio and Demo projects. Firmware remains CodyPi 1.19.10.
+Use only Soil Moisture I2C ID104 (0x68), with CodyPi 1.19.11. Missing, timed-out or invalid soil gadget readings return zero without stopping the program. Keep existing Blocks/Python APIs and soil simulation. Retain all earlier cumulative features. Physical CJP/gadget validation remains pending.
+
+Add General > My Blocks > Make a Block for reusable command stacks with Number, Text and Boolean inputs. Custom blocks support nested calls, local parameters, rename/edit/reorder, duplication, native undo/redo, project save/load and published viewer rendering. Generate async browser Python and transfer it explicitly to the Python editor. Hardware/Simulation targets remain on the blocks inside the definition. Stop interrupts calls and loops; recursion is limited to 32 frames. Retain all prior gadgets, audio and Demo projects. Firmware remains CodyPi 1.19.11.
 
 See [My Blocks guide](blocks/MY_BLOCKS.md).
 
 DFPlayer now supports prerecorded phrases, numbers, emotions, playback controls
 and real-audio simulation. Four new paired examples are under Demo. Hardware
-requires bundled CodyPi 1.19.10. See blocks/examples/DFPLAYER_EXAMPLES.md.
+requires bundled CodyPi 1.19.11. See blocks/examples/DFPLAYER_EXAMPLES.md.
 
 Air Temp/Hum also provides temperature and humidity blocks, with mist spray and
-heater simulation assets. Hardware requires bundled CodyPi firmware 1.19.10.
+heater simulation assets. Hardware requires bundled CodyPi firmware 1.19.11.
 
 The five earlier welcome projects are also available in Examples > Demo, each with Simulation and
 Hardware versions and matching Blocks/Python. See blocks/examples/WELCOME_DEMOS.md.
@@ -20,7 +22,7 @@ a light toward the marked sensing point increases the measured percentage.
 Below the photo are the intensity label, numeric box and progress bar.
 All earlier editor, RGB LED, display and branded-block improvements are retained.
 
-CodyPi 1.19.10 is bundled for Sound Player, Light Sensor and Air Temp/Hum hardware.
+CodyPi 1.19.11 is bundled for Sound Player, Light Sensor and Air Temp/Hum hardware.
 Reconnect the CJP and accept its firmware update. Simulation needs no board.
 
 Cumulative hardware block update: number/variable sockets, RGB LED naming, and
@@ -280,6 +282,11 @@ See [DFPlayer examples and mapping](blocks/examples/DFPLAYER_EXAMPLES.md) for th
 emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
+
+### 3.21.1-ai.32 — Soil Moisture ID104 and missing sensor zero
+
+Use only Soil Moisture I2C ID104 (0x68), with CodyPi 1.19.11. Missing, timed-out or invalid soil gadget readings return zero without stopping the program. Keep existing Blocks/Python APIs and soil simulation. Retain all earlier cumulative features. Physical CJP/gadget validation remains pending.
+
 
 ### 3.21.1-ai.31 — Toolbox action appearance
 

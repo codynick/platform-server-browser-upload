@@ -14,11 +14,11 @@
 #include <I2A_PIR_v1_0.h>
 #include <I2A_RFID_v1_2.h>
 #include <I2A_RGB_MAT_v1.h>
-#include <I2A_Soil_Moisture_v1_1.h>
+#include "I2A_Soil_Moisture_v1_1.h"
 #include <I2A_WiFi_IoT_v2.h>
 
 // ---------- Version ----------
-const char CODYPI_VERSION[] = "1.19.10"; //2000ms delay commented in setup()::check Joystick functionality
+const char CODYPI_VERSION[] = "1.19.11"; //2000ms delay commented in setup()::check Joystick functionality
 
 // ---------- Config ----------
 const uint8_t PKT_LEN   = 20; // 4 bytes header + 16 bytes payload

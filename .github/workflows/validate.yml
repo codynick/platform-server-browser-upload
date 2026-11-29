@@ -28,6 +28,7 @@ jobs:
           node blocks/tests/ui.cjs
           node blocks/tests/serial.cjs
           node blocks/tests/hardware-inputs.cjs
+          node blocks/tests/soil-id104.cjs
           node blocks/tests/seven-text.cjs
           node blocks/tests/editor-values.cjs
           node blocks/tests/rgb-colors.cjs

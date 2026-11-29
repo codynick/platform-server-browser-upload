@@ -44,3 +44,8 @@ Local compilation, protocol, simulator and mocked-upload tests passed. Physical
 CJP/display/USB and Android validation have not been performed. Website rollback
 does not downgrade an already-updated board; the older website's existing policy
 blocks newer board firmware.
+
+## 1.19.11: Soil Moisture ID104
+
+Use only Soil Moisture I2C ID104 (0x68), with CodyPi 1.19.11. Missing, timed-out or invalid soil gadget readings return zero without stopping the program. Keep existing Blocks/Python APIs and soil simulation. Retain all earlier cumulative features. Physical CJP/gadget validation remains pending.
+Controller firmware does not flash the soil gadget. Its firmware must already use ID104.
