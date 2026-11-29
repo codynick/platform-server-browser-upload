@@ -13,7 +13,7 @@
   let count=0;const supported=new Set([...HARDWARE_SPECS.map(s=>s.type),...BlockRuntime.types]);
   function walk(b,depth=0){if(!b)return;if(depth>150||++count>2000||!supported.has(b.type))throw Error('Invalid or unsupported block in project.');for(const input of Object.values(b.inputs||{})){walk(input.block,depth+1);walk(input.shadow,depth+1);}walk(b.next?.block,depth+1);}
   s.workspace.blocks.blocks.forEach(b=>walk(b));
-  const temporary=new B.Workspace();try{B.serialization.workspaces.load(s.workspace,temporary);}finally{temporary.dispose();}
+  const temporary=new B.Workspace();try{B.serialization.workspaces.load(s.workspace,temporary);window.CodyMyBlocks?.validate(temporary);}finally{temporary.dispose();}
   object(s.editor,'editor state');if(s.editor.publication!=null){object(s.editor.publication,'publication reference');if(!/^[A-Za-z0-9_-]{24}$/.test(s.editor.publication.id||''))throw Error('Invalid publication reference.');}object(s.editor.names,'design names');string(s.editor.names.blocks,120,'Blocks design name');string(s.editor.names.python,120,'Python design name');
   if(!['blocks','python'].includes(s.editor.language)||!['simulator','dashboard','sprites','ai'].includes(s.editor.space)||typeof s.editor.collapsed!=='boolean')throw Error('Invalid selected editor or space.');
   string(s.editor.help,4000,'example description');string(s.editor.console,60000,'Python console');
@@ -38,6 +38,7 @@
   return s;
  }
  function capture(){
+  window.CodyMyBlocks?.sync(window.codyWorkspace);
   const workspace=B.serialization.workspaces.save(window.codyWorkspace);workspace.blocks??={languageVersion:0,blocks:[]};delete workspace.codynick_live_scene;delete workspace.codynick_sprite_stage;
   const py=window.CodyPythonPilot?.exportProjectState()||{source:$('pythonSource').value,names:{blocks:$('designName').value,python:''},language:'blocks',help:$('pythonExampleHelp').textContent,console:$('pythonOutput').textContent,cursorStart:0,cursorEnd:0,scrollTop:0,scrollLeft:0};
   const {source,...editorState}=py;editorState.publication=window.CodyPublication?.reference()||null;const state=CodyLiveStore.read(),live={};for(const key of liveFields)live[key]=clone(state[key]);for(const w of Object.values(live.widgets)){delete w.inputAt;delete w.inputOwner;delete w.clicks;if(w.type==='button')w.value=false;}

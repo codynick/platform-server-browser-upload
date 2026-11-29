@@ -4,7 +4,18 @@
  class PythonBridge {
   constructor(router,store,signal){this.router=router;this.store=store;this.signal=signal;this.hardwareUsed=false;}
   async request(op,json){
-   this.signal.throwIfAborted();const a=this.parse(json);
+   this.signal.throwIfAborted();const a=this.parse(json,op==='block'?240000:8192);
+   if(op==='block'){
+    const spec=window.HARDWARE_SPECS.find(s=>s.type===a.type),extension=/^(dash_|stage_|ai_)/.test(a.type)&&window.BlockRuntime.types.includes(a.type);
+    if(!spec&&!extension)throw Error('Unsupported generated Python block');
+    const fields=a.fields||{},values=a.inputs||{};if(typeof fields!=='object'||Array.isArray(fields)||typeof values!=='object'||Array.isArray(values)||Object.keys(fields).length>64||Object.keys(values).length>64||typeof a.output!=='boolean')throw Error('Invalid generated Python block data');
+    if(spec){if(!['HARDWARE','SIMULATION'].includes(fields.TARGET||'HARDWARE'))throw Error('Invalid block target');if((fields.TARGET||'HARDWARE')==='HARDWARE')this.hardwareUsed=true;}
+    if(a.type.startsWith('stage_')&&!this.stageStarted){window.CodySpriteStage.beginRun();this.stageStarted=true;}
+    const runtime=this.atomicRuntime||=(new window.BlockRuntime(this.router,window.HARDWARE_SPECS));runtime.signal=this.signal;runtime.sources=new Set(['Python']);
+    runtime.input=async(b,name,fallback=0)=>{runtime.sources.add('Python');return Object.hasOwn(values,name)?values[name]:fallback;};
+    const block={type:a.type,id:'python-block',inputList:[],isEnabled:()=>true,getFieldValue:name=>Object.hasOwn(fields,name)?fields[name]:null,getInput:name=>Object.hasOwn(values,name)?{}:null,getNextBlock:()=>null,getInputTargetBlock:()=>null};
+    const value=a.output?await runtime.value(block):await runtime.chain(block);return JSON.stringify(value??null);
+   }
    if(op==='ai')return JSON.stringify(await window.CodyAI.command(a.action,a.args||{},this.signal));
    if(op==='dashboard'){if(a.action==='image_selected')return JSON.stringify(!!window.CodyAIWorkbench?.browseSelected?.(a.name));return JSON.stringify(this.store.dashboard(a.action==='clicked'?'dash_button_clicked':a.action==='pressed'?'dash_button_pressed':'dash_read',{NAME:String(a.name||'Value')}));}
    if(op==='sprite'){

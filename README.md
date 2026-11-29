@@ -1,4 +1,8 @@
-# CodyNick Portal 3.21.1-ai.29
+# CodyNick Portal 3.21.1-ai.31
+
+Add General > My Blocks > Make a Block for reusable command stacks with Number, Text and Boolean inputs. Custom blocks support nested calls, local parameters, rename/edit/reorder, duplication, native undo/redo, project save/load and published viewer rendering. Generate async browser Python and transfer it explicitly to the Python editor. Hardware/Simulation targets remain on the blocks inside the definition. Stop interrupts calls and loops; recursion is limited to 32 frames. Retain all prior gadgets, audio and Demo projects. Firmware remains CodyPi 1.19.10.
+
+See [My Blocks guide](blocks/MY_BLOCKS.md).
 
 DFPlayer now supports prerecorded phrases, numbers, emotions, playback controls
 and real-audio simulation. Four new paired examples are under Demo. Hardware
@@ -276,6 +280,14 @@ See [DFPlayer examples and mapping](blocks/examples/DFPLAYER_EXAMPLES.md) for th
 emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
+
+### 3.21.1-ai.31 — Toolbox action appearance
+
+Polish toolbox actions with larger rounded buttons, comfortable padding, clear hover/pressed/focus states, and a pink primary Make a Block action. Generate Python and similar actions use a coordinated pale teal appearance. Retain all My Blocks functionality, prior gadgets and Demo projects. Firmware remains CodyPi 1.19.10.
+
+### 3.21.1-ai.30 — My Blocks
+
+Add General > My Blocks > Make a Block for reusable command stacks with Number, Text and Boolean inputs. Custom blocks support nested calls, local parameters, rename/edit/reorder, duplication, native undo/redo, project save/load and published viewer rendering. Generate async browser Python and transfer it explicitly to the Python editor. Hardware/Simulation targets remain on the blocks inside the definition. Stop interrupts calls and loops; recursion is limited to 32 frames. Retain all prior gadgets, audio and Demo projects. Firmware remains CodyPi 1.19.10.
 
 ### 3.21.1-ai.29 — DFPlayer recorded-audio simulation and examples
 

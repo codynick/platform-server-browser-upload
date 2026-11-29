@@ -71,7 +71,7 @@
   const previousGroup=B.Events.getGroup();B.Events.setGroup(true);
   let copy;
   B.Events.disable();
-  try{copy=B.serialization.blocks.append(data.blockState,workspace);}catch(error){B.Events.setGroup(previousGroup);throw error;}finally{B.Events.enable();}
+  try{copy=B.serialization.blocks.append(data.blockState,workspace);window.CodyMyBlocks?.sync(workspace);}catch(error){B.Events.setGroup(previousGroup);throw error;}finally{B.Events.enable();}
   const session=active={copy,workspace,previousGroup,origin:point,dragger:null};
   document.addEventListener('pointerdown',onPlace,true);
   document.addEventListener('keydown',onKey,true);

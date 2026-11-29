@@ -246,6 +246,7 @@ function renderDynamicBlock(block) {
 }
 
 function generatePython() {
+  if(workspace.getAllBlocks(false).some(b=>window.CodyMyBlocks?.TYPES.includes(b.type)))return window.CodyMyBlocksPython.generate(workspace);
   const allBlocks = workspace.getAllBlocks(false);
   const usesStage = allBlocks.some(block => block.type.startsWith('sprite_'));
   const topBlocks = workspace.getTopBlocks(true);
@@ -305,6 +306,8 @@ function generatePython() {
 }
 
 function viewPython() {
+  if(workspace.getAllBlocks(false).some(b=>window.CodyMyBlocks?.TYPES.includes(b.type))){try{const code=window.CodyMyBlocksPython.generate(workspace);document.getElementById('pythonPreview').textContent=code;document.getElementById('pythonModal').classList.add('open');window.CodyMyBlocksPython.previewButton(code);}catch(error){window.alert(error.message);}return;}
+  document.getElementById('myBlocksUsePython')?.setAttribute('hidden','');
   const mixed=workspace.getAllBlocks(false).some(b=>b.getFieldValue('TARGET')==='SIMULATION'||b.type.startsWith('dash_')||b.type.startsWith('stage_')||b.type.startsWith('ai_'));
   const code = mixed?'# This Live program uses browser AI/sprites/simulation/dashboard targets.\n# A single Python hardware script cannot represent its routing.\n# Run the blocks using the Live runtime.':updatePythonPreview(true);
   document.getElementById('pythonPreview').textContent = code;

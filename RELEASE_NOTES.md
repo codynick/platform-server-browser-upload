@@ -1,3 +1,11 @@
+CodyNick 3.21.1-ai.31 — Toolbox action appearance
+
+Polish toolbox actions with larger rounded buttons, comfortable padding, clear hover/pressed/focus states, and a pink primary Make a Block action. Generate Python and similar actions use a coordinated pale teal appearance. Retain all My Blocks functionality, prior gadgets and Demo projects. Firmware remains CodyPi 1.19.10.
+
+CodyNick 3.21.1-ai.30 — My Blocks
+
+Add General > My Blocks > Make a Block for reusable command stacks with Number, Text and Boolean inputs. Custom blocks support nested calls, local parameters, rename/edit/reorder, duplication, native undo/redo, project save/load and published viewer rendering. Generate async browser Python and transfer it explicitly to the Python editor. Hardware/Simulation targets remain on the blocks inside the definition. Stop interrupts calls and loops; recursion is limited to 32 frames. Retain all prior gadgets, audio and Demo projects. Firmware remains CodyPi 1.19.10.
+
 CodyNick 3.21.1-ai.29 — DFPlayer recorded-audio simulation and examples
 
 Add DFPlayer sound-player blocks and Python APIs with Hardware/Simulation targets, recorded-audio playback and signed/two-decimal number sequencing matching the supplied gadget firmware. Include 838 selected recordings with explicitly named emotion files, a speaker gadget, playback status/progress/volume and four paired Demo projects. Exclude Hafez and folder 16 voice recordings. CodyPi 1.19.10 adds a short I2C bridge; browser-managed waits remain interruptible. Retain every prior cumulative feature. Physical gadget validation remains pending.

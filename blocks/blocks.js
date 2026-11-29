@@ -238,6 +238,7 @@ function buildToolbox() {
         colour: '#00838f',
         contents: [makeBlock('cn_timer_value'), makeBlock('cn_timer_reset')]
       },
+      {kind:'category',name:'My Blocks',colour:'#cf4e9a',custom:'CODY_MY_BLOCKS'},
       {
         kind: 'category',
         name: 'Variables',
@@ -280,7 +281,7 @@ for(const [colour,types] of Object.entries(categoryColours))for(const type of ty
 for(const type of new Set([...specs.map(spec=>spec.type),...BlockRuntime.types])){const def=B.Blocks[type];if(!def?.init)continue;const init=def.init;def.init=function(){init.call(this);this.setInputsInline(true);};}
 const workspace=B.inject('blocklyDiv',{toolbox:buildToolbox(),media:'/blocks/vendor/blockly/media/',renderer:'zelos',theme:CodyNickTheme,trashcan:true,move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:32,length:3,colour:'#dbeafe',snap:true},zoom:{controls:true,wheel:true,startScale:.72,maxScale:2.2,minScale:.35,scaleSpeed:1.12}});
 const runtime=new BlockRuntime(new LiveRouter(new CjpHardware(window.CJP),window.CodyLiveStore),specs,(kind,id)=>workspace.highlightBlock(id));
-window.codyWorkspace=workspace;
+window.codyWorkspace=workspace;window.CodyMyBlocks?.install(workspace);
 for(const mode of ['general','hardware','dashboard','sprites','ai'])$(mode+'ToolboxTab').onclick=()=>{toolboxMode=mode;workspace.updateToolbox(buildToolbox());for(const name of ['general','hardware','dashboard','sprites','ai'])$(name+'ToolboxTab').setAttribute('aria-selected',String(name===mode));$('toolboxWorkspace').setAttribute('aria-labelledby',mode+'ToolboxTab');B.svgResize(workspace);};
 $('toggleConsole').onclick=()=>{$('consoleModal').classList.add('open');};
 $('closeConsole').onclick=()=>{$('consoleModal').classList.remove('open');};
@@ -304,7 +305,7 @@ function status(s){$('workspaceStatus').textContent=s;}
 window.addEventListener('resize',()=>B.svgResize(workspace));
 function save(){/* Account work stays in memory until explicit server Save. */}
 workspace.addChangeListener(e=>{if(e.isUiEvent||loading)return;clearTimeout(saving);saving=setTimeout(save,600);});
-function load(data){if(window.blockProgramRunning)throw Error('Stop the program before loading.');const types=new Set([...specs.map(s=>s.type),...BlockRuntime.types]);const roots=data?.blocks?.blocks;if(!Array.isArray(roots))throw Error('Not a Blockly workspace file.');let count=0;function check(b,depth=0){if(!b)return;if(depth>150||++count>2000)throw Error('Project too large or deeply nested.');if(!types.has(b.type))throw Error('Unsupported block in project: '+b.type);for(const v of Object.values(b.inputs||{})){check(v.block,depth+1);check(v.shadow,depth+1);}check(b.next?.block,depth+1);}roots.forEach(b=>check(b));const previous=B.serialization.workspaces.save(workspace);loading=true;try{B.serialization.workspaces.load(data,workspace);for(const block of workspace.getAllBlocks(false))block.setInputsInline(true);}catch(e){B.serialization.workspaces.load(previous,workspace);throw e;}finally{loading=false;}save();B.svgResize(workspace);}
+function load(data){if(window.blockProgramRunning)throw Error('Stop the program before loading.');const types=new Set([...specs.map(s=>s.type),...BlockRuntime.types]);const roots=data?.blocks?.blocks;if(!Array.isArray(roots))throw Error('Not a Blockly workspace file.');let count=0;function check(b,depth=0){if(!b)return;if(depth>150||++count>2000)throw Error('Project too large or deeply nested.');if(!types.has(b.type))throw Error('Unsupported block in project: '+b.type);for(const v of Object.values(b.inputs||{})){check(v.block,depth+1);check(v.shadow,depth+1);}check(b.next?.block,depth+1);}roots.forEach(b=>check(b));const previous=B.serialization.workspaces.save(workspace);loading=true;try{B.serialization.workspaces.load(data,workspace);window.CodyMyBlocks?.validate(workspace);window.CodyMyBlocks?.sync(workspace);for(const block of workspace.getAllBlocks(false))block.setInputsInline(true);}catch(e){B.serialization.workspaces.load(previous,workspace);throw e;}finally{loading=false;}save();B.svgResize(workspace);}
 const number=n=>({type:'math_number',fields:{NUM:n}}),str=s=>({type:'text',fields:{TEXT:s}}),hardware=(type,fields={})=>({type,fields}),wait=n=>({type:'cn_wait',inputs:{SECONDS:{block:number(n)}}});
 function sequence(...blocks){for(let i=0;i<blocks.length-1;i++)blocks[i].next={block:blocks[i+1]};return blocks[0];}
 function example(name){if(['sim-dashboard','mixed'].includes(name))return liveExample(name);let root;if(name==='blink')root={type:'cn_event_loop',x:60,y:50,inputs:{DO:{block:sequence(hardware('cn_rgb_matrix_set',{led:0,color:'#FF0000'}),wait(.5),hardware('cn_rgb_matrix_clear'),wait(.5))}}};
