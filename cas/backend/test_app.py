@@ -16,7 +16,7 @@ class Reply:
 class Tests(unittest.TestCase):
  def setUp(self):
   with m.database() as db:
-   for table in ['auth_meta','local_credentials','cas_identities','cas_pending','auth_attempts','account_bypass','login_confirmations','users','sessions','projects','logins','account_access','account_overrides','account_cooldowns','run_cooldowns','access_audit','run_limits']:db.execute('DELETE FROM '+table)
+   for table in ['platform_usernames','ldap_identities','auth_secrets','auth_meta','local_credentials','cas_identities','cas_pending','auth_attempts','account_bypass','login_confirmations','users','sessions','projects','logins','account_access','account_overrides','account_cooldowns','run_cooldowns','access_audit','run_limits']:db.execute('DELETE FROM '+table)
    cfg=dict(direct_enabled=True,cas_enabled=True,cas_base_url=m.CAS,cas_validate_url=m.VALIDATE,cas_logout_url=m.CAS_LOGOUT,cas_id_attribute=m.ID_ATTR,cas_name_attribute=m.NAME_ATTR,cas_email_attribute=m.EMAIL_ATTR)
    db.execute('UPDATE auth_settings SET body=?,revision=1 WHERE id=1',(json.dumps(cfg),))
    db.execute('UPDATE platform_defaults SET seconds=?,cooldown=?,revision=1 WHERE id=1',(m.DEFAULT_RUN_SECONDS,m.DEFAULT_COOLDOWN_SECONDS))

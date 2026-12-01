@@ -209,5 +209,23 @@ class LocalAuthTests(unittest.TestCase):
         cfg=result.json['settings'];cfg['cas_label']=' '
         self.assertEqual(self.call(self.super,'put','/api/superadmin/authentication',headers=self.sh,json=cfg).status_code,400)
 
+    def test_forms_preserve_origin_without_weakening_csrf(self):
+        for client,path in ((self.client,'/auth/login'),(self.client,'/superadmin/sign-in'),(self.super,'/auth/password')):
+            page=self.call(client,'get',path)
+            self.assertEqual(page.status_code,200)
+            self.assertEqual(page.headers['Referrer-Policy'],'same-origin')
+            self.assertIn(b'<meta name="referrer" content="same-origin">',page.data)
+        self.create()
+        response=self.signin(password='incorrect')
+        self.assertEqual(response.status_code,401)
+        self.assertEqual(response.headers['Referrer-Policy'],'same-origin')
+        for origin in ('null','https://attacker.example'):
+            page=self.call(self.client,'get','/auth/login')
+            csrf=re.search(rb'name="csrf" value="([^"]+)"',page.data)[1].decode()
+            response=self.call(self.client,'post','/auth/direct',headers={'Origin':origin},data=dict(identifier='person',password=PASSWORD,csrf=csrf))
+            self.assertEqual(response.status_code,403)
+        response=self.call(self.client,'get','/auth/callback?ticket=ST-example')
+        self.assertEqual(response.headers['Referrer-Policy'],'no-referrer')
+
 
 if __name__=='__main__':unittest.main()

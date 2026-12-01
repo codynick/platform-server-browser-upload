@@ -13,6 +13,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 SUPER_EMAIL = 'info@codynick.com'
 FORM_COOKIE = '__Host-codynick_form'
+from ldap_auth import LDAP_DEFAULTS, validate_ldap, register_ldap
 
 
 def email_key(value):
@@ -46,12 +47,16 @@ def initialize(db, defaults):
         'CREATE TABLE IF NOT EXISTS local_credentials(user_id TEXT PRIMARY KEY,username TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL)',
         'CREATE TABLE IF NOT EXISTS auth_meta(key TEXT PRIMARY KEY,value TEXT NOT NULL)',
         'CREATE TABLE IF NOT EXISTS cas_identities(authority TEXT NOT NULL,subject TEXT NOT NULL,user_id TEXT NOT NULL,PRIMARY KEY(authority,subject))',
+        'CREATE TABLE IF NOT EXISTS platform_usernames(username TEXT PRIMARY KEY,user_id TEXT UNIQUE NOT NULL)',
+        'CREATE TABLE IF NOT EXISTS ldap_identities(authority TEXT NOT NULL,subject TEXT NOT NULL,user_id TEXT NOT NULL,PRIMARY KEY(authority,subject))',
+        'CREATE TABLE IF NOT EXISTS auth_secrets(name TEXT PRIMARY KEY,value TEXT NOT NULL)',
         'CREATE TABLE IF NOT EXISTS cas_pending(browser TEXT PRIMARY KEY,body TEXT NOT NULL)',
         'CREATE TABLE IF NOT EXISTS auth_attempts(key TEXT PRIMARY KEY,failures INTEGER NOT NULL,until INTEGER NOT NULL)',
         'CREATE TABLE IF NOT EXISTS account_bypass(user_id TEXT PRIMARY KEY,bypass INTEGER NOT NULL DEFAULT 0)',
         "CREATE UNIQUE INDEX IF NOT EXISTS users_unique_email ON users(lower(trim(email))) WHERE trim(coalesce(email,''))<>''",
     ]
     for statement in statements: db.execute(statement)
+    db.execute('INSERT OR IGNORE INTO platform_usernames SELECT username,user_id FROM local_credentials')
     db.execute('INSERT OR IGNORE INTO auth_settings VALUES(1,?,1)', (json.dumps(defaults),))
     if not db.execute("SELECT 1 FROM auth_meta WHERE key='cas_seeded'").fetchone():
         db.execute('INSERT OR IGNORE INTO cas_identities SELECT ?,id,id FROM users', (defaults['cas_base_url'],))
@@ -65,7 +70,7 @@ def move_user(db, old, new):
             'account_cooldowns': ['user_id'], 'run_limits': ['user_id'], 'run_cooldowns': ['user_id'],
             'published_shares': ['owner'], 'example_package_revisions': ['actor'],
             'access_audit': ['actor', 'target'], 'cas_identities': ['user_id'],
-            'local_credentials': ['user_id'], 'account_bypass': ['user_id']}
+            'platform_usernames': ['user_id'], 'ldap_identities': ['user_id'], 'local_credentials': ['user_id'], 'account_bypass': ['user_id']}
     for table, columns in refs.items():
         if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone(): continue
         for column in columns:
@@ -106,6 +111,7 @@ class Authentication:
         self.database, self.authenticated, self.identity = database, authenticated, identity
         self.origin, self.cookie, self.ttl = origin, cookie, ttl
         with database() as db: initialize(db, defaults)
+        register_ldap(app, self)
         self.dummy = generate_password_hash(secrets.token_urlsafe(32))
 
         @app.get('/auth/login')
@@ -150,12 +156,18 @@ class Authentication:
         def write_settings():
             actor = self.require_super(True); data = request.get_json()
             if not isinstance(data, dict): abort(400)
-            try: validated = self.validate_settings(data)
+            data = dict(data); secret = data.pop('ldap_bind_password', '')
+            try:
+                self.validate_ldap_password(secret)
+                validated = self.validate_settings(data)
             except ValueError as exc: return jsonify(error=str(exc)), 400
             with database() as db:
                 db.execute('BEGIN IMMEDIATE')
                 row = db.execute('SELECT revision FROM auth_settings WHERE id=1').fetchone()
                 if type(data.get('revision')) is not int or data['revision'] != row['revision']: abort(409)
+                if validated['ldap_enabled'] and validated['ldap_auth_mode']=='search' and not (secret or self.ldap_password(db)):
+                    return jsonify(error='Enter the LDAP lookup-account password before enabling LDAP.'), 400
+                if secret: db.execute("INSERT INTO auth_secrets VALUES('ldap_bind_password',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", (secret,))
                 db.execute('UPDATE auth_settings SET body=?,revision=revision+1 WHERE id=1', (json.dumps(validated),))
                 # Invalidate in-flight CAS attempts when trust or enablement changes.
                 db.execute('DELETE FROM logins'); db.execute('DELETE FROM cas_pending')
@@ -178,12 +190,20 @@ class Authentication:
                 with database() as db:
                     db.execute('BEGIN IMMEDIATE')
                     row = db.execute('SELECT id FROM users WHERE lower(trim(email))=?', (email,)).fetchone()
+                    named=db.execute('SELECT user_id FROM platform_usernames WHERE username=?',(username,)).fetchone()
+                    if named:
+                        if row and named['user_id']!=row['id']: return jsonify(error='Username and email belong to different accounts.'),409
+                        if not row:
+                            row=db.execute('SELECT id,email FROM users WHERE id=?',(named['user_id'],)).fetchone()
+                            if row['email']: return jsonify(error='Use the existing account email.'),409
+                            db.execute('UPDATE users SET email=? WHERE id=?',(email,row['id']))
                     uid = row['id'] if row else 'local:' + secrets.token_hex(16)
                     if self.is_super(uid, db): abort(403)
                     if db.execute('SELECT 1 FROM local_credentials WHERE user_id=?', (uid,)).fetchone():
                         return jsonify(error='Local access already exists. Select the account and reset its password.'), 409
                     if not row: db.execute('INSERT INTO users VALUES(?,?,?)', (uid, name, email))
                     db.execute('INSERT INTO local_credentials VALUES(?,?,?)', (uid, username, hashed))
+                    db.execute('INSERT OR IGNORE INTO platform_usernames VALUES(?,?)',(username,uid))
                     audit(db, actor['user_id'], uid, 'local-access-created')
             except sqlite3.IntegrityError: return jsonify(error='Username or email already exists.'), 409
             return jsonify(id=uid, linked_existing=bool(row)), 201
@@ -206,10 +226,24 @@ class Authentication:
 
     def settings(self):
         with self.database() as db: row = db.execute('SELECT * FROM auth_settings WHERE id=1').fetchone()
-        return {**{'cas_label': 'CodyNick ID'}, **json.loads(row['body']), 'revision': row['revision']}
+        return {**LDAP_DEFAULTS, **{'cas_label': 'CodyNick ID'}, **json.loads(row['body']), 'revision': row['revision'], 'ldap_password_configured': bool(self.ldap_password())}
+
+    @staticmethod
+    def validate_ldap_password(value):
+        if not isinstance(value, str) or len(value) > 4096 or '\x00' in value:
+            raise ValueError('Invalid LDAP lookup password.')
+
+    def ldap_password(self, db=None):
+        if db is None:
+            with self.database() as con: return self.ldap_password(con)
+        row = db.execute("SELECT value FROM auth_secrets WHERE name='ldap_bind_password'").fetchone()
+        return row['value'] if row else ''
 
     def validate_settings(self, data):
+        data = dict(data)
+        data.pop('ldap_password_configured', None)
         keys = {'cas_label', 'direct_enabled', 'cas_enabled', 'cas_base_url', 'cas_validate_url', 'cas_logout_url', 'cas_id_attribute', 'cas_name_attribute', 'cas_email_attribute'}
+        keys |= set(LDAP_DEFAULTS)
         if set(data) != keys | {'revision'}: raise ValueError('Unexpected authentication fields.')
         if not isinstance(data['cas_label'], str) or not 1 <= len(data['cas_label'].strip()) <= 80 or any(ord(c) < 32 for c in data['cas_label']):
             raise ValueError('CAS display label must be 1–80 characters.')
@@ -224,6 +258,7 @@ class Authentication:
         for key in ('cas_id_attribute', 'cas_name_attribute', 'cas_email_attribute'):
             if not isinstance(data[key], str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]{0,127}', data[key]):
                 raise ValueError('Invalid CAS attribute name.')
+        validate_ldap(data)
         return {key: data[key].rstrip('/') if key.endswith('_url') else data[key] for key in keys}
 
     def is_super(self, uid, db=None):
@@ -242,11 +277,11 @@ class Authentication:
         if request.headers.get('Origin') != self.origin or not token or not secrets.compare_digest(token, request.form.get('csrf', '')):
             abort(403)
 
-    def page(self, recovery=False, password=False, error='', status=200):
+    def page(self, recovery=False, password=False, error='', status=200, ldap=False):
         token = secrets.token_urlsafe(32)
         from flask import make_response
         response = make_response(render_template_string(LOGIN, settings=self.settings(), recovery=recovery,
-                                 password=password, csrf=token, error=error), status)
+                                 password=password, ldap=ldap, csrf=token, error=error), status)
         response.set_cookie(FORM_COOKIE, token, secure=True, httponly=True, samesite='Strict', path='/', max_age=900)
         response.headers['Content-Security-Policy'] = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
         return response
@@ -314,18 +349,20 @@ class Authentication:
         return uid
 
 
-LOGIN = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CodyNick sign in</title>
+LOGIN = '''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="same-origin"><title>CodyNick sign in</title>
 <style>
 *{box-sizing:border-box}body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 15% 0%,#e5f7ff,transparent 55%),radial-gradient(ellipse at 100% 100%,#f2eaff,transparent 55%),#f5f7fc;color:#192d42;margin:0;min-height:100vh;padding:48px 20px}main{max-width:460px;margin:2vh auto;padding:36px;background:white;border:1px solid #dce5ef;border-radius:22px;box-shadow:0 18px 60px #253b5a12}.brand{display:block;text-align:center;margin:0 auto 28px}.brand img{display:block;width:100%;max-width:330px;height:auto;margin:auto}h1{font-size:25px;line-height:1.25;letter-spacing:-.5px;margin:0 0 24px;text-align:center}label{display:grid;gap:8px;margin:18px 0;font-size:14px;font-weight:650}input,button,a.button{font:inherit;padding:13px 15px;border:1px solid #b2c2d2;border-radius:10px}input{width:100%;min-width:0;color:#192d42;background:#fbfcff}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #9bdcff;outline-offset:3px}button,a.button{display:block;background:#126681;color:white;text-align:center;font-weight:650;text-decoration:none;cursor:pointer;transition:background .15s}button:hover,a.button:hover{background:#0b536a}a.button{background:#f4f9fc;color:#135c79;border-color:#b4d5e4}a.button:hover{background:#e7f4fb}button{width:100%;margin-top:24px}.error{color:#a12620;background:#fff1ee;border-radius:10px;padding:12px}a{color:#175da6}hr{border:0;border-top:1px solid #e2e9f1;margin:28px 0}main>p:last-child{text-align:center;font-size:14px;margin:26px 0 0}@media(max-width:480px){body{padding:24px 14px}main{padding:28px 22px;border-radius:18px}.brand{margin-bottom:24px}h1{font-size:23px}}
 </style>
-<main><a class="brand" href="/" aria-label="CodyNick home"><img src="/assets/codynick-logo.png" alt="CodyNick — Bridging Ideation to Creation" width="474" height="150"></a><h1>{{ 'Change password' if password else 'Superadmin sign in' if recovery else 'Sign in to CodyNick' }}</h1>
+<main><a class="brand" href="/" aria-label="CodyNick home"><img src="/assets/codynick-logo.png" alt="CodyNick — Bridging Ideation to Creation" width="474" height="150"></a><h1>{{ 'Change password' if password else 'Superadmin sign in' if recovery else settings.ldap_label if ldap else 'Sign in to CodyNick' }}</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-{% if password or recovery or settings.direct_enabled %}<form method="post" action="{{ '/auth/password' if password else '/superadmin/sign-in' if recovery else '/auth/direct' }}">
+{% if password or recovery or ldap or settings.direct_enabled %}<form method="post" action="{{ '/auth/password' if password else '/superadmin/sign-in' if recovery else '/auth/ldap' if ldap else '/auth/direct' }}">
 <input type="hidden" name="csrf" value="{{ csrf }}">
-{% if password %}<label>Current password<input type="password" name="current" autocomplete="current-password" required></label>{% else %}<label>Username or email<input name="identifier" autocomplete="username" maxlength="254" required></label>{% endif %}
-<label>{{ 'New password' if password else 'Password' }}<input type="password" name="password" autocomplete="{{ 'new-password' if password else 'current-password' }}" maxlength="256" {% if password %}minlength="12"{% endif %} required></label>
+{% if password %}<label>Current password<input type="password" name="current" autocomplete="current-password" required></label>{% else %}<label>{{ 'Username' if ldap and settings.ldap_auth_mode=='direct' else 'Username or email' }}<input name="identifier" autocomplete="username" maxlength="254" required></label>{% endif %}
+<label>{{ 'New password' if password else 'Password' }}<input type="password" name="password" autocomplete="{{ 'new-password' if password else 'current-password' }}" maxlength="{{ 1024 if ldap else 256 }}" {% if password %}minlength="12"{% endif %} required></label>
 {% if password %}<label>Confirm new password<input type="password" name="confirm" autocomplete="new-password" minlength="12" maxlength="256" required></label>{% endif %}
 <button>{{ 'Change password' if password else 'Sign in' }}</button></form>{% endif %}
-{% if not password and not recovery and settings.cas_enabled %}<hr><a class="button" href="/auth/cas">Sign in with {{ settings.cas_label }}</a>{% endif %}
-{% if not password and not recovery and not settings.cas_enabled and not settings.direct_enabled %}<p>Sign-in is currently disabled. Contact your administrator.</p>{% endif %}
+{% if not password and not recovery and not ldap and settings.cas_enabled %}<hr><a class="button" href="/auth/cas">Sign in with {{ settings.cas_label }}</a>{% endif %}
+{% if not password and not recovery and not ldap and settings.ldap_enabled %}<hr><a class="button" href="/auth/ldap">Sign in with {{ settings.ldap_label }}</a>{% endif %}
+{% if ldap %}<p><a href="/auth/login">Other sign-in methods</a></p>{% endif %}
+{% if not password and not recovery and not ldap and not settings.ldap_enabled and not settings.cas_enabled and not settings.direct_enabled %}<p>Sign-in is currently disabled. Contact your administrator.</p>{% endif %}
 <p><a href="/blocks/">Return to editor</a></p></main></html>'''

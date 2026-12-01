@@ -13,7 +13,7 @@
  const subscription=document.createElement('button');subscription.id='accountSubscription';subscription.textContent='Subscription';subscription.setAttribute('role','menuitem');subscription.setAttribute('aria-expanded','false');subscription.setAttribute('aria-controls','subscriptionStatus');
  const status=document.createElement('div');status.id='subscriptionStatus';status.hidden=true;status.className='subscription-status';status.setAttribute('role','status');
  const admin=document.createElement('a');admin.id='adminLink';admin.href='/admin/';admin.textContent='Admin Panel';admin.setAttribute('role','menuitem');admin.hidden=true;
- const passwordLink=document.createElement('a');passwordLink.href='/auth/password';passwordLink.textContent='Change password';passwordLink.setAttribute('role','menuitem');
+ const passwordLink=document.createElement('a');passwordLink.href='/auth/password';passwordLink.textContent='Change local password';passwordLink.setAttribute('role','menuitem');
  menu.append(subscription,status,admin,passwordLink,out);account.append(sign,menu);if(toolbar)toolbar.append(account);
  function closeMenu(focus=false){menu.hidden=true;sign.setAttribute('aria-expanded','false');if(focus)sign.focus();}
  sign.onclick=()=>{if(!user){if(confirm('Sign in? Unsaved changes will close.'))location.href='/auth/login';return;}menu.hidden=!menu.hidden;sign.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)subscription.focus();};

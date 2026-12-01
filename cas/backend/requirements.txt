@@ -13,3 +13,5 @@ packaging==26.3
 requests==2.34.2
 urllib3==2.8.0
 Werkzeug==3.1.9
+ldap3==2.9.1
+pyasn1==0.6.5

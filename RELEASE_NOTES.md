@@ -1,3 +1,19 @@
+CodyNick 3.21.1-ai.38 — LDAP username provisioning
+
+Add per-installation LDAP search/direct-bind modes and email/username matching. Direct bind supports a configurable escaped user DN template without a lookup account. Verified unmatched usernames automatically create ordinary platform users without invented email or local passwords; existing usernames retain ownership and privileges. Block LDAP admin/superadmin access and retain prior TLS, CSRF and library-permission fixes.
+
+CodyNick 3.21.1-ai.37 — LDAP dependency permissions
+
+Install LDAP dependencies with readable library permissions rather than the restrictive credential-file umask. Repair LDAP package permissions left by earlier patches so the unprivileged account service can import ldap3/pyasn1. Preserve private database/backup permissions and all existing authentication settings.
+
+CodyNick 3.21.1-ai.36 — Sign-in form origin fix
+
+Fix browser sign-in form rejection caused by the no-referrer policy suppressing Origin. Preserve same-origin form submission headers for direct, LDAP, password-change and superadmin recovery forms in both backend responses and Apache integration. Retain strict Origin/CSRF checks and CAS ticket privacy. Keep all ai.35 LDAP features and package the corrected local upgrade.
+
+CodyNick 3.21.1-ai.35 — Optional OpenLDAP sign-in
+
+Add optional OpenLDAP sign-in through a branded username/email and password page, with portal.codynick.com defaults. Superadmin controls directory settings, the protected lookup credential and connection tests. Link directory identities by stable ID and unique email while preserving projects, subscriptions and roles; keep superadmin recovery independent. Bundle pure-Python dependencies in the local upgrade ZIP. No LDAP user passwords are stored. Live end-user login and physical device validation remain pending.
+
 CodyNick 3.21.1-ai.34 — Branded sign-in and CAS label
 
 Brand login, recovery and password pages with the existing CodyNick logotype and a responsive styled card. Add a configurable CAS sign-in display label defaulting to CodyNick ID, rendering Sign in with CodyNick ID. Retain previous authentication settings, account ownership and permissions; package upgrades from ai.32/ai.33. Live server/device validation remains pending.

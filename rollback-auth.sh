@@ -9,7 +9,7 @@ read -r database < "$backup/database-path"
 webroot=/var/www/$domain
 systemctl stop codynick-cas
 cp -a "$backup/backend/." /opt/codynick-cas/
-for name in local_auth.py manage_auth.py; do [[ -e $backup/backend/$name ]] || rm -f -- "/opt/codynick-cas/$name"; done
+for name in local_auth.py ldap_auth.py manage_auth.py; do [[ -e $backup/backend/$name ]] || rm -f -- "/opt/codynick-cas/$name"; done
 cp -a "$backup/apache-sites/." /etc/apache2/sites-available/
 cp -a "$backup/web/." "$webroot/"
 for name in superadmin.html superadmin.js; do [[ -e $backup/web/admin/$name ]] || rm -f -- "$webroot/admin/$name"; done

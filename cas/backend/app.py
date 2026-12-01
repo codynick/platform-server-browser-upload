@@ -68,8 +68,8 @@ def headers(response):
 
     response.headers['Cache-Control'] = 'no-store'
     response.headers['X-Content-Type-Options'] = 'nosniff'
-    # Preserve Origin on the confirmation form POST; ticket URLs stay private.
-    response.headers['Referrer-Policy'] = 'same-origin' if request.path == '/auth/confirm' else 'no-referrer'
+    # Preserve Origin on same-origin form posts; CAS ticket URLs stay private.
+    response.headers['Referrer-Policy'] = 'same-origin' if request.path in {'/auth/login','/auth/direct','/auth/ldap','/auth/password','/auth/confirm','/superadmin/sign-in'} else 'no-referrer'
     return response
 
 @app.errorhandler(Exception)
@@ -365,8 +365,9 @@ def admin_users():
     with database() as db:
         rows=db.execute('SELECT * FROM users WHERE instr(lower(id),lower(?))>0 OR instr(lower(name),lower(?))>0 OR instr(lower(email),lower(?))>0 ORDER BY name,id LIMIT 100',(q,q,q)).fetchall()
     with database() as db:
-        locals_={r['user_id']:r['username'] for r in db.execute('SELECT user_id,username FROM local_credentials')}
-    return jsonify(users=[dict(row,username=locals_.get(row['id']),superadmin=auth.is_super(row['id']),access=access_for(row['id'])) for row in rows])
+        locals_={r['user_id']:r['username'] for r in db.execute('SELECT user_id,username FROM platform_usernames')}
+    with database() as db: local_ids={r[0] for r in db.execute('SELECT user_id FROM local_credentials')}
+    return jsonify(users=[dict(row,local_access=row['id'] in local_ids,username=locals_.get(row['id']),superadmin=auth.is_super(row['id']),access=access_for(row['id'])) for row in rows])
 
 @app.put('/api/admin/users/<path:uid>')
 def admin_update(uid):

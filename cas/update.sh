@@ -18,7 +18,7 @@ if [[ -z $domain ]]; then read -rp 'Existing website domain (e.g. ide.codynick.c
 domain=${domain,,}
 root=/var/www/$domain
 [[ -f $root/blocks/blocks.js ]] || { echo "Existing editor not found: $root"; exit 1; }
-for required in backend/local_auth.py manage_auth.py ../admin/superadmin.html ../admin/superadmin.js backend/app.py backend/sharing.py backend/example_packages.py frontend/accounts.js frontend/accounts.css ../sharing/index.html ../sharing/gallery.html ../sharing/editor.js; do
+for required in backend/local_auth.py backend/ldap_auth.py manage_auth.py ../admin/superadmin.html ../admin/superadmin.js backend/app.py backend/sharing.py backend/example_packages.py frontend/accounts.js frontend/accounts.css ../sharing/index.html ../sharing/gallery.html ../sharing/editor.js; do
  [[ -f $required ]] || { echo "Incomplete account/Community release: $required" >&2; exit 1; }
 done
 # Defaults allow unattended setup; environment overrides customize a new server.
@@ -107,9 +107,18 @@ PYCFG
 chmod 600 /etc/codynick-cas/config.json
 # Read root-only configuration here, not in the unprivileged bootstrap process.
 database=$(python3 -c 'import json; print(json.load(open("/etc/codynick-cas/config.json")).get("DATABASE","/var/lib/codynick-cas/projects.sqlite3"))')
-install -m 644 backend/app.py backend/sharing.py backend/example_packages.py backend/local_auth.py backend/requirements.txt bootstrap_admin.py manage_auth.py /opt/codynick-cas/
+install -m 644 backend/app.py backend/sharing.py backend/example_packages.py backend/local_auth.py backend/ldap_auth.py backend/requirements.txt bootstrap_admin.py manage_auth.py /opt/codynick-cas/
 python3 -m venv /opt/codynick-cas/venv
-/opt/codynick-cas/venv/bin/pip install -r /opt/codynick-cas/requirements.txt
+(umask 022; /opt/codynick-cas/venv/bin/pip install -r /opt/codynick-cas/requirements.txt)
+/opt/codynick-cas/venv/bin/python - <<'PYPERMS'
+from pathlib import Path
+import sysconfig
+base=Path(sysconfig.get_paths()['purelib'])
+for pattern in ('ldap3','pyasn1','ldap3-*.dist-info','pyasn1-*.dist-info'):
+ for root in base.glob(pattern):
+  for p in (root,*root.rglob('*')):
+   if not p.is_symlink():p.chmod(0o755 if p.is_dir() else 0o644)
+PYPERMS
 cat > /opt/codynick-cas/start.py <<'PY'
 import json,os
 with open('/etc/codynick-cas/config.json') as f:config=json.load(f)
@@ -155,6 +164,8 @@ for link in pathlib.Path('/etc/apache2/sites-enabled').glob('*'):
   # Refresh older integration settings as well as first-time installations.
   block=re.sub(r'\n # CodyNick CAS integration.*?</FilesMatch>\n', '', block, flags=re.S)
   block=re.sub(r'\n <Location "/auth/confirm">.*?</Location>\n', '', block, flags=re.S)
+  block=re.sub(r'\n <LocationMatch "\^/\(auth/\(login.*?</LocationMatch>\n', '', block, flags=re.S)
+  block=re.sub(r'\n # CodyNick form origin policy\n.*? # End CodyNick form origin policy\n', '', block, flags=re.S)
   # Preserve access logs without recording query strings (CAS tickets).
   block=re.sub(r'(^\s*CustomLog\s+\S+)\s+\S+.*$',r'\1 codynick_private',block,flags=re.M)
   settings='''
@@ -173,9 +184,9 @@ for link in pathlib.Path('/etc/apache2/sites-enabled').glob('*'):
  <FilesMatch "^(index\\.html|blocks\\.js|accounts\\.js)$">
   Header always set Cache-Control "no-store"
  </FilesMatch>
- <Location "/auth/confirm">
+ <LocationMatch "^/(auth/(login|direct|ldap|password|confirm)|superadmin/sign-in)$">
   Header always set Referrer-Policy "same-origin"
- </Location>
+ </LocationMatch>
 '''
   return block.replace('</VirtualHost>',settings+'\n</VirtualHost>')
  new=re.sub(r'<VirtualHost\b[^>]*>.*?</VirtualHost>',edit,s,flags=re.S|re.I)

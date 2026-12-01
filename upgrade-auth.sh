@@ -32,12 +32,15 @@ PY
 webroot=/var/www/$domain
 [[ -f $webroot/blocks/index.html && -f $webroot/VERSION ]] || { echo 'Existing website/version not found.'; exit 1; }
 version=$(tr -d '\r\n' < "$webroot/VERSION")
-[[ $version == 3.21.1-ai.32 || $version == 3.21.1-ai.33 || $version == 3.21.1-ai.34 ]] || { echo "This patch requires 3.21.1-ai.32, ai.33 or ai.34. Found $version. Nothing changed."; exit 1; }
+[[ $version == 3.21.1-ai.32 || $version == 3.21.1-ai.33 || $version == 3.21.1-ai.34 || $version == 3.21.1-ai.35 || $version == 3.21.1-ai.36 || $version == 3.21.1-ai.37 || $version == 3.21.1-ai.38 ]] || { echo "This patch requires 3.21.1-ai.32 through ai.38. Found $version. Nothing changed."; exit 1; }
 [[ -t 0 ]] || { echo 'Run in an interactive SSH terminal to establish the superadmin password.'; exit 1; }
 systemctl is-active --quiet codynick-cas || { echo 'Existing account service must be running before upgrade.'; exit 1; }
 
+deps_dir=$(mktemp -d /tmp/codynick-ldap-deps-XXXXXXXX)
+trap 'rm -rf -- "$deps_dir"' EXIT
+"$python" -m pip install --no-index --no-deps --find-links "$source_dir/wheels" --target "$deps_dir" -r "$source_dir/payload/cas/ldap-requirements.txt"
 echo 'Running isolated authentication, project and access-policy tests before changing the server...'
-(cd "$source_dir/payload/cas/backend" && "$python" -m unittest discover -p 'test_*.py' -q)
+(cd "$source_dir/payload/cas/backend" && PYTHONPATH="$deps_dir${PYTHONPATH:+:$PYTHONPATH}" "$python" -m unittest discover -p 'test_*.py' -q)
 python3 - "$database" <<'PY'
 import sqlite3,sys
 from contextlib import closing
@@ -73,7 +76,18 @@ with closing(sqlite3.connect(sys.argv[1])) as src, closing(sqlite3.connect(sys.a
 PY
 trap 'echo "Upgrade failed; restoring snapshot."; bash "$backup/rollback.sh"' ERR
 
-install -m 644 "$source_dir/payload/cas/backend/"{app.py,local_auth.py,sharing.py,example_packages.py} /opt/codynick-cas/
+install -m 644 "$source_dir/payload/cas/backend/"{app.py,local_auth.py,ldap_auth.py,sharing.py,example_packages.py} /opt/codynick-cas/
+(umask 022; "$python" -m pip install --no-index --no-deps --find-links "$source_dir/wheels" -r "$source_dir/payload/cas/ldap-requirements.txt")
+# Repair permissions if a prior patch installed these packages under umask 077.
+"$python" - <<'PYPERMS'
+from pathlib import Path
+import sysconfig
+base=Path(sysconfig.get_paths()['purelib'])
+for pattern in ('ldap3','pyasn1','ldap3-*.dist-info','pyasn1-*.dist-info'):
+ for root in base.glob(pattern):
+  for p in (root,*root.rglob('*')):
+   if not p.is_symlink():p.chmod(0o755 if p.is_dir() else 0o644)
+PYPERMS
 install -m 644 "$source_dir/payload/cas/manage_auth.py" /opt/codynick-cas/
 "$python" /opt/codynick-cas/manage_auth.py --bootstrap
 chown codynick-cas:codynick-cas "$database"
@@ -99,7 +113,9 @@ for link in Path('/etc/apache2/sites-enabled').glob('*'):
         # Replace only the dedicated recovery proxy lines, idempotently.
         block=re.sub(r'^\s*ProxyPass(?:Reverse)?\s+/superadmin/[^\n]*\n','',block,flags=re.M)
         proxy='\n ProxyPass /superadmin/ http://127.0.0.1:8791/superadmin/\n ProxyPassReverse /superadmin/ http://127.0.0.1:8791/superadmin/\n'
-        return block.replace('</VirtualHost>',proxy+'</VirtualHost>')
+        block=re.sub(r'\n # CodyNick form origin policy\n.*? # End CodyNick form origin policy\n','',block,flags=re.S)
+        form_policy='\n # CodyNick form origin policy\n <LocationMatch "^/(auth/(login|direct|ldap|password|confirm)|superadmin/sign-in)$">\n  Header always set Referrer-Policy "same-origin"\n </LocationMatch>\n # End CodyNick form origin policy\n'
+        return block.replace('</VirtualHost>',proxy+form_policy+'</VirtualHost>')
     updated=re.sub(r'<VirtualHost\b[^>]*>.*?</VirtualHost>',edit,s,flags=re.S|re.I)
     if updated!=s:p.write_text(updated)
 if not found:raise SystemExit('No exact HTTPS virtual host found for '+sys.argv[1])
@@ -113,3 +129,5 @@ curl --fail --silent --show-error --output /dev/null "https://$domain/superadmin
 trap - ERR
 printf '\nAuthentication upgrade complete.\nSign in: https://%s/auth/login\nSuperadmin: https://%s/superadmin/sign-in\nUsername: admin (or info@codynick.com); use the password you just chose.\nSettings: https://%s/admin/superadmin.html\nRollback: sudo bash %s/rollback.sh\n' "$domain" "$domain" "$domain" "$backup"
 echo 'CAS needs a live sign-in test. Close old editor tabs and reopen with Ctrl+F5.'
+
+echo 'LDAP defaults are prefilled but disabled. Enter the lookup-account password, test the connection, then enable LDAP in Authentication settings.'

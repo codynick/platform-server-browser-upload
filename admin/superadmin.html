@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CodyNick authentication settings</title><link rel="stylesheet" href="admin.css?v=3.21.1-ai.34"><script src="superadmin.js?v=3.21.1-ai.34" defer></script>
-<header><a href="/admin/">Accounts</a><h1>Authentication settings</h1><a href="/auth/password">Change my password</a><strong id="status" role="status">Checking access…</strong></header>
+<title>CodyNick authentication settings</title><link rel="stylesheet" href="admin.css?v=3.21.1-ai.38"><script src="superadmin.js?v=3.21.1-ai.38" defer></script>
+<header><a href="/admin/">Accounts</a><h1>Authentication settings</h1><a href="/auth/password">Change my local password</a><strong id="status" role="status">Checking access…</strong></header>
 <main hidden><form id="authentication" class="defaults-card">
 <h2>Sign-in methods</h2><label class="unlimited-choice"><input type="checkbox" id="direct_enabled">Enable direct username/email and password sign-in</label>
 <label class="unlimited-choice"><input type="checkbox" id="cas_enabled">Enable CAS sign-in</label>
@@ -12,4 +12,13 @@
 <label>Stable identity attribute<input id="cas_id_attribute" required></label><small>Use __principal__ for the CAS username.</small>
 <label>Name attribute<input id="cas_name_attribute" required></label><label>Email attribute<input id="cas_email_attribute" required></label>
 <p>CAS must supply a unique email. Register this installation's exact <code>/auth/callback</code> service URL with the CAS server.</p>
+<h2>LDAP directory</h2><label>Authentication mode<select id="ldap_auth_mode"><option value="search">Lookup account and user search</option><option value="direct">Direct user DN bind</option></select></label><label>Match platform accounts by<select id="ldap_match_by"><option value="email">Email</option><option value="username">Username (create ordinary users automatically)</option></select></label><label>User DN template<input id="ldap_user_dn" maxlength="1024" required></label><small>Direct bind example: uid={username},ou=people,dc=kherad,dc=internal. No lookup password is needed in direct mode. Username admin is blocked.</small><label class="unlimited-choice"><input type="checkbox" id="ldap_enabled">Enable LDAP sign-in</label>
+<label>Sign-in display label<input id="ldap_label" maxlength="80" required></label>
+<label>Secure server URL<input id="ldap_url" type="url" required></label>
+<label>User search base<input id="ldap_base" maxlength="1024" required></label>
+<label>Lookup account DN<input id="ldap_bind_dn" maxlength="1024" required></label>
+<label>Lookup account password<input id="ldap_bind_password" type="password" autocomplete="new-password" maxlength="4096"></label><small id="ldapPasswordStatus">Leave blank to keep the saved password.</small>
+<div class="defaults-fields"><label>Username attribute<input id="ldap_username_attribute" required></label><label>Email attribute<input id="ldap_email_attribute" required></label><label>Name attribute<input id="ldap_name_attribute" required></label><label>Permanent identity attribute<input id="ldap_identity_attribute" required></label></div>
+<p>LDAPS certificate validation is mandatory. Directory passwords are managed in your organization’s directory; local password resets do not change LDAP passwords.</p>
+<button id="testLdap" type="button">Test LDAP connection</button><p id="ldapTestStatus" role="status"></p>
 <button id="save">Save authentication settings</button></form></main></html>

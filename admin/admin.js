@@ -9,8 +9,8 @@
  function controls(){
   for(const id of ['defaultSeconds','defaultCooldown','saveDefaults'])$(id).disabled=busy||!isSuper;
   $('defaultsForm').hidden=!isSuper;$('authSettingsLink').hidden=!isSuper;
-  $('resetButton').disabled=busy||!selected||selected.superadmin||!selected.username;
-  $('localUsername').textContent=selected?(selected.superadmin?'Superadmin changes its own password.':selected.username?'Username: '+selected.username:'No local access yet. Create it above using this account email.'):'Select an account.';
+  $('resetButton').disabled=busy||!selected||selected.superadmin||!selected.local_access;
+  $('localUsername').textContent=selected?(selected.superadmin?'Superadmin changes its own password.':selected.local_access?'Username: '+selected.username:'No local access yet. Create it above using this account email.'):'Select an account.';
   $('bypassCooldown').disabled=busy||!selected||(!isSuper&&selected.superadmin);
   const disabled=!selected||busy||(!isSuper&&selected.superadmin),admin=$('role').value==='admin';
   $('role').disabled=disabled||!isSuper||selected?.superadmin;$('unlimited').checked=admin||userUnlimited;$('unlimited').disabled=disabled||admin;
