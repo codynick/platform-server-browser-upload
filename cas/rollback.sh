@@ -14,6 +14,18 @@ for base in opt etc; do
  rm -rf -- "/$base/codynick-cas"
  if [[ -d codynick-cas-$base ]]; then cp -a "codynick-cas-$base" "/$base/codynick-cas"; fi
 done
+if [[ -f database.sqlite3 && -f database-path ]]; then
+ read -r database < database-path
+ python3 - "$database" <<'PY'
+from pathlib import Path
+import shutil,sys
+p=Path(sys.argv[1])
+if not p.is_absolute():raise SystemExit('Invalid database restore path')
+for suffix in ('-wal','-shm'):Path(str(p)+suffix).unlink(missing_ok=True)
+shutil.copyfile('database.sqlite3',p)
+PY
+ chown codynick-cas:codynick-cas "$database"
+fi
 if [[ -f codynick-cas.service ]]; then
  cp -a codynick-cas.service /etc/systemd/system/
  systemctl daemon-reload
@@ -25,4 +37,4 @@ else
 fi
 apache2ctl configtest
 systemctl reload apache2
-echo 'Previous website/configuration restored. Private database retained; no accounts or projects deleted.'
+echo 'Previous website/configuration restored. If present, the pre-upgrade database snapshot was restored; later account/project changes are not retained.'

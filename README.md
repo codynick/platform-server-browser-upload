@@ -1,4 +1,6 @@
-# CodyNick Portal 3.21.1-ai.32
+# CodyNick Portal 3.21.1-ai.34
+
+Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
 Use only Soil Moisture I2C ID104 (0x68), with CodyPi 1.19.11. Missing, timed-out or invalid soil gadget readings return zero without stopping the program. Keep existing Blocks/Python APIs and soil simulation. Retain all earlier cumulative features. Physical CJP/gadget validation remains pending.
 
@@ -282,6 +284,14 @@ See [DFPlayer examples and mapping](blocks/examples/DFPLAYER_EXAMPLES.md) for th
 emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
+
+### 3.21.1-ai.34 — Branded sign-in and CAS label
+
+Brand login, recovery and password pages with the existing CodyNick logotype and a responsive styled card. Add a configurable CAS sign-in display label defaulting to CodyNick ID, rendering Sign in with CodyNick ID. Retain previous authentication settings, account ownership and permissions; package upgrades from ai.32/ai.33. Live server/device validation remains pending.
+
+### 3.21.1-ai.33 — Local accounts and configurable CAS
+
+Add direct username/email and password sign-in alongside CAS; persistent per-installation CAS settings; independent superadmin recovery login (ID 1); email-linked project ownership; audited local account creation/password resets; superadmin-only numeric limits and role changes; admin subscription, unlimited-runtime and cooldown-bypass controls. Include a targeted ai.32 upgrade ZIP workflow with backup, rollback and automated tests. LDAP is deferred; no mail service is required. Live server and physical device validation remain pending.
 
 ### 3.21.1-ai.32 — Soil Moisture ID104 and missing sensor zero
 

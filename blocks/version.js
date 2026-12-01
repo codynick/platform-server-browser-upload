@@ -1,3 +1,3 @@
 'use strict';
-window.CODYNICK_VERSION = '3.21.1-ai.32';
-window.CODYNICK_RELEASE_DATE = '2026-11-28';
+window.CODYNICK_VERSION = '3.21.1-ai.34';
+window.CODYNICK_RELEASE_DATE = '2026-11-29';

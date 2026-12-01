@@ -1,4 +1,4 @@
-import os,tempfile,unittest,time,re
+import os,tempfile,unittest,time,re,json
 from urllib.parse import urlsplit,parse_qs,urlencode
 from unittest.mock import patch
 fd,path=tempfile.mkstemp();os.close(fd)
@@ -16,13 +16,16 @@ class Reply:
 class Tests(unittest.TestCase):
  def setUp(self):
   with m.database() as db:
-   for table in ['login_confirmations','users','sessions','projects','logins','account_access','account_overrides','account_cooldowns','run_cooldowns','access_audit','run_limits']:db.execute('DELETE FROM '+table)
+   for table in ['auth_meta','local_credentials','cas_identities','cas_pending','auth_attempts','account_bypass','login_confirmations','users','sessions','projects','logins','account_access','account_overrides','account_cooldowns','run_cooldowns','access_audit','run_limits']:db.execute('DELETE FROM '+table)
+   cfg=dict(direct_enabled=True,cas_enabled=True,cas_base_url=m.CAS,cas_validate_url=m.VALIDATE,cas_logout_url=m.CAS_LOGOUT,cas_id_attribute=m.ID_ATTR,cas_name_attribute=m.NAME_ATTR,cas_email_attribute=m.EMAIL_ATTR)
+   db.execute('UPDATE auth_settings SET body=?,revision=1 WHERE id=1',(json.dumps(cfg),))
    db.execute('UPDATE platform_defaults SET seconds=?,cooldown=?,revision=1 WHERE id=1',(m.DEFAULT_RUN_SECONDS,m.DEFAULT_COOLDOWN_SECONDS))
   self.client=m.app.test_client()
  def user(self,client,uid):
   token='token-'+uid;csrf='csrf-'+uid
   with m.database() as db:
    db.execute('INSERT OR IGNORE INTO users VALUES(?,?,?)',(uid,uid,uid+'@test'))
+   if uid=='1':db.execute("INSERT OR REPLACE INTO auth_meta VALUES('superadmin','1')")
    db.execute('INSERT INTO sessions VALUES(?,?,?,?)',(m.digest(token),uid,csrf,int(time.time())+1000))
   client.set_cookie(m.COOKIE,token,domain='ide.codynick.com',secure=True)
   return {'Origin':m.ORIGIN,'X-CSRF-Token':csrf}
@@ -63,9 +66,9 @@ class Tests(unittest.TestCase):
    self.assertEqual(run.json['ready'],1017)
 
  def test_admin_dates_override_and_email(self):
-  headers=self.user(self.client,'admin')
+  headers=self.user(self.client,'1')
   self.user(m.app.test_client(),'learner')
-  with m.database() as db:db.execute("INSERT INTO account_access(user_id,role) VALUES('admin','admin')")
+  with m.database() as db:db.execute("INSERT INTO account_access(user_id,role) VALUES('1','admin')")
   payload=dict(role='user',seconds=9,cooldown=4,plan='Subscription',starts=2000,ends=3000,unlimited=False)
   def update():return self.call('put','/api/admin/users/learner',json=payload,headers=headers)
   with patch.object(m.time,'time',return_value=1000):
@@ -111,8 +114,8 @@ class Tests(unittest.TestCase):
    self.assertEqual(self.call('post','/api/run/start',json={},headers=headers).json['ready'],1020)
 
  def test_cooldown_admin_validation_and_older_payload(self):
-  headers=self.user(self.client,'admin');self.user(m.app.test_client(),'learner')
-  with m.database() as db:db.execute("INSERT INTO account_access(user_id,role) VALUES('admin','admin')")
+  headers=self.user(self.client,'1');self.user(m.app.test_client(),'learner')
+  with m.database() as db:db.execute("INSERT INTO account_access(user_id,role) VALUES('1','admin')")
   payload=dict(role='user',seconds=60,cooldown=10,plan='',starts=None,ends=None,unlimited=False)
   def save():return self.call('put','/api/admin/users/learner',json=payload,headers=headers)
   for invalid in [-1,True,1.5,86401]:
@@ -173,7 +176,7 @@ class Tests(unittest.TestCase):
   self.assertNotIn(m.COOKIE+'=',result.json['logout_url'])
   self.assertEqual(self.call('get','/api/projects').status_code,401)
  def begin(self):
-  response=self.call('get','/auth/login')
+  response=self.call('get','/auth/cas')
   self.assertEqual(response.status_code,302)
   service=parse_qs(urlsplit(response.location).query)['service'][0]
   self.assertEqual(service,m.ORIGIN+'/auth/callback')
@@ -218,8 +221,10 @@ class Tests(unittest.TestCase):
   self.assertEqual(result.status_code,502);self.assertNotIn(b'ST-secret',result.data)
   self.assertEqual(self.call('get','/auth/callback?ticket=ST-secret').status_code,403)
  def test_missing_id_attribute(self):
+  with m.database() as db:
+   cfg=m.auth.settings();cfg.pop('revision');cfg['cas_id_attribute']='missing';db.execute('UPDATE auth_settings SET body=? WHERE id=1',(json.dumps(cfg),))
   self.begin()
-  with patch.object(m,'ID_ATTR','missing'),patch.object(m.requests,'get',return_value=Reply()):
+  with patch.object(m.requests,'get',return_value=Reply()):
    self.assertEqual(self.call('get','/auth/callback?ticket=ST-test').status_code,502)
  def test_pending_login_expiry(self):
   self.begin()

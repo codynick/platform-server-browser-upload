@@ -13,14 +13,15 @@
  const subscription=document.createElement('button');subscription.id='accountSubscription';subscription.textContent='Subscription';subscription.setAttribute('role','menuitem');subscription.setAttribute('aria-expanded','false');subscription.setAttribute('aria-controls','subscriptionStatus');
  const status=document.createElement('div');status.id='subscriptionStatus';status.hidden=true;status.className='subscription-status';status.setAttribute('role','status');
  const admin=document.createElement('a');admin.id='adminLink';admin.href='/admin/';admin.textContent='Admin Panel';admin.setAttribute('role','menuitem');admin.hidden=true;
- menu.append(subscription,status,admin,out);account.append(sign,menu);if(toolbar)toolbar.append(account);
+ const passwordLink=document.createElement('a');passwordLink.href='/auth/password';passwordLink.textContent='Change password';passwordLink.setAttribute('role','menuitem');
+ menu.append(subscription,status,admin,passwordLink,out);account.append(sign,menu);if(toolbar)toolbar.append(account);
  function closeMenu(focus=false){menu.hidden=true;sign.setAttribute('aria-expanded','false');if(focus)sign.focus();}
  sign.onclick=()=>{if(!user){if(confirm('Sign in? Unsaved changes will close.'))location.href='/auth/login';return;}menu.hidden=!menu.hidden;sign.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)subscription.focus();};
  subscription.onclick=()=>{status.hidden=!status.hidden;subscription.setAttribute('aria-expanded',String(!status.hidden));};
  document.addEventListener('click',e=>{if(!account.contains(e.target))closeMenu();});
  account.addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeMenu(true);e.preventDefault();return;}
-  const items=[subscription,admin,out].filter(n=>!n.hidden),index=items.indexOf(document.activeElement);
+  const items=[subscription,admin,passwordLink,out].filter(n=>!n.hidden),index=items.indexOf(document.activeElement);
   if(!menu.hidden&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?items.length-1:e.key==='ArrowDown'?(index+1)%items.length:(index-1+items.length)%items.length;items[next].focus();}
  });
  account.addEventListener('keydown',e=>{if(e.key==='Tab')setTimeout(()=>{if(!account.contains(document.activeElement))closeMenu();},0);});
@@ -29,7 +30,7 @@
   sign.title=user?(user.name||user.user_id):'Sign in';
   if(user){sign.setAttribute('aria-haspopup','menu');sign.setAttribute('aria-expanded',String(!menu.hidden));sign.setAttribute('aria-controls','accountMenu');}
   else{closeMenu();sign.removeAttribute('aria-haspopup');sign.removeAttribute('aria-controls');}
-  admin.hidden=!user||access?.role!=='admin';out.hidden=!user;subscription.hidden=!user;
+  passwordLink.hidden=!user;admin.hidden=!user||access?.role!=='admin';out.hidden=!user;subscription.hidden=!user;
   const now=access?.server_time||Date.now()/1000;
   const text=access?.unlimited?'Unlimited':access?.subscribed?'Subscribed':access?.plan?(access.ends&&access.ends<=now?'Expired':access.starts>now?'Scheduled':'Free'):'Free';
   const strong=document.createElement('strong');strong.textContent=text;strong.className=['Subscribed','Unlimited'].includes(text)?'subscription-active':'subscription-inactive';status.replaceChildren(strong);

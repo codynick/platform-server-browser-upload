@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodyNick authentication settings</title><link rel="stylesheet" href="admin.css?v=3.21.1-ai.34"><script src="superadmin.js?v=3.21.1-ai.34" defer></script>
+<header><a href="/admin/">Accounts</a><h1>Authentication settings</h1><a href="/auth/password">Change my password</a><strong id="status" role="status">Checking access…</strong></header>
+<main hidden><form id="authentication" class="defaults-card">
+<h2>Sign-in methods</h2><label class="unlimited-choice"><input type="checkbox" id="direct_enabled">Enable direct username/email and password sign-in</label>
+<label class="unlimited-choice"><input type="checkbox" id="cas_enabled">Enable CAS sign-in</label>
+<p>Your recovery sign-in remains available independently of these switches.</p>
+<h2>CAS server</h2><label>Sign-in display label<input id="cas_label" maxlength="80" placeholder="CodyNick ID" required></label><small>The button displays “Sign in with” followed by this label.</small><label>Base URL<input id="cas_base_url" type="url" required></label>
+<label>Ticket validation URL<input id="cas_validate_url" type="url" required></label>
+<label>Logout URL<input id="cas_logout_url" type="url" required></label>
+<label>Stable identity attribute<input id="cas_id_attribute" required></label><small>Use __principal__ for the CAS username.</small>
+<label>Name attribute<input id="cas_name_attribute" required></label><label>Email attribute<input id="cas_email_attribute" required></label>
+<p>CAS must supply a unique email. Register this installation's exact <code>/auth/callback</code> service URL with the CAS server.</p>
+<button id="save">Save authentication settings</button></form></main></html>

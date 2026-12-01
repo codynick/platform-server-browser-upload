@@ -97,24 +97,29 @@ def authenticated(write=False):
 @app.get('/api/me')
 def me():
     user = identity()
-    return jsonify(user={k:user[k] for k in ('user_id','name','email')} if user else None, csrf=user['csrf'] if user else None, access=access_for(user['user_id']) if user else None)
+    return jsonify(user={k:user[k] for k in ('user_id','name','email')} if user else None, csrf=user['csrf'] if user else None, access=access_for(user['user_id']) if user else None, superadmin=auth.is_super(user['user_id']) if user else False)
 
-@app.get('/auth/login')
+@app.get('/auth/cas')
 def login():
+    cfg=auth.settings()
+    if not cfg['cas_enabled']: abort(403)
     state, browser = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     with database() as db:
         db.execute('DELETE FROM logins WHERE expires<? OR browser=?', (time.time(),digest(request.cookies.get('__Host-codynick_login',''))))
         db.execute('DELETE FROM login_confirmations WHERE expires<? OR token=?', (time.time(),digest(request.cookies.get(CONFIRM_COOKIE,''))))
         db.execute('DELETE FROM sessions WHERE expires<?', (time.time(),))
+        db.execute('DELETE FROM cas_pending WHERE browser NOT IN (SELECT browser FROM logins)')
+        db.execute('INSERT OR REPLACE INTO cas_pending VALUES(?,?)',(digest(browser),json.dumps(cfg)))
         db.execute('INSERT INTO logins VALUES(?,?,?)', (digest(state),digest(browser),int(time.time())+300))
     service = SERVICE_URL
-    response = redirect(CAS + '/login?' + urlencode({'service':service,'renew':'true'}))
+    response = redirect(cfg['cas_base_url'] + '/login?' + urlencode({'service':service,'renew':'true'}))
     response.delete_cookie(CONFIRM_COOKIE,secure=True,httponly=True,samesite='Lax',path='/')
     response.set_cookie('__Host-codynick_login', browser, secure=True, httponly=True, samesite='Lax', max_age=300, path='/')
     return response
 
 @app.get('/auth/callback')
 def callback():
+    if not auth.settings()['cas_enabled']: abort(403)
     tickets = request.args.getlist('ticket')
     ticket = tickets[0] if len(tickets)==1 else ''
     if set(request.args)-{'ticket'}: abort(400)
@@ -123,10 +128,12 @@ def callback():
     with database() as db:
         # DELETE RETURNING consumes login attempts atomically (SQLite >=3.35).
         pending = db.execute('DELETE FROM logins WHERE browser=? AND expires>? RETURNING state',(digest(browser),time.time())).fetchone()
-    if not pending: abort(403)
+        config_row=db.execute('DELETE FROM cas_pending WHERE browser=? RETURNING body',(digest(browser),)).fetchone()
+    if not pending or not config_row: abort(403)
+    cfg=json.loads(config_row['body'])
     service = SERVICE_URL
     try:
-        r = requests.get(VALIDATE, params={'service':service,'ticket':ticket,'renew':'true'},timeout=(5,10),allow_redirects=False,stream=True)
+        r = requests.get(cfg['cas_validate_url'], params={'service':service,'ticket':ticket,'renew':'true'},timeout=(5,10),allow_redirects=False,stream=True)
         try:
             r.raise_for_status()
             if r.status_code != 200: raise ValueError('Unexpected CAS status')
@@ -143,9 +150,9 @@ def callback():
         def attr(name):
             values = [node.text or '' for node in (attrs if attrs is not None else []) if node.tag.split('}')[-1]==name]
             return values[0].strip() if len(values)==1 else ''
-        uid = principal if ID_ATTR=='__principal__' else attr(ID_ATTR)
+        uid = principal if cfg['cas_id_attribute']=='__principal__' else attr(cfg['cas_id_attribute'])
         if not uid or len(uid)>255: raise ValueError('Missing stable ID')
-        name, email = attr(NAME_ATTR)[:255] or principal, attr(EMAIL_ATTR)[:320]
+        name, email = attr(cfg['cas_name_attribute'])[:255] or principal, attr(cfg['cas_email_attribute'])[:320]
     except Exception:
         abort(502)
     # With an exact CAS service URL, the callback cannot carry a unique state.
@@ -153,7 +160,9 @@ def callback():
     # prevents a substituted ticket from silently signing into another account.
     candidate, csrf = secrets.token_urlsafe(48), secrets.token_urlsafe(32)
     with database() as db:
-        db.execute('INSERT INTO users VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,email=excluded.email',(uid,name,email))
+        db.execute('BEGIN IMMEDIATE')
+        if db.execute('SELECT revision FROM auth_settings WHERE id=1').fetchone()[0]!=cfg['revision']:abort(403)
+        uid=auth.cas_account(db,cfg,uid,name,email)
         db.execute('DELETE FROM login_confirmations WHERE token=?',(digest(request.cookies.get(CONFIRM_COOKIE,'')),))
         db.execute('INSERT INTO login_confirmations VALUES(?,?,?,?)',(digest(candidate),uid,csrf,int(time.time())+120))
     response = redirect('/auth/confirm',code=303)
@@ -212,7 +221,7 @@ def logout():
         db.execute('DELETE FROM sessions WHERE token=?',(digest(request.cookies.get(COOKIE,'')),))
         db.execute('DELETE FROM login_confirmations WHERE token=?',(digest(request.cookies.get(CONFIRM_COOKIE,'')),))
         db.execute('DELETE FROM logins WHERE browser=?',(digest(request.cookies.get('__Host-codynick_login','')),))
-    response = jsonify(ok=True, logout_url=CAS_LOGOUT)
+    response = jsonify(ok=True, logout_url=auth.settings()['cas_logout_url'] if auth.settings()['cas_enabled'] else '/blocks/')
     response.delete_cookie(COOKIE,secure=True,httponly=True,samesite='Lax',path='/')
     response.delete_cookie(CONFIRM_COOKIE,secure=True,httponly=True,samesite='Lax',path='/')
     response.delete_cookie('__Host-codynick_login',secure=True,httponly=True,samesite='Lax',path='/')
@@ -293,6 +302,7 @@ def init_access():
         db.execute('CREATE TABLE IF NOT EXISTS account_cooldowns(user_id TEXT PRIMARY KEY,cooldown INTEGER NOT NULL)')
         db.execute('CREATE TABLE IF NOT EXISTS run_cooldowns(user_id TEXT PRIMARY KEY,token TEXT NOT NULL,cooldown INTEGER NOT NULL)')
         db.execute('CREATE TABLE IF NOT EXISTS account_overrides(user_id TEXT PRIMARY KEY,unlimited_override INTEGER NOT NULL DEFAULT 0)')
+        db.execute('CREATE TABLE IF NOT EXISTS account_bypass(user_id TEXT PRIMARY KEY,bypass INTEGER NOT NULL DEFAULT 0)')
         db.execute("INSERT OR IGNORE INTO account_overrides SELECT user_id,1 FROM account_access WHERE plan='Unlimited'")
 
 
@@ -315,6 +325,10 @@ def access_for(uid):
     data['unlimited']=data['role']=='admin' or bool(data.get('unlimited_override',0))
     data['subscribed']=data['unlimited'] or bool(data['plan'] and data['starts'] is not None and data['starts']<=now and (data['ends'] is None or now<data['ends']))
     data['ready']=run['ready'] if run and not data['subscribed'] else 0
+    with database() as db:
+        bypass=db.execute('SELECT bypass FROM account_bypass WHERE user_id=?',(uid,)).fetchone()
+    data['bypass_cooldown']=bool(bypass and bypass['bypass'])
+    if data['bypass_cooldown']: data['ready']=0
     data['server_time']=now
     return data
 
@@ -330,7 +344,7 @@ def admin_defaults():
 
 @app.put('/api/admin/defaults')
 def update_admin_defaults():
-    actor=admin_user(True);data=request.get_json()
+    actor=auth.require_super(True);data=request.get_json()
     if not isinstance(data,dict) or set(data)!={'seconds','cooldown','revision'}:abort(400)
     if type(data['seconds']) is not int or not 1<=data['seconds']<=86400:abort(400)
     if type(data['cooldown']) is not int or not 0<=data['cooldown']<=86400:abort(400)
@@ -350,28 +364,38 @@ def admin_users():
     q=request.args.get('q','')[:255]
     with database() as db:
         rows=db.execute('SELECT * FROM users WHERE instr(lower(id),lower(?))>0 OR instr(lower(name),lower(?))>0 OR instr(lower(email),lower(?))>0 ORDER BY name,id LIMIT 100',(q,q,q)).fetchall()
-    return jsonify(users=[dict(row,access=access_for(row['id'])) for row in rows])
+    with database() as db:
+        locals_={r['user_id']:r['username'] for r in db.execute('SELECT user_id,username FROM local_credentials')}
+    return jsonify(users=[dict(row,username=locals_.get(row['id']),superadmin=auth.is_super(row['id']),access=access_for(row['id'])) for row in rows])
 
 @app.put('/api/admin/users/<path:uid>')
 def admin_update(uid):
     actor=admin_user(True);d=request.get_json()
-    if not isinstance(d,dict) or set(d)-{'role','seconds','cooldown','plan','starts','ends','unlimited'} or not {'role','seconds','plan','starts','ends'}<=set(d):abort(400)
+    if not isinstance(d,dict) or set(d)-{'role','seconds','cooldown','plan','starts','ends','unlimited','bypass_cooldown'} or not {'role','seconds','plan','starts','ends'}<=set(d):abort(400)
     if 'cooldown' in d and (type(d['cooldown']) is not int or not 0<=d['cooldown']<=86400):abort(400)
     if 'unlimited' in d and type(d['unlimited']) is not bool:abort(400)
+    if 'bypass_cooldown' in d and type(d['bypass_cooldown']) is not bool:abort(400)
     if d['role'] not in ['admin','user'] or type(d['seconds']) is not int or not 1<=d['seconds']<=86400:abort(400)
     if not isinstance(d['plan'],str) or len(d['plan'])>80:abort(400)
     for k in ['starts','ends']:
         if d[k] is not None and (type(d[k]) is not int or not 0<=d[k]<=253402300799):abort(400)
     if d['plan'] and d['starts'] is None:abort(400)
     if d['ends'] is not None and (d['starts'] is None or d['ends']<=d['starts']):abort(400)
+    is_super=auth.is_super(actor['user_id'])
+    current=access_for(uid)
+    if auth.is_super(uid) and (not is_super or d['role']!='admin'):abort(403)
+    if not is_super and (d['role']!=current['role'] or d['seconds']!=current['seconds'] or ('cooldown' in d and d['cooldown']!=current['cooldown'])):abort(403)
     with database() as db:
         db.execute('BEGIN IMMEDIATE')
         if not db.execute('SELECT 1 FROM users WHERE id=?',(uid,)).fetchone():abort(404)
+        current=access_for(uid)
+        if not is_super and (d['role']!=current['role'] or d['seconds']!=current['seconds'] or ('cooldown' in d and d['cooldown']!=current['cooldown'])):abort(403)
         before=db.execute('SELECT * FROM account_access WHERE user_id=?',(uid,)).fetchone()
         if before and before['role']=='admin' and d['role']!='admin' and db.execute("SELECT count(*) FROM account_access WHERE role='admin'").fetchone()[0]<=1:abort(409)
         db.execute('INSERT INTO account_access(user_id,role,seconds,plan,starts,ends) VALUES(?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET role=excluded.role,seconds=excluded.seconds,plan=excluded.plan,starts=excluded.starts,ends=excluded.ends',(uid,d['role'],d['seconds'],d['plan'].strip(),d['starts'],d['ends']))
         db.execute('INSERT INTO account_overrides VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET unlimited_override=excluded.unlimited_override',(uid,int(d.get('unlimited',d['plan'].strip()=='Unlimited'))))
-        if 'cooldown' in d:db.execute('INSERT INTO account_cooldowns VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET cooldown=excluded.cooldown',(uid,d['cooldown']))
+        if 'bypass_cooldown' in d:db.execute('INSERT INTO account_bypass VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET bypass=excluded.bypass',(uid,int(d['bypass_cooldown'])))
+        if 'cooldown' in d and is_super:db.execute('INSERT INTO account_cooldowns VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET cooldown=excluded.cooldown',(uid,d['cooldown']))
         db.execute('INSERT INTO access_audit(actor,target,at,before_json,after_json) VALUES(?,?,?,?,?)',(actor['user_id'],uid,int(time.time()),json.dumps(dict(before) if before else {}),json.dumps(d)))
     return jsonify(access=access_for(uid))
 
@@ -392,11 +416,11 @@ def run_start():
     access=access_for(uid) if user else dict(runtime_defaults(),subscribed=False)
     now=time.time()
     if access['subscribed']:return jsonify(token=None,deadline=None,ready=0,server_time=now)
-    seconds=access['seconds'];cooldown=access['cooldown'];token=secrets.token_urlsafe(32)
+    seconds=access['seconds'];cooldown=0 if access.get('bypass_cooldown') else access['cooldown'];token=secrets.token_urlsafe(32)
     with database() as db:
         db.execute('BEGIN IMMEDIATE')
         previous=db.execute('SELECT ready FROM run_limits WHERE user_id=?',(uid,)).fetchone()
-        if previous and previous['ready']>now:return jsonify(error='Wait',ready=previous['ready'],server_time=now),429
+        if previous and previous['ready']>now and not access.get('bypass_cooldown'):return jsonify(error='Wait',ready=previous['ready'],server_time=now),429
         db.execute('INSERT INTO run_limits VALUES(?,?,?,?,?,0) ON CONFLICT(user_id) DO UPDATE SET token=excluded.token,deadline=excluded.deadline,ready=excluded.ready,seconds=excluded.seconds,finished=0',(uid,digest(token),now+seconds,now+seconds+cooldown,seconds))
         db.execute('INSERT INTO run_cooldowns VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET token=excluded.token,cooldown=excluded.cooldown',(uid,digest(token),cooldown))
     response=jsonify(token=token,deadline=now+seconds,ready=now+seconds+cooldown,server_time=now)
@@ -418,9 +442,10 @@ def run_finish():
         db.execute('BEGIN IMMEDIATE')
         row=db.execute('SELECT r.*,coalesce(c.cooldown,r.seconds) AS cooldown FROM run_limits r LEFT JOIN run_cooldowns c ON c.user_id=r.user_id AND c.token=r.token WHERE r.user_id=? AND r.token=?',(uid,digest(d['token']))).fetchone()
         if not row:abort(409)
-        ready=row['ready']
+        bypass=access_for(uid).get('bypass_cooldown',False) if user else False
+        ready=now if bypass else row['ready']
         if not row['finished']:
-            ready=min(now,row['deadline'])+row['cooldown']
+            ready=now if bypass else min(now,row['deadline'])+row['cooldown']
             db.execute('UPDATE run_limits SET ready=?,finished=1 WHERE user_id=?',(ready,uid))
     return jsonify(ready=ready,server_time=now)
 
@@ -433,3 +458,9 @@ register_sharing(app, database, authenticated, access_for, ORIGIN)
 # Versioned overrides for complete built-in example packages.
 from example_packages import register_example_packages
 register_example_packages(app, database, admin_user, ORIGIN)
+
+# Persistent login settings are initialized from deployment defaults only once.
+from local_auth import Authentication
+auth=Authentication(app,database,authenticated,identity,admin_user,ORIGIN,COOKIE,TTL,dict(
+    direct_enabled=True,cas_enabled=True,cas_label="CodyNick ID",cas_base_url=CAS,cas_validate_url=VALIDATE,
+    cas_logout_url=CAS_LOGOUT,cas_id_attribute=ID_ATTR,cas_name_attribute=NAME_ATTR,cas_email_attribute=EMAIL_ATTR))

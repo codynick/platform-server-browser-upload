@@ -6,8 +6,8 @@ m=test_app.m
 class DefaultsTests(unittest.TestCase):
     def setUp(self):
         test_app.Tests.setUp(self)
-        self.headers=test_app.Tests.user(self,self.client,'admin')
-        with m.database() as db:db.execute("INSERT INTO account_access(user_id,role) VALUES('admin','admin')")
+        self.headers=test_app.Tests.user(self,self.client,'1')
+        with m.database() as db:db.execute("INSERT INTO account_access(user_id,role) VALUES('1','admin')")
 
     def call(self,method,path,**kwargs):return getattr(self.client,method)(path,base_url=m.ORIGIN,**kwargs)
     def save(self,seconds=13,cooldown=2,revision=None):
@@ -44,7 +44,7 @@ class DefaultsTests(unittest.TestCase):
         self.save(20,0)
         self.assertEqual(m.access_for('custom')['seconds'],7);self.assertEqual(m.access_for('custom')['cooldown'],4)
         with patch.object(m.time,'time',return_value=1000):
-            self.assertTrue(m.access_for('subscriber')['subscribed']);self.assertTrue(m.access_for('admin')['unlimited'])
+            self.assertTrue(m.access_for('subscriber')['subscribed']);self.assertTrue(m.access_for('1')['unlimited'])
             unlimited=self.call('post','/api/run/start',headers=self.headers,json={});self.assertIsNone(unlimited.json['deadline'])
 
     def test_active_run_keeps_its_original_cooldown(self):
@@ -64,6 +64,6 @@ class DefaultsTests(unittest.TestCase):
         with patch.object(m,'DEFAULT_RUN_SECONDS',999),patch.object(m,'DEFAULT_COOLDOWN_SECONDS',999):m.init_access()
         self.assertEqual(m.runtime_defaults()['seconds'],9);self.assertEqual(m.runtime_defaults()['cooldown'],0)
         with m.database() as db:row=db.execute("SELECT * FROM access_audit WHERE target='_platform_defaults'").fetchone()
-        self.assertEqual(row['actor'],'admin');self.assertEqual(json.loads(row['after_json'])['seconds'],9)
+        self.assertEqual(row['actor'],'1');self.assertEqual(json.loads(row['after_json'])['seconds'],9)
 
 if __name__=='__main__':unittest.main()

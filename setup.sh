@@ -54,9 +54,7 @@ for required in cas/backend/example_packages.py assets/full-page-controls.js ass
  [[ -f $repo/$required ]] || { echo "Incomplete source package: $required" >&2; exit 1; }
 done
 
-# Resolve the first admin before replacing any website files.
-CODYNICK_ADMIN_ID=$(python3 "$repo/cas/bootstrap_admin.py" --select)
-export CODYNICK_ADMIN_ID
+# Local superadmin credentials are established by cas/update.sh.
 
 echo '[3/6] Creating/checking HTTP site'
 mkdir -p "$webroot"

@@ -18,7 +18,7 @@ if [[ -z $domain ]]; then read -rp 'Existing website domain (e.g. ide.codynick.c
 domain=${domain,,}
 root=/var/www/$domain
 [[ -f $root/blocks/blocks.js ]] || { echo "Existing editor not found: $root"; exit 1; }
-for required in backend/app.py backend/sharing.py backend/example_packages.py frontend/accounts.js frontend/accounts.css ../sharing/index.html ../sharing/gallery.html ../sharing/editor.js; do
+for required in backend/local_auth.py manage_auth.py ../admin/superadmin.html ../admin/superadmin.js backend/app.py backend/sharing.py backend/example_packages.py frontend/accounts.js frontend/accounts.css ../sharing/index.html ../sharing/gallery.html ../sharing/editor.js; do
  [[ -f $required ]] || { echo "Incomplete account/Community release: $required" >&2; exit 1; }
 done
 # Defaults allow unattended setup; environment overrides customize a new server.
@@ -42,7 +42,7 @@ if [[ ! -f /etc/codynick-cas/config.json && -t 0 ]]; then
  emailattr=${cas_input:-$emailattr}
 fi
 # Prompt before backups or deployment when no admin is configured.
-admin_id=$(python3 bootstrap_admin.py --select)
+# Local superadmin is provisioned with an interactive password below.
 
 apt-get -o DPkg::Lock::Timeout=600 update
 apt-get -o DPkg::Lock::Timeout=600 install -y python3-venv python3-pip apache2 curl
@@ -60,14 +60,22 @@ printf '%s\n' "$domain" > "$backup/domain"
 cp rollback.sh "$backup/rollback.sh"
 echo "Backup: $backup"
 trap 'echo "Update failed. Restoring previous deployment."; bash "$backup/rollback.sh"' ERR
+systemctl stop codynick-cas || true
 id codynick-cas >/dev/null 2>&1 || useradd --system --home-dir /var/lib/codynick-cas --shell /usr/sbin/nologin codynick-cas
 install -d -m 750 -o codynick-cas -g codynick-cas /var/lib/codynick-cas
 install -d -m 755 /opt/codynick-cas
 install -d -m 700 /etc/codynick-cas
-if [[ -f /var/lib/codynick-cas/projects.sqlite3 ]]; then
- python3 - "$backup/database.sqlite3" <<'PY'
+database=$(python3 - <<'PYDB'
+import json,pathlib
+p=pathlib.Path('/etc/codynick-cas/config.json')
+print(json.loads(p.read_text()).get('DATABASE','/var/lib/codynick-cas/projects.sqlite3') if p.exists() else '/var/lib/codynick-cas/projects.sqlite3')
+PYDB
+)
+printf '%s\n' "$database" > "$backup/database-path"
+if [[ -f $database ]]; then
+ python3 - "$database" "$backup/database.sqlite3" <<'PY'
 import sqlite3,sys
-with sqlite3.connect('/var/lib/codynick-cas/projects.sqlite3') as src, sqlite3.connect(sys.argv[1]) as dst:src.backup(dst)
+with sqlite3.connect(sys.argv[1]) as src, sqlite3.connect(sys.argv[2]) as dst:src.backup(dst)
 PY
 fi
 if [[ ! -f /etc/codynick-cas/config.json ]]; then
@@ -99,7 +107,7 @@ PYCFG
 chmod 600 /etc/codynick-cas/config.json
 # Read root-only configuration here, not in the unprivileged bootstrap process.
 database=$(python3 -c 'import json; print(json.load(open("/etc/codynick-cas/config.json")).get("DATABASE","/var/lib/codynick-cas/projects.sqlite3"))')
-install -m 644 backend/app.py backend/sharing.py backend/example_packages.py backend/requirements.txt bootstrap_admin.py /opt/codynick-cas/
+install -m 644 backend/app.py backend/sharing.py backend/example_packages.py backend/local_auth.py backend/requirements.txt bootstrap_admin.py manage_auth.py /opt/codynick-cas/
 python3 -m venv /opt/codynick-cas/venv
 /opt/codynick-cas/venv/bin/pip install -r /opt/codynick-cas/requirements.txt
 cat > /opt/codynick-cas/start.py <<'PY'
@@ -152,6 +160,8 @@ for link in pathlib.Path('/etc/apache2/sites-enabled').glob('*'):
   settings='''
  # CodyNick CAS integration
  LogFormat "%h %l %u %t \\"%m %U %H\\" %>s %b" codynick_private
+ ProxyPass /superadmin/ http://127.0.0.1:8791/superadmin/
+ ProxyPassReverse /superadmin/ http://127.0.0.1:8791/superadmin/
  ProxyPass /auth/ http://127.0.0.1:8791/auth/
  ProxyPassReverse /auth/ http://127.0.0.1:8791/auth/
  ProxyPass /api/ http://127.0.0.1:8791/api/
@@ -174,15 +184,16 @@ if not found:raise SystemExit('No enabled HTTPS VirtualHost with exact ServerNam
 PY
 apache2ctl configtest
 systemctl daemon-reload
+# Initialize/migrate and prompt only when the local superadmin is not configured.
+/opt/codynick-cas/venv/bin/python /opt/codynick-cas/manage_auth.py --bootstrap
+chown -R codynick-cas:codynick-cas /var/lib/codynick-cas
+install -d -m 755 "$root/admin"
+install -m 644 ../admin/index.html ../admin/admin.js ../admin/admin.css ../admin/superadmin.html ../admin/superadmin.js "$root/admin/"
 systemctl enable --now codynick-cas
 systemctl restart codynick-cas
 systemctl reload apache2
 curl --fail --silent --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8791/api/me
 curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8791/api/examples/hello/package
-# The service has initialized its additive access tables. Run as its owner.
-if [[ -n $admin_id ]]; then
- (cd /opt/codynick-cas && runuser -u codynick-cas -- /opt/codynick-cas/venv/bin/python /opt/codynick-cas/bootstrap_admin.py --database "$database" --apply --admin-id="$admin_id")
-fi
 trap - ERR
 printf '\nInstalled CodyNick accounts and access controls. Open https://%s/blocks/ and Ctrl+F5.\nRollback: bash %s/rollback.sh\n' "$domain" "$backup"
 printf 'CAS exact login service: https://%s/auth/callback\nCAS exact logout return service: https://%s/blocks/\n' "$domain" "$domain"
