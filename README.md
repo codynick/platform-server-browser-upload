@@ -285,6 +285,19 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
 
+### 3.21.1-ai.48 — Authentication defaults and LDAP status
+
+Add configurable LDAP status enforcement (kflag=0) and the User access denied message after correct password verification. Add superadmin Reset to Defaults for all authentication fields: preview first, Save to apply, and clear the saved LDAP lookup credential. Preserve users, local passwords, local/CAS sign-in, and existing sessions. Provide a scoped online/offline update with checksums, isolated tests, backup and rollback. Local automated validation; live platform deployment pending.
+
+### 3.21.1-ai.47 — LDAP access-denied message
+
+Display "User access denied." when LDAP account status rejects a correctly authenticated user. Keep incorrect-password errors unchanged. Verify the password before disclosing status in lookup mode. Include the configurable kflag check from ai.46; local/CAS sign-in and existing sessions remain unaffected. Local verification only; live deployment pending.
+
+### 3.21.1-ai.46 — Configurable LDAP account status
+
+Add a superadmin-configurable LDAP status check with attribute kflag and allowed value 0. Enforce a single matching value in lookup and direct-bind login before provisioning or issuing a session; deny missing or unreadable status. Default off to preserve existing settings. Local/CAS login and existing sessions remain unchanged. Local automated verification only; live platform deployment remains pending.
+
+
 ### 3.21.1-ai.38 — LDAP username provisioning
 
 Add per-installation LDAP search/direct-bind modes and email/username matching. Direct bind supports a configurable escaped user DN template without a lookup account. Verified unmatched usernames automatically create ordinary platform users without invented email or local passwords; existing usernames retain ownership and privileges. Block LDAP admin/superadmin access and retain prior TLS, CSRF and library-permission fixes.

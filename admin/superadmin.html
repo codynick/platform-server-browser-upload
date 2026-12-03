@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CodyNick authentication settings</title><link rel="stylesheet" href="admin.css?v=3.21.1-ai.38"><script src="superadmin.js?v=3.21.1-ai.38" defer></script>
+<title>CodyNick authentication settings</title><link rel="stylesheet" href="admin.css?v=3.21.1-ai.48"><script src="superadmin.js?v=3.21.1-ai.48" defer></script>
 <header><a href="/admin/">Accounts</a><h1>Authentication settings</h1><a href="/auth/password">Change my local password</a><strong id="status" role="status">Checking access…</strong></header>
 <main hidden><form id="authentication" class="defaults-card">
 <h2>Sign-in methods</h2><label class="unlimited-choice"><input type="checkbox" id="direct_enabled">Enable direct username/email and password sign-in</label>
@@ -20,5 +20,11 @@
 <label>Lookup account password<input id="ldap_bind_password" type="password" autocomplete="new-password" maxlength="4096"></label><small id="ldapPasswordStatus">Leave blank to keep the saved password.</small>
 <div class="defaults-fields"><label>Username attribute<input id="ldap_username_attribute" required></label><label>Email attribute<input id="ldap_email_attribute" required></label><label>Name attribute<input id="ldap_name_attribute" required></label><label>Permanent identity attribute<input id="ldap_identity_attribute" required></label></div>
 <p>LDAPS certificate validation is mandatory. Directory passwords are managed in your organization’s directory; local password resets do not change LDAP passwords.</p>
+<h3>LDAP account status</h3>
+<label class="unlimited-choice"><input type="checkbox" id="ldap_status_check">Check LDAP account status before sign-in</label>
+<div class="defaults-fields"><label>Status attribute<input id="ldap_status_attribute" maxlength="64" required></label><label>Allowed value<input id="ldap_status_allowed_value" maxlength="128" required></label></div>
+<p>When enabled, LDAP sign-in requires exactly one matching value (for Kherad: kflag = 0). Missing, unreadable or different values deny LDAP sign-in. Direct-bind users must be able to read their own status. Local/CAS sign-in and existing sessions are unaffected.</p>
 <button id="testLdap" type="button">Test LDAP connection</button><p id="ldapTestStatus" role="status"></p>
+<button id="resetDefaults" type="button">Reset to Defaults</button>
+<small>Loads installation defaults for all authentication settings. Save to apply and clear the saved LDAP lookup password. User accounts and passwords are preserved.</small>
 <button id="save">Save authentication settings</button></form></main></html>

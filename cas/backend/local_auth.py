@@ -109,6 +109,7 @@ def audit(db, actor, target, action):
 class Authentication:
     def __init__(self, app, database, authenticated, identity, admin_user, origin, cookie, ttl, defaults):
         self.database, self.authenticated, self.identity = database, authenticated, identity
+        self.defaults = {**LDAP_DEFAULTS, **defaults}
         self.origin, self.cookie, self.ttl = origin, cookie, ttl
         with database() as db: initialize(db, defaults)
         register_ldap(app, self)
@@ -152,11 +153,19 @@ class Authentication:
             self.require_super()
             return jsonify(settings=self.settings())
 
+        @app.get('/api/superadmin/authentication/defaults')
+        def read_defaults():
+            self.require_super()
+            return jsonify(settings={**self.defaults, 'revision': self.settings()['revision'],
+                                     'ldap_password_configured': False})
+
         @app.put('/api/superadmin/authentication')
         def write_settings():
             actor = self.require_super(True); data = request.get_json()
             if not isinstance(data, dict): abort(400)
             data = dict(data); secret = data.pop('ldap_bind_password', '')
+            clear_secret = data.pop('ldap_clear_bind_password', False)
+            if type(clear_secret) is not bool: return jsonify(error='Invalid lookup password reset switch.'), 400
             try:
                 self.validate_ldap_password(secret)
                 validated = self.validate_settings(data)
@@ -165,8 +174,9 @@ class Authentication:
                 db.execute('BEGIN IMMEDIATE')
                 row = db.execute('SELECT revision FROM auth_settings WHERE id=1').fetchone()
                 if type(data.get('revision')) is not int or data['revision'] != row['revision']: abort(409)
-                if validated['ldap_enabled'] and validated['ldap_auth_mode']=='search' and not (secret or self.ldap_password(db)):
+                if validated['ldap_enabled'] and validated['ldap_auth_mode']=='search' and not (secret or (not clear_secret and self.ldap_password(db))):
                     return jsonify(error='Enter the LDAP lookup-account password before enabling LDAP.'), 400
+                if clear_secret: db.execute("DELETE FROM auth_secrets WHERE name='ldap_bind_password'")
                 if secret: db.execute("INSERT INTO auth_secrets VALUES('ldap_bind_password',?) ON CONFLICT(name) DO UPDATE SET value=excluded.value", (secret,))
                 db.execute('UPDATE auth_settings SET body=?,revision=revision+1 WHERE id=1', (json.dumps(validated),))
                 # Invalidate in-flight CAS attempts when trust or enablement changes.

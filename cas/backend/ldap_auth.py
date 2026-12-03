@@ -9,6 +9,7 @@ from flask import request, jsonify, abort, redirect
 LDAP_DEFAULTS = dict(
     ldap_auth_mode='search', ldap_match_by='email', ldap_user_dn='uid={username},ou=people,dc=codynick,dc=com',
     ldap_enabled=False, ldap_label='Organization account',
+    ldap_status_check=False, ldap_status_attribute='kflag', ldap_status_allowed_value='0',
     ldap_url='ldaps://portal.codynick.com:636',
     ldap_base='ou=people,dc=codynick,dc=com',
     ldap_bind_dn='cn=codynick-reader,ou=services,dc=codynick,dc=com',
@@ -18,12 +19,17 @@ LDAP_DEFAULTS = dict(
 
 
 class LDAPCredentialsError(Exception): pass
+class LDAPAccessDenied(LDAPCredentialsError): pass
 class LDAPUnavailable(Exception): pass
 
 
 def validate_ldap(cfg):
     import re
     if type(cfg['ldap_enabled']) is not bool: raise ValueError('LDAP switch must be true or false.')
+    if type(cfg['ldap_status_check']) is not bool: raise ValueError('LDAP status switch must be true or false.')
+    value = cfg['ldap_status_allowed_value']
+    if not isinstance(value, str) or not 1 <= len(value) <= 128 or value != value.strip() or any(ord(c) < 32 or ord(c) == 127 for c in value):
+        raise ValueError('LDAP allowed status must be 1-128 characters without surrounding whitespace or control characters.')
     if cfg['ldap_auth_mode'] not in ('search','direct') or cfg['ldap_match_by'] not in ('email','username'):
         raise ValueError('Invalid LDAP authentication or matching mode.')
     if cfg['ldap_auth_mode']=='direct' and cfg['ldap_match_by']!='username':
@@ -47,7 +53,7 @@ def validate_ldap(cfg):
             raise ValueError()
         if not 1 <= (p.port or 636) <= 65535: raise ValueError()
     except Exception: raise ValueError('Use a valid LDAPS URL and LDAP distinguished names.') from None
-    for key in ('ldap_username_attribute', 'ldap_email_attribute', 'ldap_name_attribute', 'ldap_identity_attribute'):
+    for key in ('ldap_username_attribute', 'ldap_email_attribute', 'ldap_name_attribute', 'ldap_identity_attribute', 'ldap_status_attribute'):
         if not isinstance(cfg[key], str) or not re.fullmatch(r'[A-Za-z][A-Za-z0-9-]{0,63}', cfg[key]):
             raise ValueError('Invalid LDAP attribute name.')
 
@@ -102,6 +108,14 @@ class Directory:
         finally:
             if conn: conn.unbind()
 
+    def check_status(self, attributes):
+        if not self.cfg['ldap_status_check']: return
+        values = {key.lower(): value for key, value in attributes.items()}.get(self.cfg['ldap_status_attribute'].lower(), [])
+        if not isinstance(values, (list, tuple)): values = [values]
+        if len(values) != 1 or values[0] is None: raise LDAPAccessDenied()
+        value = values[0].decode('utf-8') if isinstance(values[0], bytes) else str(values[0])
+        if value != self.cfg['ldap_status_allowed_value']: raise LDAPAccessDenied()
+
     def authenticate(self, identifier, password):
         from ldap3 import SUBTREE
         from ldap3.utils.conv import escape_filter_chars
@@ -117,7 +131,15 @@ class Directory:
             except ValueError: raise LDAPCredentialsError() from None
             conn=None
             try:
-                conn=self.connect(cfg['ldap_user_dn'].replace('{username}',escape_rdn(identifier)),password,user=True)
+                dn=cfg['ldap_user_dn'].replace('{username}',escape_rdn(identifier))
+                conn=self.connect(dn,password,user=True)
+                if cfg['ldap_status_check']:
+                    from ldap3 import BASE
+                    conn.search(dn, '(objectClass=*)', search_scope=BASE,
+                                attributes=[cfg['ldap_status_attribute']], size_limit=1, time_limit=4)
+                    entries=[r for r in conn.response if r['type']=='searchResEntry']
+                    if len(entries)!=1: raise LDAPAccessDenied()
+                    self.check_status(entries[0].get('attributes', {}))
                 return dict(subject='username:'+username,username=username,email='',name=identifier)
             except LDAPCredentialsError: raise
             except Exception: raise LDAPUnavailable() from None
@@ -128,8 +150,10 @@ class Directory:
         conn = user = None
         try:
             conn = self.connect(cfg['ldap_bind_dn'], self.password)
+            attributes={cfg[k] for k in ('ldap_username_attribute', 'ldap_email_attribute', 'ldap_name_attribute', 'ldap_identity_attribute')}
+            if cfg['ldap_status_check']: attributes.add(cfg['ldap_status_attribute'])
             conn.search(cfg['ldap_base'], condition, search_scope=SUBTREE,
-                        attributes=list({cfg[k] for k in ('ldap_username_attribute', 'ldap_email_attribute', 'ldap_name_attribute', 'ldap_identity_attribute')}),
+                        attributes=list(attributes),
                         size_limit=2, time_limit=4)
             entries = [r for r in conn.response if r['type'] == 'searchResEntry']
             if len(entries) != 1: raise LDAPCredentialsError()
@@ -156,7 +180,9 @@ class Directory:
             # Never bind anonymously or fall back to the lookup/local password.
             if not entry.get('dn'): raise LDAPCredentialsError()
             user = self.connect(entry['dn'], password, user=True)
+            self.check_status(entry.get('attributes', {}))
             return dict(subject=subject, username=username, email=email, name=(single('ldap_name_attribute') or single('ldap_username_attribute') or email)[:255])
+        except LDAPAccessDenied: raise
         except (LDAPCredentialsError, LDAPSizeLimitExceededResult): raise LDAPCredentialsError() from None
         except Exception: raise LDAPUnavailable() from None
         finally:
@@ -186,6 +212,8 @@ def register_ldap(app, auth):
                     return auth.page(ldap=True, error='Too many attempts. Try again in 15 minutes.', status=429)
                 db.execute('INSERT INTO auth_attempts VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET failures=failures+1', (bucket, now+900))
         try: account = Directory(cfg, auth.ldap_password()).authenticate(identifier, password)
+        except LDAPAccessDenied:
+            return auth.page(ldap=True, error='User access denied.', status=401)
         except LDAPCredentialsError:
             return auth.page(ldap=True, error='Username/email or password is incorrect.', status=401)
         except LDAPUnavailable:
@@ -234,10 +262,12 @@ def register_ldap(app, auth):
         data = request.get_json()
         if not isinstance(data, dict): abort(400)
         data = dict(data); secret = data.pop('ldap_bind_password', '')
+        clear_secret = data.pop('ldap_clear_bind_password', False)
+        if type(clear_secret) is not bool: return jsonify(error='Invalid lookup password reset switch.'), 400
         try:
             auth.validate_ldap_password(secret)
             cfg = auth.validate_settings(data)
         except ValueError as exc: return jsonify(error=str(exc)), 400
-        try: Directory(cfg, secret or auth.ldap_password()).test()
+        try: Directory(cfg, secret or ('' if clear_secret else auth.ldap_password())).test()
         except LDAPUnavailable: return jsonify(error='LDAP connection, certificate, lookup credentials or search base could not be verified.'), 502
         return jsonify(ok=True, message='TLS connection verified. Direct-bind credentials are checked when a user signs in.' if cfg['ldap_auth_mode']=='direct' else 'Encrypted LDAP connection, lookup account and search base verified.')
