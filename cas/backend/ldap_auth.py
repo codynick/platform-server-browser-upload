@@ -6,6 +6,10 @@ import time
 from urllib.parse import urlsplit
 from flask import request, jsonify, abort, redirect
 
+LDAP_CONNECT_TIMEOUT = 15
+LDAP_READ_TIMEOUT = 15
+LDAP_SEARCH_TIMEOUT = 10
+
 LDAP_DEFAULTS = dict(
     ldap_auth_mode='search', ldap_match_by='email', ldap_user_dn='uid={username},ou=people,dc=codynick,dc=com',
     ldap_enabled=False, ldap_label='Organization account',
@@ -65,14 +69,14 @@ class Directory:
         p = urlsplit(cfg['ldap_url'])
         # System trust roots and hostname validation are mandatory; referrals are off.
         self.server = Server(p.hostname, port=p.port or 636, use_ssl=True,
-                             tls=Tls(validate=ssl.CERT_REQUIRED), get_info=NONE, connect_timeout=4)
+                             tls=Tls(validate=ssl.CERT_REQUIRED), get_info=NONE, connect_timeout=LDAP_CONNECT_TIMEOUT)
         self.cfg, self.password = cfg, password
 
     def connect(self, dn, password, user=False):
         from ldap3 import Connection, SIMPLE
         from ldap3.core.exceptions import LDAPInvalidCredentialsResult
         conn = Connection(self.server, user=dn, password=password, authentication=SIMPLE,
-                          auto_referrals=False, receive_timeout=6, read_only=True,
+                          auto_referrals=False, receive_timeout=LDAP_READ_TIMEOUT, read_only=True,
                           check_names=False, raise_exceptions=True)
         try:
             if not conn.bind():
@@ -94,14 +98,14 @@ class Directory:
             try:
                 import socket
                 context=ssl.create_default_context()
-                with socket.create_connection((self.server.host,self.server.port),timeout=4) as raw:
+                with socket.create_connection((self.server.host,self.server.port),timeout=LDAP_CONNECT_TIMEOUT) as raw:
                     with context.wrap_socket(raw,server_hostname=self.server.host): pass
                 return
             except Exception: raise LDAPUnavailable() from None
         try:
             conn = self.connect(self.cfg['ldap_bind_dn'], self.password)
             conn.search(self.cfg['ldap_base'], '(objectClass=*)', search_scope=BASE,
-                        attributes=['objectClass'], size_limit=1, time_limit=4)
+                        attributes=['objectClass'], size_limit=1, time_limit=LDAP_SEARCH_TIMEOUT)
             if len([r for r in conn.response if r['type'] == 'searchResEntry']) != 1:
                 raise LDAPUnavailable()
         except Exception: raise LDAPUnavailable() from None
@@ -136,7 +140,7 @@ class Directory:
                 if cfg['ldap_status_check']:
                     from ldap3 import BASE
                     conn.search(dn, '(objectClass=*)', search_scope=BASE,
-                                attributes=[cfg['ldap_status_attribute']], size_limit=1, time_limit=4)
+                                attributes=[cfg['ldap_status_attribute']], size_limit=1, time_limit=LDAP_SEARCH_TIMEOUT)
                     entries=[r for r in conn.response if r['type']=='searchResEntry']
                     if len(entries)!=1: raise LDAPAccessDenied()
                     self.check_status(entries[0].get('attributes', {}))
@@ -154,7 +158,7 @@ class Directory:
             if cfg['ldap_status_check']: attributes.add(cfg['ldap_status_attribute'])
             conn.search(cfg['ldap_base'], condition, search_scope=SUBTREE,
                         attributes=list(attributes),
-                        size_limit=2, time_limit=4)
+                        size_limit=2, time_limit=LDAP_SEARCH_TIMEOUT)
             entries = [r for r in conn.response if r['type'] == 'searchResEntry']
             if len(entries) != 1: raise LDAPCredentialsError()
             entry = entries[0]

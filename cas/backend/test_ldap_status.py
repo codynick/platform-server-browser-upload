@@ -126,4 +126,20 @@ class LDAPStatusTests(unittest.TestCase):
             self.assertEqual(result.status_code,400)
             self.assertTrue(m.auth.ldap_password())
 
+    def test_directory_timeouts_allow_slow_tls(self):
+        import ldap_auth, ssl
+        cfg=m.auth.settings();cfg.update(ldap_auth_mode='direct')
+        directory=Directory(cfg,'')
+        self.assertEqual(directory.server.connect_timeout,15)
+        with patch('socket.create_connection') as connect, patch('ssl.create_default_context') as context:
+            directory.test()
+            self.assertEqual(connect.call_args.kwargs['timeout'],15)
+            context.assert_called_once()
+            context.return_value.wrap_socket.assert_called_once()
+        with patch('ldap3.Connection') as connection:
+            connection.return_value.bind.return_value=True
+            directory.connect('uid=test,dc=example,dc=com','test-password',user=True)
+            self.assertEqual(connection.call_args.kwargs['receive_timeout'],15)
+            self.assertEqual(connection.call_args.args[0].tls.validate,ssl.CERT_REQUIRED)
+
 if __name__=='__main__': unittest.main()

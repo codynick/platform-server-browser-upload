@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.49 — LDAP TLS handshake timeout
+
+Allow 15 seconds for LDAP TCP/TLS connection and LDAP responses instead of the previous four/six-second limits; allow ten seconds for LDAP searches. Preserve certificate and hostname validation, status enforcement, and authentication defaults. Add timeout regression coverage. Local automated validation; live Kherad login remains pending.
+
 CodyNick 3.21.1-ai.48 — Authentication defaults and LDAP status
 
 Add configurable LDAP status enforcement (kflag=0) and the User access denied message after correct password verification. Add superadmin Reset to Defaults for all authentication fields: preview first, Save to apply, and clear the saved LDAP lookup credential. Preserve users, local passwords, local/CAS sign-in, and existing sessions. Provide a scoped online/offline update with checksums, isolated tests, backup and rollback. Local automated validation; live platform deployment pending.
