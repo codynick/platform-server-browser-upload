@@ -112,6 +112,42 @@ class Authentication:
         self.defaults = {**LDAP_DEFAULTS, **defaults}
         self.origin, self.cookie, self.ttl = origin, cookie, ttl
         with database() as db: initialize(db, defaults)
+        with database() as db:
+            db.execute('CREATE TABLE IF NOT EXISTS feature_settings(id INTEGER PRIMARY KEY CHECK(id=1),body TEXT NOT NULL,revision INTEGER NOT NULL)')
+            db.execute("INSERT OR IGNORE INTO feature_settings VALUES(1,?,1)", (json.dumps({'ai_visible': True}),))
+
+        def feature_settings():
+            with database() as db:
+                row = db.execute('SELECT body,revision FROM feature_settings WHERE id=1').fetchone()
+            return dict(features={'ai_visible': True, **json.loads(row['body'])}, revision=row['revision'])
+
+        @app.get('/api/features')
+        def public_features():
+            response = jsonify(feature_settings())
+            response.headers['Cache-Control'] = 'no-store'
+            return response
+
+        @app.get('/api/superadmin/features')
+        def read_features():
+            self.require_super()
+            return jsonify(feature_settings())
+
+        @app.put('/api/superadmin/features')
+        def write_features():
+            actor = self.require_super(True)
+            data = request.get_json()
+            if (not isinstance(data, dict) or set(data) != {'features', 'revision'}
+                    or not isinstance(data['features'], dict) or set(data['features']) != {'ai_visible'}
+                    or type(data['features']['ai_visible']) is not bool or type(data['revision']) is not int):
+                return jsonify(error='Invalid feature settings.'), 400
+            with database() as db:
+                db.execute('BEGIN IMMEDIATE')
+                updated = db.execute('UPDATE feature_settings SET body=?,revision=revision+1 WHERE id=1 AND revision=?',
+                                     (json.dumps(data['features']), data['revision']))
+                if not updated.rowcount: abort(409)
+                audit(db, actor['user_id'], '_features', 'feature-settings-change')
+            return jsonify(feature_settings())
+
         register_ldap(app, self)
         self.dummy = generate_password_hash(secrets.token_urlsafe(32))
 

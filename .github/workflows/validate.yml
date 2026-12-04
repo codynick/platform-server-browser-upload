@@ -23,6 +23,7 @@ jobs:
         run: for script in setup.sh install.sh rollback.sh cas/update.sh cas/rollback.sh; do bash -n "$script"; done
       - name: Runtime and portable archive
         run: |
+          node blocks/tests/features.cjs
           node blocks/tests/live.cjs
           node blocks/tests/project-archive.cjs
           node blocks/tests/ui.cjs

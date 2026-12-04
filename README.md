@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-kherad.1
+# CodyNick Portal 3.21.1-kherad.2
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -94,6 +94,16 @@ backend/settings/database. It prints a website backup location. Roll back the
 latest manual update with `sudo bash /root/codynick-python-rollback.sh`.
 For the GitHub installer, use the exact website and CAS backup/rollback paths
 printed during that installation. No new compilation/backend service is added.
+
+## Feature visibility
+
+In `/admin/superadmin.html`, use **Features → Show AI tools and examples** and
+**Save feature settings**. AI is shown by default. Uncheck to hide its tools,
+toolbox tab and examples; reload editor tabs after saving. Existing projects and
+direct links still work. Feature settings are separate from LDAP/CAS settings.
+
+To undo this revision, revert its dedicated commit on Kherad and rerun the same
+server setup command. The prior release is `e746a1d` (3.21.1-kherad.1).
 
 ## Server requirements
 
@@ -292,6 +302,11 @@ See [DFPlayer examples and mapping](blocks/examples/DFPLAYER_EXAMPLES.md) for th
 emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
+
+CodyNick 3.21.1-kherad.2 — AI visibility setting
+
+Add a separately saved Features section to Superadmin with Show AI tools and examples, enabled by default. Store versioned feature settings independently of authentication for future sections. Hide AI toolbox/panel entry points and AI examples from all library categories and Python example choices when unchecked. Keep AI runtime, saved projects and direct example links usable. Apply on page reload; preserve enabled behavior if settings cannot load. Include authorization, CSRF, concurrency and presentation regression checks. No live server or physical device validation claimed. Roll back this change by reverting its dedicated Git commit and rerunning setup.
+
 
 CodyNick 3.21.1-kherad.1 — External HTTPS reverse proxy
 

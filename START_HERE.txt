@@ -1,3 +1,7 @@
+CodyNick 3.21.1-kherad.2 — AI visibility setting
+
+Add a separately saved Features section to Superadmin with Show AI tools and examples, enabled by default. Store versioned feature settings independently of authentication for future sections. Hide AI toolbox/panel entry points and AI examples from all library categories and Python example choices when unchecked. Keep AI runtime, saved projects and direct example links usable. Apply on page reload; preserve enabled behavior if settings cannot load. Include authorization, CSRF, concurrency and presentation regression checks. No live server or physical device validation claimed. Roll back this change by reverting its dedicated Git commit and rerunning setup.
+
 CodyNick 3.21.1-kherad.1 — External HTTPS reverse proxy
 
 Create the Kherad branch from committed AI 3.21.1-ai.50. Serve codynick.kheradedu.ir on origin port 80, with TLS and HTTPS redirects managed by the external reverse proxy. Remove local Certbot and port 443 requirements. Install authentication/API routes on HTTP while retaining HTTPS public URLs and secure cookies. Fetch Kherad for repeat one-command updates using a separate checkout. Preserve accounts, projects, configuration, backups and rollback. Local automated verification only; live server and physical device validation pending.

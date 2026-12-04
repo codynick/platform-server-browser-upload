@@ -21,10 +21,12 @@
  const group=e=>e.ai?'AI':e.title.startsWith('Sensor Test')?'Sensors':e.stage&&e.dashboard?'Combined projects':e.stage?'Sprites':e.dashboard?'Dashboards':'General';
  const matches=(name,e)=>name==='All examples'||(name==='Demo'?e.demo:name==='Hardware'?e.hardware:group(e)===name);
  function render(){
+  const visible=window.CodyFeatures?CodyFeatures.filterExamples(catalog):catalog;
+  if(category==='AI'&&!window.CodyFeatures?.values.ai_visible)category='All examples';
   const categories=['All examples','Demo','AI','General','Sensors','Hardware','Dashboards','Sprites','Combined projects'];nav.replaceChildren();results.replaceChildren();
-  for(const name of categories){const count=Object.values(catalog).filter(e=>matches(name,e)).length;if(!count)continue;const b=document.createElement('button');b.type='button';b.textContent=name+' ('+count+')';b.setAttribute('aria-pressed',String(name===category));b.onclick=()=>{category=name;render();};nav.append(b);}
+  for(const name of categories){const count=Object.values(visible).filter(e=>matches(name,e)).length;if(!count)continue;const b=document.createElement('button');b.type='button';b.textContent=name+' ('+count+')';b.setAttribute('aria-pressed',String(name===category));b.onclick=()=>{category=name;render();};nav.append(b);}
   const query=search.value.trim().toLowerCase();let count=0;
-  const entries=Object.entries(catalog);if(category==='Demo')entries.sort((a,b)=>(a[1].demoOrder??99)-(b[1].demoOrder??99));
+  const entries=Object.entries(visible);if(category==='Demo')entries.sort((a,b)=>(a[1].demoOrder??99)-(b[1].demoOrder??99));
   for(const[id,e]of entries){
    if(!matches(category,e)||query&&!(e.title+' '+e.help).toLowerCase().includes(query))continue;
    count++;const card=document.createElement('button');card.type='button';card.className='example-card';card.setAttribute('aria-pressed',String(id===selected));
@@ -36,5 +38,5 @@
  }
  search.oninput=render;
  $('menuExamples').onclick=()=>{selected=select.value;render();dialog.showModal();search.focus();};
- fetch('python-examples.json').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=data;render();}).catch(e=>{results.textContent=e.message;});
+ fetch('python-examples.json').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(async data=>{await window.CodyFeatures?.ready;catalog=data;render();}).catch(e=>{results.textContent=e.message;});
 })();
