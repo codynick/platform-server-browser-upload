@@ -69,7 +69,7 @@ class Directory:
         p = urlsplit(cfg['ldap_url'])
         # System trust roots and hostname validation are mandatory; referrals are off.
         self.server = Server(p.hostname, port=p.port or 636, use_ssl=True,
-                             tls=Tls(validate=ssl.CERT_REQUIRED), get_info=NONE, connect_timeout=LDAP_CONNECT_TIMEOUT)
+                             tls=Tls(validate=ssl.CERT_REQUIRED, sni=p.hostname), get_info=NONE, connect_timeout=LDAP_CONNECT_TIMEOUT)
         self.cfg, self.password = cfg, password
 
     def connect(self, dn, password, user=False):

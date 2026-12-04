@@ -1,12 +1,12 @@
-# LDAP status patch 3.21.1-ai.49
+# LDAP status patch 3.21.1-ai.50
 
 For existing platforms 3.21.1-ai.38 through ai.48 with compatible authentication files. Install on the platform host, not the LDAP host.
-The local repository includes these authentication sources and tests. The ZIP also contains
+This release promotes the locally tested patch to the Git repository with user authorization. The ZIP also contains
 source.patch for review and source-tests/test_ldap_status.py.
 
 Upload the ZIP, then run from that directory:
 
-    python3 -m zipfile -e codynick-ldap-kflag-3.21.1-ai.49.zip codynick-ldap-kflag-ai49 && sudo python3 codynick-ldap-kflag-ai49/install-ldap-status.py
+    python3 -m zipfile -e codynick-ldap-kflag-3.21.1-ai.50.zip codynick-ldap-kflag-ai50 && sudo python3 codynick-ldap-kflag-ai50/install-ldap-status.py
 
 Installation validates checksums and reviewed authentication files, runs isolated backend
 tests, backs up changed files under /root/codynick-kflag-backup-*, restarts codynick-cas,
@@ -39,3 +39,11 @@ Save applies them and clears the LDAP lookup password. User data and passwords a
 
 LDAP TCP/TLS and response timeouts are 15 seconds; LDAP search time limit is ten seconds.
 Certificate validation remains mandatory. This accommodates slower handshakes, not unreachable servers.
+
+SNI fix: real LDAP TLS connections now send the configured server hostname as SNI.
+CA and hostname validation remain enabled. No live installation is performed by building this ZIP.
+
+The new VPS passes connectivity tests. Intermittent TLS timeouts on the original VPS
+remain a server/network-path issue; this update does not claim to resolve them.
+This updater requires an existing CodyNick platform installation; it does not install
+the platform on an empty Ubuntu VPS.

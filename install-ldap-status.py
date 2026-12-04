@@ -13,7 +13,7 @@ import urllib.request
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '3.21.1-ai.49'
+VERSION = '3.21.1-ai.50'
 
 def digest(path):
     return hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
@@ -60,7 +60,7 @@ def restore(backup):
     print('Restored files. Authentication settings and account data were not reverted.')
 
 def preflight(web, mapping, root=ROOT):
-    if (web/'VERSION').read_text().strip() not in tuple('3.21.1-ai.'+str(n) for n in range(38,50)):
+    if (web/'VERSION').read_text().strip() not in tuple('3.21.1-ai.'+str(n) for n in range(38,51)):
         raise RuntimeError('Requires platform 3.21.1-ai.38 through ai.48. Nothing changed.')
     baseline = json.loads((root/'BASELINE.json').read_text())
     for name, target in mapping.items():

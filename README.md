@@ -285,6 +285,11 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
 
+### 3.21.1-ai.50 — LDAP SNI fix
+
+Send the configured LDAP hostname as TLS SNI for real LDAP binds, matching the successful TLS connectivity check. Preserve CA and hostname validation, 15-second connection timeouts, kflag enforcement and authentication defaults. Add SNI regression coverage. Promote the locally tested SNI patch to the repository and scoped server updater with user authorization. User diagnostics confirmed successful binds and kflag checks, but intermittent TLS timeouts remain specific to the original VPS/network path; a new VPS passed connectivity tests. This update does not fix that network condition.
+
+
 ### 3.21.1-ai.49 — LDAP TLS handshake timeout
 
 Allow 15 seconds for LDAP TCP/TLS connection and LDAP responses instead of the previous four/six-second limits; allow ten seconds for LDAP searches. Preserve certificate and hostname validation, status enforcement, and authentication defaults. Add timeout regression coverage. Local automated validation; live Kherad login remains pending.

@@ -131,6 +131,7 @@ class LDAPStatusTests(unittest.TestCase):
         cfg=m.auth.settings();cfg.update(ldap_auth_mode='direct')
         directory=Directory(cfg,'')
         self.assertEqual(directory.server.connect_timeout,15)
+        self.assertEqual(directory.server.tls.sni,'portal.codynick.com')
         with patch('socket.create_connection') as connect, patch('ssl.create_default_context') as context:
             directory.test()
             self.assertEqual(connect.call_args.kwargs['timeout'],15)
