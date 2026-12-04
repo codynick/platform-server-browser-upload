@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.38
+# CodyNick Portal 3.21.1-kherad.1
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -51,7 +51,7 @@ See [the project table](blocks/examples/ZONE_EXAMPLES.md) for the fifteen zone e
 Run this in an interactive terminal on the Debian/Ubuntu server:
 
 ```bash
-wget -4 -O /tmp/codynick-ai-setup.sh "https://raw.githubusercontent.com/codynick/platform-server-browser-upload/AI/setup.sh?$(date +%s)" && sudo bash /tmp/codynick-ai-setup.sh
+wget -4 -O /tmp/codynick-kherad-setup.sh "https://raw.githubusercontent.com/codynick/platform-server-browser-upload/Kherad/setup.sh?$(date +%s)" && sudo bash /tmp/codynick-kherad-setup.sh
 ```
 
 Package installation waits up to 10 minutes for the dpkg frontend lock when
@@ -59,7 +59,7 @@ Ubuntu unattended upgrades are using it. If that wait expires, let the other
 package operation finish and rerun the same command. No separate workaround
 configuration is required.
 
-The updater keeps a separate AI checkout at /root/platform-server-browser-upload-ai,
+The updater keeps a separate Kherad checkout at /root/platform-server-browser-upload-kherad,
 installs Git LFS, and downloads the language model before deploying the website.
 It reuses the saved domain and CAS configuration and creates a website backup.
 Allow disk space for the checkout, LFS cache, deployed files, and backups.
@@ -103,15 +103,23 @@ with `sudo apt-get update && sudo apt-get install -y wget`.
 
 Before installation:
 
-1. Point the chosen domain's DNS A record to the VPS public IPv4 address.
-2. If an AAAA record exists, ensure it points to a working IPv6 address on this
-   VPS; otherwise remove the incorrect record.
-3. Allow inbound TCP ports **80 and 443** through server/provider firewalls.
-4. Keep the separate CAS identity server available at `id.codynick.com`.
+1. Configure the external reverse proxy for `https://codynick.kheradedu.ir` with a valid certificate and public HTTP-to-HTTPS redirects.
+2. Forward traffic to this Debian/Ubuntu server on **HTTP port 80**, preserving the public `Host` header, request paths, query strings and cookies. Do not cache `/auth/`, `/api/` or `/superadmin/`.
+3. Allow the proxy to reach port **80** on this server. Restrict origin access to the proxy at the firewall where possible. Origin port **443** is unnecessary.
+4. Keep your configured CAS/LDAP identity services reachable from the server.
 
-The installer installs dependencies, creates the Apache website, obtains/checks
-HTTPS, deploys the application, and installs the CAS backend and private project
-storage. **HTTPS is configured before application/CAS deployment.**
+The Kherad installer defaults to `codynick.kheradedu.ir`, deploys Apache on port 80,
+and installs the account backend and private project storage. It does not install
+Certbot, obtain certificates, or configure local HTTPS redirects. Public URLs and
+cookies continue to use HTTPS. Apache sets the backend HTTPS forwarding header;
+the backend stays bound to loopback. Use this branch behind your HTTPS proxy.
+
+Run the same one-line command above for initial installation and later updates.
+It fetches branch `Kherad` into `/root/platform-server-browser-upload-kherad`,
+backs up the deployment and retains existing accounts, projects and authentication
+settings. First installation prompts for authentication settings and a superadmin
+password. Existing server checkouts with local edits are rejected for preservation.
+Register the HTTPS callback with your identity provider if using CAS.
 
 If installation stops, fix the reported error and run the same command again.
 A failed installation does not require reinstalling the OS.
@@ -223,7 +231,7 @@ until closed/reloaded.
 
 | Item | Location |
 | --- | --- |
-| Repository checkout used by GitHub setup | `/root/platform-server-browser-upload-ai` |
+| Repository checkout used by GitHub setup | `/root/platform-server-browser-upload-kherad` |
 | Saved domain | `/etc/codynick/domain` |
 | Website | `/var/www/<your-domain>/` |
 | CAS configuration | `/etc/codynick-cas/config.json` |
@@ -284,6 +292,11 @@ See [DFPlayer examples and mapping](blocks/examples/DFPLAYER_EXAMPLES.md) for th
 emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
+
+CodyNick 3.21.1-kherad.1 — External HTTPS reverse proxy
+
+Create the Kherad branch from committed AI 3.21.1-ai.50. Serve codynick.kheradedu.ir on origin port 80, with TLS and HTTPS redirects managed by the external reverse proxy. Remove local Certbot and port 443 requirements. Install authentication/API routes on HTTP while retaining HTTPS public URLs and secure cookies. Fetch Kherad for repeat one-command updates using a separate checkout. Preserve accounts, projects, configuration, backups and rollback. Local automated verification only; live server and physical device validation pending.
+
 
 ### 3.21.1-ai.50 — LDAP SNI fix
 

@@ -8,6 +8,7 @@ settings_dir=/etc/codynick
 saved_domain=$settings_dir/domain
 domain=${CODYNICK_DOMAIN:-}
 if [[ -z $domain && -f $saved_domain ]]; then domain=$(cat "$saved_domain"); fi
+domain=${domain:-codynick.kheradedu.ir}
 if [[ -z $domain ]]; then
  [[ -t 0 ]] || { echo 'Set CODYNICK_DOMAIN or run from an interactive terminal on first setup.' >&2; exit 1; }
  read -rp 'Website domain (for example code.codynick.com): ' domain
@@ -27,7 +28,7 @@ webroot=/var/www/$domain
 printf 'Installing/updating CodyNick for %s\n' "$domain"
 echo '[1/6] Installing server dependencies'
 apt-get -o DPkg::Lock::Timeout=600 update
-apt-get -o DPkg::Lock::Timeout=600 install -y git ca-certificates apache2 certbot python3-certbot-apache python3-venv python3-pip curl
+apt-get -o DPkg::Lock::Timeout=600 install -y git ca-certificates apache2 python3-venv python3-pip curl
 
 echo '[2/6] Selecting complete source package'
 # A full ZIP installs its own source. A raw setup.sh download fetches GitHub.
@@ -35,7 +36,7 @@ if [[ -f $source_dir/VERSION && -f $source_dir/install.sh && -f $source_dir/cas/
  repo=$source_dir
  echo "Using the supplied complete package: $repo"
 else
- repo=/root/platform-server-browser-upload-ai
+ repo=/root/platform-server-browser-upload-kherad
  apt-get -o DPkg::Lock::Timeout=600 install -y git-lfs
  git lfs install --skip-repo
  export GIT_LFS_SKIP_SMUDGE=1
@@ -43,10 +44,10 @@ else
   [[ -d $repo/.git ]] || { echo "$repo is not a Git checkout. Use the complete package setup.sh instead." >&2; exit 1; }
   [[ $(git -C "$repo" remote get-url origin) =~ ^https://github.com/codynick/platform-server-browser-upload(\.git)?$ ]] || { echo 'Unexpected repository origin.' >&2; exit 1; }
   [[ -z $(git -C "$repo" status --porcelain) ]] || { echo 'Server checkout has local changes; preserve them before updating.' >&2; exit 1; }
-  [[ $(git -C "$repo" branch --show-current) == AI ]] || { echo 'Server checkout must be on AI.' >&2; exit 1; }
-  git -C "$repo" pull --ff-only origin AI
+  [[ $(git -C "$repo" branch --show-current) == Kherad ]] || { echo 'Server checkout must be on Kherad.' >&2; exit 1; }
+  git -C "$repo" pull --ff-only origin Kherad
  else
-  git clone --branch AI --single-branch https://github.com/codynick/platform-server-browser-upload.git "$repo"
+  git clone --branch Kherad --single-branch https://github.com/codynick/platform-server-browser-upload.git "$repo"
  fi
  git -C "$repo" lfs pull --include="blocks/ai/llm/models/**" --exclude=""
 fi
@@ -63,7 +64,8 @@ if ! python3 - "$domain" <<'PY'
 import pathlib,re,sys
 for link in pathlib.Path('/etc/apache2/sites-enabled').glob('*'):
  text=link.read_text()
- if re.search(r'^\s*ServerName\s+'+re.escape(sys.argv[1])+r'\s*$',text,re.M|re.I):sys.exit(0)
+ for block in re.findall(r'<VirtualHost\b[^>]*>.*?</VirtualHost>',text,re.S|re.I):
+  if re.search(r'<VirtualHost\s+[^>]*:80\s*>',block,re.I) and re.search(r'^\s*ServerName\s+'+re.escape(sys.argv[1])+r'\s*$',block,re.M|re.I):sys.exit(0)
 sys.exit(1)
 PY
 then
@@ -91,19 +93,19 @@ apache2ctl configtest
 systemctl enable --now apache2
 systemctl reload apache2
 
-echo '[4/6] Obtaining/checking HTTPS BEFORE deployment'
-getent ahosts "$domain" >/dev/null || { echo "DNS must point $domain to this VPS before installation." >&2; exit 1; }
-echo 'Inbound TCP ports 80 and 443 must be reachable.'
-certbot --apache --non-interactive --agree-tos --register-unsafely-without-email --redirect --keep-until-expiring -d "$domain"
-apache2ctl configtest
-systemctl reload apache2
-# Fail before deployment if Certbot did not create the requested TLS virtual host.
+echo '[4/6] Checking reverse-proxy origin (HTTP port 80)'
+echo 'Public HTTPS and certificates are managed by the external reverse proxy.'
+echo 'Forward codynick.kheradedu.ir to this server on port 80; preserve Host.'
+echo 'No local certificate or inbound port 443 is required.'
 python3 - "$domain" <<'PY'
 import pathlib,re,sys
 for link in pathlib.Path('/etc/apache2/sites-enabled').glob('*'):
  for block in re.findall(r'<VirtualHost\b[^>]*>.*?</VirtualHost>',link.read_text(),re.S|re.I):
-  if re.search(r'<VirtualHost\s+[^>]*:443\s*>',block,re.I) and re.search(r'^\s*ServerName\s+'+re.escape(sys.argv[1])+r'\s*$',block,re.M|re.I):sys.exit(0)
-raise SystemExit('No enabled HTTPS VirtualHost for '+sys.argv[1]+'; deployment has not started.')
+  if re.search(r'<VirtualHost\s+[^>]*:80\s*>',block,re.I) and re.search(r'^\s*ServerName\s+'+re.escape(sys.argv[1])+r'\s*$',block,re.M|re.I):
+   if re.search(r'^\s*(Redirect|RewriteRule|RewriteCond)\b',block,re.M|re.I):
+    raise SystemExit('Remove redirects/rewrite rules from the HTTP origin site before deployment; HTTPS is handled by the external proxy.')
+   sys.exit(0)
+raise SystemExit('No enabled HTTP VirtualHost for '+sys.argv[1]+'; deployment has not started.')
 PY
 
 echo '[5/6] Deploying complete website with backup'

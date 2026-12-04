@@ -28,8 +28,9 @@ with tempfile.TemporaryDirectory() as temp:
  subprocess.run([sys.executable,'-c',code,'ide.codynick.com'],check=True)
  updated=p.read_text()
  assert updated.count('# CodyNick CAS integration')==1
- assert 'http.log combined' in updated and 'other.log combined' in updated
- assert 'portal.log codynick_private' in updated
+ assert 'portal.log combined' in updated and 'other.log combined' in updated
+ assert 'http.log codynick_private' in updated
+ assert 'ProxyPreserveHost On' in updated and 'RequestHeader set X-Forwarded-Proto "https"' in updated
  assert '%m %U %H' in updated and '%r' not in updated
  subprocess.run([sys.executable,'-c',code,'ide.codynick.com'],check=True)
  assert updated==p.read_text(),'patch must be idempotent'

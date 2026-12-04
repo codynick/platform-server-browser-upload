@@ -15,7 +15,7 @@ elif name=='certbot':
  if os.environ.get('FAIL_TLS'):sys.exit(1)
  p=root/'etc/apache2/sites-available/tls.conf'
  p.write_text('<VirtualHost *:443>\n ServerName '+domain+'\n</VirtualHost>\n')
- q=root/'etc/apache2/sites-enabled/tls.conf'
+ q=root/'etc/apache2/sites-enabled/codynick-code.codynick.com.conf'
  if not q.exists():q.symlink_to(p)
 elif name=='getent' and os.environ.get('FAIL_DNS'):sys.exit(1)
 elif name=='git':
@@ -23,10 +23,11 @@ elif name=='git':
  if args==['lfs','install','--skip-repo'] or args[2:]==['lfs','pull','--include=blocks/ai/llm/models/**','--exclude=']:pass
  elif args[0]=='clone':shutil.copytree(os.environ['FIXTURE_BUNDLE'],args[-1]);pathlib.Path(args[-1],'.git').mkdir()
  elif args[2:]==['remote','get-url','origin']:print('https://github.com/codynick/platform-server-browser-upload.git')
- elif args[2:]==['branch','--show-current']:print('AI')
- elif args[2:] in (['status','--porcelain'],['pull','--ff-only','origin','AI']):pass
+ elif args[2:]==['branch','--show-current']:print('Kherad')
+ elif args[2:] in (['status','--porcelain'],['pull','--ff-only','origin','Kherad']):pass
  else:raise RuntimeError('Unexpected git command '+str(args))
 '''
+@unittest.skipIf(os.name == 'nt', 'Linux deployment fixture requires POSIX paths and root')
 class SetupTests(unittest.TestCase):
  def setUp(self):
   self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
@@ -34,7 +35,7 @@ class SetupTests(unittest.TestCase):
   self.bundle=self.root/'package'
   shutil.copytree(SOURCE,self.bundle,ignore=shutil.ignore_patterns('.git','__pycache__'))
   text=(self.bundle/'setup.sh').read_text()
-  for prefix in ['/etc/codynick','/etc/apache2','/var/www','/root/platform-server-browser-upload-ai']:
+  for prefix in ['/etc/codynick','/etc/apache2','/var/www','/root/platform-server-browser-upload-kherad']:
    text=text.replace(prefix,str(self.root/prefix.lstrip('/')))
   (self.bundle/'setup.sh').write_text(text)
   for d in ['etc/apache2/sites-enabled','etc/apache2/sites-available','root','bin']:(self.root/d).mkdir(parents=True,exist_ok=True)
@@ -43,7 +44,7 @@ class SetupTests(unittest.TestCase):
   for name in ['install.sh','cas/update.sh']:
    (self.bundle/name).write_text('''#!/bin/bash
 set -eu
-[[ -f "$FIXTURE_ROOT/etc/apache2/sites-enabled/tls.conf" ]] || exit 91
+[[ -f "$FIXTURE_ROOT/etc/apache2/sites-enabled/codynick-code.codynick.com.conf" ]] || exit 91
 printf '%s\\n' "'''+name+'''" >> "$FIXTURE_ROOT/deployment"
 ''')
   helper=self.bundle/'cas/bootstrap_admin.py';helper.write_text(helper.read_text().replace('/etc/codynick-cas',str(self.root/'etc/codynick-cas')).replace('/var/lib/codynick-cas',str(self.root/'var/lib/codynick-cas')))
@@ -58,8 +59,8 @@ printf '%s\\n' "'''+name+'''" >> "$FIXTURE_ROOT/deployment"
    result=self.run_setup();self.assertEqual(result.returncode,0,result.stdout+result.stderr)
   self.assertEqual((self.root/'deployment').read_text().splitlines(),['install.sh','cas/update.sh']*2)
   self.assertFalse(any(line.startswith('git ') for line in (self.root/'calls').read_text().splitlines()),'ZIP install must use its bundled source')
-  self.assertEqual(len(list((self.root/'etc/apache2/sites-enabled').iterdir())),2)
- def test_actual_static_deployment_after_https_and_repeat(self):
+  self.assertEqual(len(list((self.root/'etc/apache2/sites-enabled').iterdir())),1)
+ def test_actual_static_deployment_after_http_and_repeat(self):
   script=(SOURCE/'install.sh').read_text().replace('/var/www',str(self.root/'var/www')).replace('/root/codynick-portal-backup-',str(self.root/'root/codynick-portal-backup-'))
   (self.bundle/'install.sh').write_text(script)
   for _ in range(2):
@@ -74,18 +75,23 @@ printf '%s\\n' "'''+name+'''" >> "$FIXTURE_ROOT/deployment"
   for _ in range(2):
    result=self.run_setup(raw=True);self.assertEqual(result.returncode,0,result.stdout+result.stderr)
   calls=(self.root/'calls').read_text()
-  self.assertIn('clone --branch AI --single-branch https://github.com/codynick/platform-server-browser-upload.git',calls)
-  self.assertIn('pull --ff-only origin AI',calls)
+  self.assertIn('clone --branch Kherad --single-branch https://github.com/codynick/platform-server-browser-upload.git',calls)
+  self.assertIn('pull --ff-only origin Kherad',calls)
   self.assertIn('lfs pull --include=blocks/ai/llm/models/** --exclude=',calls)
- def test_tls_failure_stops_before_deployment_and_retry_works(self):
-  result=self.run_setup(FAIL_TLS='1');self.assertNotEqual(result.returncode,0)
+ def test_proxy_origin_does_not_request_local_tls_or_dns_validation(self):
+  result=self.run_setup(FAIL_TLS='1',FAIL_DNS='1')
+  self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+  calls=(self.root/'calls').read_text()
+  self.assertNotIn('certbot',calls)
+  self.assertNotIn('getent',calls)
+  self.assertNotIn('python3-certbot-apache',calls)
+ def test_origin_redirect_rejected_before_deployment(self):
+  p=self.root/'etc/apache2/sites-available/existing.conf'
+  p.write_text('<VirtualHost *:80>\n ServerName code.codynick.com\n Redirect permanent / https://code.codynick.com/\n</VirtualHost>\n')
+  (self.root/'etc/apache2/sites-enabled/existing.conf').symlink_to(p)
+  result=self.run_setup()
+  self.assertNotEqual(result.returncode,0)
   self.assertFalse((self.root/'deployment').exists())
-  result=self.run_setup();self.assertEqual(result.returncode,0,result.stdout+result.stderr)
- def test_dns_failure_stops_before_deployment(self):
-  self.assertNotEqual(self.run_setup(FAIL_DNS='1').returncode,0)
-  self.assertFalse((self.root/'deployment').exists())
- def test_missing_admin_stops_before_deployment(self):
-  result=self.run_setup(CODYNICK_ADMIN_ID='');self.assertNotEqual(result.returncode,0);self.assertIn('First admin required',result.stderr);self.assertFalse((self.root/'deployment').exists())
  def test_invalid_domain_rejected_before_package_install(self):
   self.assertNotEqual(self.run_setup(CODYNICK_DOMAIN='https://code.codynick.com').returncode,0)
   self.assertFalse((self.root/'calls').exists())

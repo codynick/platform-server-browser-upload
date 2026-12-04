@@ -3,7 +3,7 @@ set -euo pipefail
 if [[ ${EUID} -ne 0 ]]; then echo 'Run as root: bash install.sh' >&2; exit 1; fi
 source_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 version="$(cat "$source_dir/VERSION")"
-domain=${CODYNICK_DOMAIN:-code.codynick.com}
+domain=${CODYNICK_DOMAIN:-codynick.kheradedu.ir}
 domain=${domain,,}
 [[ ${#domain} -le 253 && "$domain" == *.* ]] || { echo 'Enter a valid domain name, without https://, a path, or a port.' >&2; exit 1; }
 IFS='.' read -r -a labels <<< "$domain"

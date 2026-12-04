@@ -159,7 +159,7 @@ for link in pathlib.Path('/etc/apache2/sites-enabled').glob('*'):
  def edit(m):
   global found
   block=m.group()
-  if not re.search(r'^\s*ServerName\s+'+re.escape(name)+r'\s*$',block,re.M|re.I) or not re.search(r'<VirtualHost\s+[^>]*:443\s*>',block,re.I):return block
+  if not re.search(r'^\s*ServerName\s+'+re.escape(name)+r'\s*$',block,re.M|re.I) or not re.search(r'<VirtualHost\s+[^>]*:80\s*>',block,re.I):return block
   found=True
   # Refresh older integration settings as well as first-time installations.
   block=re.sub(r'\n # CodyNick CAS integration.*?</FilesMatch>\n', '', block, flags=re.S)
@@ -170,6 +170,9 @@ for link in pathlib.Path('/etc/apache2/sites-enabled').glob('*'):
   block=re.sub(r'(^\s*CustomLog\s+\S+)\s+\S+.*$',r'\1 codynick_private',block,flags=re.M)
   settings='''
  # CodyNick CAS integration
+ ProxyRequests Off
+ ProxyPreserveHost On
+ RequestHeader set X-Forwarded-Proto "https"
  LogFormat "%h %l %u %t \\"%m %U %H\\" %>s %b" codynick_private
  ProxyPass /superadmin/ http://127.0.0.1:8791/superadmin/
  ProxyPassReverse /superadmin/ http://127.0.0.1:8791/superadmin/
@@ -191,7 +194,7 @@ for link in pathlib.Path('/etc/apache2/sites-enabled').glob('*'):
   return block.replace('</VirtualHost>',settings+'\n</VirtualHost>')
  new=re.sub(r'<VirtualHost\b[^>]*>.*?</VirtualHost>',edit,s,flags=re.S|re.I)
  if new!=s:p.write_text(new)
-if not found:raise SystemExit('No enabled HTTPS VirtualHost with exact ServerName '+name+'. Configure it first.')
+if not found:raise SystemExit('No enabled HTTP VirtualHost with exact ServerName '+name+'. Configure it first.')
 PY
 apache2ctl configtest
 systemctl daemon-reload

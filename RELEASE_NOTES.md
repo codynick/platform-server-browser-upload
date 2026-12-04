@@ -1,3 +1,7 @@
+CodyNick 3.21.1-kherad.1 — External HTTPS reverse proxy
+
+Create the Kherad branch from committed AI 3.21.1-ai.50. Serve codynick.kheradedu.ir on origin port 80, with TLS and HTTPS redirects managed by the external reverse proxy. Remove local Certbot and port 443 requirements. Install authentication/API routes on HTTP while retaining HTTPS public URLs and secure cookies. Fetch Kherad for repeat one-command updates using a separate checkout. Preserve accounts, projects, configuration, backups and rollback. Local automated verification only; live server and physical device validation pending.
+
 CodyNick 3.21.1-ai.50 — LDAP SNI fix
 
 Send the configured LDAP hostname as TLS SNI for real LDAP binds, matching the successful TLS connectivity check. Preserve CA and hostname validation, 15-second connection timeouts, kflag enforcement and authentication defaults. Add SNI regression coverage. Promote the locally tested SNI patch to the repository and scoped server updater with user authorization. User diagnostics confirmed successful binds and kflag checks, but intermittent TLS timeouts remain specific to the original VPS/network path; a new VPS passed connectivity tests. This update does not fix that network condition.
