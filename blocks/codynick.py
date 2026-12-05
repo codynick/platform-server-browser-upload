@@ -133,7 +133,11 @@ class _DFPlayer:
 
 
 class _Target:
+    async def status(self, device):
+        return await _call(self.target, "cn_hardware_status", device=device)
+
     def __init__(self, target):
+        self.target = target
         self.dfplayer = _DFPlayer(target)
         self.air = _Air(target)
         self.light = _Sensor(target, 'cn_light_read')
@@ -355,3 +359,37 @@ class _AI:
     def results(self): return json.loads(json.dumps(self._results))
 
 ai = _AI()
+
+
+async def _preflight(source):
+    import ast
+    tree = ast.parse(source, filename='program.py')
+    hardware_names = {'hardware'}
+    module_names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == 'codynick':
+            for alias in node.names:
+                if alias.name == 'hardware': hardware_names.add(alias.asname or alias.name)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == 'codynick': module_names.add(alias.asname or alias.name)
+    def path(node):
+        if isinstance(node, ast.Name): return [node.id]
+        if isinstance(node, ast.Attribute): return path(node.value) + [node.attr]
+        return []
+    operations = []
+    mapping = {'temperature':'cn_temperature_read', 'soil':'cn_soil_read', 'ultrasonic':'cn_ultrasonic_read', 'motion':'cn_motion_detect', 'light':'cn_light_read', 'air':'cn_air_temperature', 'dfplayer':'cn_df_busy', 'seven_segment':'cn_seven_segment_display', 'matrix':'cn_led_matrix_clear', 'led':'cn_rgb_matrix_clear', 'sound':'cn_sound_play_until_done', 'joystick':'cn_joystick_states', 'rfid':'cn_rfid_readuid'}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call): continue
+        parts = path(node.func)
+        if len(parts) > 1 and parts[0] in hardware_names: parts = parts[1:]
+        elif len(parts) > 2 and parts[0] in module_names and parts[1] == 'hardware': parts = parts[2:]
+        else: continue
+        key = parts[0]
+        device = 'CJP' if key=='joystick' else 'STANDALONE'
+        for kw in node.keywords:
+            if kw.arg=='device' and isinstance(kw.value, ast.Constant): device=kw.value.value
+        if key=='ultrasonic' and node.args and isinstance(node.args[0],ast.Constant): device=node.args[0].value
+        operations.append(dict(type=mapping.get(key, 'cn_hardware_status'), target='HARDWARE', args=dict(device=device)))
+    # Runtime routing also checks connectivity on every hardware operation for dynamic references.
+    await _request('preflight', json.dumps(dict(operations=operations[:2000])))

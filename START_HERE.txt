@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.54 — Integrated CJP test bench
+
+Integrate the CJP Production Test Bench into Examples > Test Benches with matching Blocks/Python programs and a saved compact dashboard. Include live sensor readings/graphs, RGB and joystick tests, 7seg, LED matrix, multilingual Sound Player and buzzer controls. Carry forward required hardware preflight, recoverable missing-gadget defaults, timeout backoff and disconnect enforcement. Preserve the latest CodyNick theme and menus. Standard setup/upgrade checks and deploys the example; see TEST_BENCH.md. Automated validation uses mocked hardware; physical CJP validation and live server deployment are not claimed.
+
 CodyNick 3.21.1-ai.53 — Approved CodyNick menus
 
 Implement the approved CodyNick menu design: purple toolbar, section headers, coherent SVG line icons, highlighted menu rows, an account identity header and initials, and a separate sign-out treatment. Add arrow/Home/End navigation to File and Advanced menus in CodyNick. Preserve Default presentation, existing actions and permission-based visibility. Include the icon sprite in setup/upgrade deployment. Local automated checks only; no physical device validation.

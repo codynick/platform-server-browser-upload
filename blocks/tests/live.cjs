@@ -14,7 +14,7 @@ const b=ws.newBlock('cn_rgb_matrix_set');assert.equal(b.getFieldValue('TARGET'),
 // Existing imports omit TARGET and retain Hardware. Program/logic/log/dashboard have no target.
 for(const type of ['cn_wait','cn_log','dash_clear','math_number'])assert.equal(ws.newBlock(type).getField('TARGET'),null);
 let router=new ctx.LiveRouter(new ctx.CjpHardware(ctx.CJP),ctx.CodyLiveStore);const controller=new AbortController();
-await assert.rejects(()=>router.call('cn_rgb_matrix_set',{led:0,color:'#FF0000'},controller.signal,'HARDWARE'),/Connect a CJP/);
+await assert.rejects(()=>router.call('cn_rgb_matrix_set',{led:0,color:'#FF0000'},controller.signal,'HARDWARE'),/CJP disconnected/);
 await router.call('cn_rgb_matrix_set',{led:0,color:'#FF0000'},controller.signal,'SIMULATION');assert.equal(ctx.CodyLiveStore.read().leds[0],'#FF0000');assert.equal(sent.length,0);
 assert.throws(()=>router.check('cn_temperature_read',{},'SIMULATION'),/Add temperature/);
 // Load integrated simulation example and run it while CJP is disconnected.
@@ -22,7 +22,7 @@ els.example.value='sim-dashboard';els.loadExample.onclick();assert(ws.getAllBloc
 const running=els.blockRunBtn.onclick();setTimeout(()=>{const scene=ctx.CodyLiveStore.read().scene;scene.temperature=32.7;ctx.CodyLiveStore.simCommand({action:'scene',scene});},650);setTimeout(()=>els.blockRunBtn.onclick(),1900);await running;
 let state=ctx.CodyLiveStore.read();assert.equal(els.workspaceStatus.textContent,'Program stopped.');assert.equal(state.widgets.temperature.value,32.7);assert.equal(state.widgets.temperature.description,'Source: Simulation');assert(state.widgets.history.history.length>0);assert.equal(state.leds[0],'#00FF00');assert.equal(sent.length,0);
 // A hardware-targeted block prevents all execution if CJP absent.
-els.example.value='mixed';els.loadExample.onclick();let count=state.widgets.history.history.length;await els.blockRunBtn.onclick();assert(els.workspaceStatus.textContent.includes('Connect a CJP'));assert(alerts.at(-1).includes('Connect a CJP'));assert.equal(ctx.CodyLiveStore.read().widgets.history.history.length,count);
+els.example.value='mixed';els.loadExample.onclick();let count=state.widgets.history.history.length;await els.blockRunBtn.onclick();assert(els.workspaceStatus.textContent.includes('CJP disconnected'));assert(alerts.at(-1).includes('CJP disconnected'));assert.equal(ctx.CodyLiveStore.read().widgets.history.history.length,count);
 // Mixed example uses actual serial sensor replies and simulation outputs together.
 ctx.CJP.connected=true;const mixed=els.blockRunBtn.onclick();setTimeout(()=>els.blockRunBtn.onclick(),350);await mixed;state=ctx.CodyLiveStore.read();assert.equal(state.widgets.temperature.value,27.4);assert.equal(state.widgets.temperature.description,'Source: Hardware');assert(sent.some(s=>s.startsWith('CN@@TEMP@@')));assert(!sent.some(s=>s.startsWith('CN@@RGB@@')));
 // Shipped cross-display project: real temp -> sim display, sim distance -> real display.

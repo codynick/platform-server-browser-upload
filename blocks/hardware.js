@@ -1,10 +1,25 @@
 'use strict';
 class CjpHardware {
- constructor(transport){this.t=transport;this.tail=Promise.resolve();}
+ constructor(transport){this.t=transport;this.tail=Promise.resolve();this.requestRetries=new WeakMap();this.defaultRetries=new Map();}
  queue(fn){const p=this.tail.then(fn);this.tail=p.catch(()=>{});return p;}
- async send(text,signal){return this.queue(async()=>{signal?.throwIfAborted();await this.t.send(text);await this.wait(60,signal);});}
+ unavailable(message){return Object.assign(Error(message),{code:'GADGET_UNAVAILABLE'});}
+ async io(fn,signal){signal?.throwIfAborted();if(this.t.connected===false)throw this.unavailable('CJP disconnected');try{return await fn();}catch(e){signal?.throwIfAborted();throw this.unavailable(e.message);}}
+ async send(text,signal,settleMs=60){return this.queue(async()=>{signal?.throwIfAborted();await this.io(()=>this.t.send(text),signal);signal?.throwIfAborted();if(settleMs)await this.wait(settleMs,signal);});}
  wait(ms,signal){if(typeof window!=='undefined'&&window.CodyScheduler)return window.CodyScheduler.wait(ms,signal);return new Promise((resolve,reject)=>{signal?.throwIfAborted();const finish=()=>{signal?.removeEventListener('abort',abort);resolve();};const timer=setTimeout(finish,ms);const abort=()=>{clearTimeout(timer);signal?.removeEventListener('abort',abort);reject(signal.reason||Error('Stopped'));};signal?.addEventListener('abort',abort,{once:true});});}
- async request(text,prefix,signal){return this.queue(async()=>{signal?.throwIfAborted();let finish,timer;const reply=new Promise((resolve,reject)=>{finish=(error,line)=>{clearTimeout(timer);window.removeEventListener('cjp-line',onLine);window.removeEventListener('cjp-disconnected',onDisconnect);error?reject(error):resolve(line);};const onLine=e=>{if(e.detail.startsWith(prefix))finish(null,e.detail);};const onDisconnect=()=>finish(Error('CJP disconnected'));window.addEventListener('cjp-line',onLine);window.addEventListener('cjp-disconnected',onDisconnect);timer=setTimeout(()=>{this.t.fault();finish(Error('No sensor reply. Reconnect CJP before retrying.'));},2500);});try{await this.t.send(text);}catch(e){finish(e);}const line=await reply;await this.wait(60,signal);signal?.throwIfAborted();return line.slice(prefix.length).replace(/_+$/,'');});}
+ async request(text,prefix,signal){return this.queue(async()=>{
+  signal?.throwIfAborted();let retries=signal?this.requestRetries.get(signal):this.defaultRetries;if(!retries){retries=new Map();this.requestRetries.set(signal,retries);}if((retries.get(prefix)||0)>Date.now())throw this.unavailable('No gadget reply; retry pending');let finish,timer,settled=false;
+  const reply=new Promise((resolve,reject)=>{
+   const onLine=e=>{if(e.detail.startsWith(prefix))finish(null,e.detail);};
+   const onDisconnect=()=>finish(this.unavailable('CJP disconnected'));
+   const onAbort=()=>finish(signal.reason||Error('Stopped'));
+   finish=(error,line)=>{if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener('cjp-line',onLine);window.removeEventListener('cjp-disconnected',onDisconnect);signal?.removeEventListener('abort',onAbort);if(error?.code==='GADGET_UNAVAILABLE')retries.set(prefix,Date.now()+5000);else if(!error)retries.delete(prefix);error?reject(error):resolve(line);};
+   window.addEventListener('cjp-line',onLine);window.addEventListener('cjp-disconnected',onDisconnect);signal?.addEventListener('abort',onAbort,{once:true});
+   timer=setTimeout(()=>finish(this.unavailable('No gadget reply')),2500);
+  });
+  // Attach the rejection handler before starting serial IO.
+  const sending=this.io(()=>this.t.send(text),signal).catch(e=>finish(e));
+  const line=await reply;await sending;await this.wait(60,signal);signal?.throwIfAborted();return line.slice(prefix.length).replace(/_+$/,'');
+ });}
  number(v,min,max,label){v=Number(v);if(!Number.isFinite(v)||v<min||v>max)throw Error(`${label} must be ${min}–${max}`);return v;}
  integer(v,min,max,label){v=this.number(v,min,max,label);if(!Number.isInteger(v))throw Error(label+' must be an integer');return v;}
  device(v,kind){const map={CJP:5,STANDALONE:0,ULTRASEG:kind==='seven'?2:1};return map[v]??Number(v);}
@@ -18,11 +33,11 @@ class CjpHardware {
  const channel=(value,name)=>Math.round(this.number(value,0,100,name+' percent')*255/100).toString(16).padStart(2,'0');
  const color=('#'+channel(a.red,'Red')+channel(a.green,'Green')+channel(a.blue,'Blue')).toUpperCase();
  return this.call('cn_rgb_matrix_set',{led:a.led,color},signal);}
- case 'cn_rgb_matrix_set':case 'cn_rgb_matrix_set_xy':{const i=type.endsWith('_xy')?[[0,1,2,3],[7,6,5,4],[8,9,10,11],[15,14,13,12]][this.integer(a.y,0,3,'Y')][this.integer(a.x,0,3,'X')]:this.integer(a.led,0,15,'LED');const color=String(a.color).toUpperCase();if(!/^#[0-9A-F]{6}$/.test(color))throw Error('Color must be #RRGGBB');await send('CN@@RGB@@'+String(i).padStart(2,'0')+color);this.t.preview(i,color);return;}
+ case 'cn_rgb_matrix_set':case 'cn_rgb_matrix_set_xy':{const i=type.endsWith('_xy')?[[0,1,2,3],[7,6,5,4],[8,9,10,11],[15,14,13,12]][this.integer(a.y,0,3,'Y')][this.integer(a.x,0,3,'X')]:this.integer(a.led,0,15,'LED');const color=String(a.color).toUpperCase();if(!/^#[0-9A-F]{6}$/.test(color))throw Error('Color must be #RRGGBB');await this.send('CN@@RGB@@'+String(i).padStart(2,'0')+color,signal,0);this.t.preview(i,color);return;}
  case 'cn_rgb_matrix_clear':await send('CN@@RGBCLR@@');for(let i=0;i<16;i++)this.t.preview(i,'#000000');return;
  case 'cn_led_matrix_clear':return send('CN@@LCLR@@');
  case 'cn_led_matrix_on':case 'cn_led_matrix_off':case 'cn_led_matrix_set_pixel':{const x=this.integer(a.x,0,7,'X'),y=this.integer(a.y,0,7,'Y'),s=type.endsWith('_on')?1:type.endsWith('_off')?0:this.integer(a.state==='True'?1:a.state==='False'?0:a.state,0,1,'Pixel state');return send(`CN@@LPX@@${x}${y}${s}`);}
- case 'cn_led_matrix_display_text':{const text=String(a.text),speed=this.integer(({slow:0,medium:1,fast:2})[a.speed]??a.speed,0,2,'Speed');if(!/^[\x20-\x7e]{0,49}$/.test(text))throw Error('Matrix text must be at most 49 printable ASCII characters');return this.queue(async()=>{signal?.throwIfAborted();await this.t.raw(`CN@@LTXT@@${speed}${String(text.length).padStart(2,'0')}${text}`);await this.wait(100,signal);});}
+ case 'cn_led_matrix_display_text':{const text=String(a.text),speed=this.integer(({slow:0,medium:1,fast:2})[a.speed]??a.speed,0,2,'Speed');if(!/^[\x20-\x7e]{0,49}$/.test(text))throw Error('Matrix text must be at most 49 printable ASCII characters');return this.queue(async()=>{signal?.throwIfAborted();await this.io(()=>this.t.raw(`CN@@LTXT@@${speed}${String(text.length).padStart(2,'0')}${text}`),signal);await this.wait(100,signal);});}
  case 'cn_seven_segment_display_value':{
  if(typeof a.value!=='string')return this.call('cn_seven_segment_display',a,signal);
  const i=this.device(a.device,'seven');if(![0,2].includes(i))throw Error('Display device must be 0 or 2');
@@ -32,14 +47,14 @@ class CjpHardware {
  case 'cn_sound_play':case 'cn_sound_play_until_done':{const m=/^([A-G])([#bB]?)(-?\d)$/.exec(String(a.note).trim());if(!m)throw Error('Use a note such as C4 or F#4');const semitones={C:0,D:2,E:4,F:5,G:7,A:9,B:11};const midi=(Number(m[3])+1)*12+semitones[m[1]]+(m[2]==='#'?1:m[2]?-1:0);const f=Math.round(440*2**((midi-69)/12));this.integer(f,30,5000,'Note frequency');const duration=this.integer(a.duration_ms,1,32767,'Duration in ms');await send(`CN@@BUZ@@${String(f).padStart(4,'0')}${String(duration).padStart(5,'0')}`);if(type.endsWith('until_done'))await this.wait(duration,signal);return;}
  case 'cn_air_temperature':case 'cn_air_humidity':{
  const humidity=type==='cn_air_humidity',prefix=humidity?'CN@@AIRH@@':'CN@@AIRT@@',raw=await read(prefix,prefix);
- if(raw==='ERR')throw Error('Air Temp/Hum is unavailable. Check its connection.');
- const value=Number(raw);if(!/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||!Number.isFinite(value)||value<(humidity?0:-55)||value>(humidity?100:125))throw Error('Invalid air '+(humidity?'humidity':'temperature')+' reading');return value;}
+ if(raw==='ERR')throw this.unavailable('Air Temp/Hum is unavailable. Check its connection.');
+ const value=Number(raw);if(!/^-?(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||!Number.isFinite(value)||value<(humidity?0:-55)||value>(humidity?100:125))throw this.unavailable('Invalid air '+(humidity?'humidity':'temperature')+' reading');return value;}
  case 'cn_light_read':{const prefix='CN@@LIGHT@@';const raw=await read(prefix,prefix);
- if(raw==='ERR'||raw==='-1'||raw==='-1.0')throw Error('Light sensor is unavailable. Check its connection.');
- const value=Number(raw);if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||!Number.isFinite(value)||value<0||value>100)throw Error('Invalid light intensity reading');return value;}
- case 'cn_soil_read':{const raw=await read('CN@@SOIL@@','CN@@SOIL@@');const n=Number(raw);return raw.trim()&&Number.isFinite(n)&&n>=0&&n<=100?n:0;}
- case 'cn_temperature_read':case 'cn_motion_detect':case 'cn_rfid_readuid':{const key={cn_temperature_read:'TEMP',cn_soil_read:'SOIL',cn_motion_detect:'PIR',cn_rfid_readuid:'RFID'}[type],prefix=`CN@@${key}@@`;const value=await read(prefix,prefix);if(key==='PIR')return value==='1';if(key==='RFID')return value;const n=Number(value);if(!value||!Number.isFinite(n))throw Error('Invalid '+key+' reading');return n;}
- case 'cn_ultrasonic_read':{const i=this.integer(this.device(a.device,'ultra'),0,1,'Ultrasonic device');const prefix='CN@@ULTRA@@'+String(i).padStart(2,'0');const v=await read(prefix,prefix);const n=Number(v);if(!v||!Number.isFinite(n))throw Error('Invalid distance');return n;}
+ if(raw==='ERR'||raw==='-1'||raw==='-1.0')throw this.unavailable('Light sensor is unavailable. Check its connection.');
+ const value=Number(raw);if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||!Number.isFinite(value)||value<0||value>100)throw this.unavailable('Invalid light intensity reading');return value;}
+ case 'cn_soil_read':{const raw=await read('CN@@SOIL@@','CN@@SOIL@@');const n=Number(raw);if(!raw.trim()||!Number.isFinite(n)||n<0||n>100)throw this.unavailable('Invalid soil reading');return n;}
+ case 'cn_temperature_read':case 'cn_motion_detect':case 'cn_rfid_readuid':{const key={cn_temperature_read:'TEMP',cn_soil_read:'SOIL',cn_motion_detect:'PIR',cn_rfid_readuid:'RFID'}[type],prefix=`CN@@${key}@@`;const value=await read(prefix,prefix);if(key==='PIR'){if(!['0','1'].includes(value))throw this.unavailable('Invalid motion reading');return value==='1';}if(key==='RFID')return value;const n=Number(value);if(!value||!Number.isFinite(n))throw this.unavailable('Invalid '+key+' reading');return n;}
+ case 'cn_ultrasonic_read':{const i=this.integer(this.device(a.device,'ultra'),0,1,'Ultrasonic device');const prefix='CN@@ULTRA@@'+String(i).padStart(2,'0');const v=await read(prefix,prefix);const n=Number(v);if(!v||!Number.isFinite(n))throw this.unavailable('Invalid distance');return n;}
  case 'cn_joystick_position':case 'cn_joystick_states':case 'cn_joystick_click':{const i=this.integer(this.device(a.device,'joy'),0,5,'Joystick device'),prefix='CN@@JOY@@'+String(i).padStart(2,'0');const v=await read(prefix,prefix);if(type.endsWith('_click'))return v.includes('C');if(type.endsWith('_position'))return v.includes({up:'U',down:'D',left:'L',right:'R'}[a.pos]);return [...v].map(c=>({U:'up',D:'down',L:'left',R:'right',C:'click',N:'neutral'}[c]||c)).join(', ');}
  default:throw Error('Unsupported hardware block: '+type);
  }}

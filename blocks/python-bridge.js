@@ -1,10 +1,11 @@
 'use strict';
 (() => {
- const allowed=new Set(['cn_df_whole','cn_df_whole_wait','cn_df_persian','cn_df_persian_wait','cn_df_number','cn_df_number_wait','cn_df_phrase','cn_df_phrase_wait','cn_df_emotion','cn_df_emotion_wait','cn_df_track','cn_df_track_wait','cn_df_busy','cn_df_volume','cn_df_control','cn_df_wait','cn_air_temperature','cn_air_humidity','cn_light_read','cn_temperature_read','cn_soil_read','cn_motion_detect','cn_rfid_readuid','cn_ultrasonic_read','cn_joystick_states','cn_joystick_position','cn_joystick_click','cn_rgb_matrix_set','cn_rgb_matrix_clear','cn_led_matrix_clear','cn_led_matrix_display_text','cn_led_matrix_set_pixel','cn_seven_segment_display','cn_seven_segment_display_value','cn_sound_play_until_done']);
+ const allowed=new Set(['cn_hardware_status','cn_df_whole','cn_df_whole_wait','cn_df_persian','cn_df_persian_wait','cn_df_number','cn_df_number_wait','cn_df_phrase','cn_df_phrase_wait','cn_df_emotion','cn_df_emotion_wait','cn_df_track','cn_df_track_wait','cn_df_busy','cn_df_volume','cn_df_control','cn_df_wait','cn_air_temperature','cn_air_humidity','cn_light_read','cn_temperature_read','cn_soil_read','cn_motion_detect','cn_rfid_readuid','cn_ultrasonic_read','cn_joystick_states','cn_joystick_position','cn_joystick_click','cn_rgb_matrix_set','cn_rgb_matrix_clear','cn_led_matrix_clear','cn_led_matrix_display_text','cn_led_matrix_set_pixel','cn_seven_segment_display','cn_seven_segment_display_value','cn_sound_play_until_done']);
  class PythonBridge {
   constructor(router,store,signal){this.router=router;this.store=store;this.signal=signal;this.hardwareUsed=false;}
   async request(op,json){
-   this.signal.throwIfAborted();const a=this.parse(json,op==='block'?240000:8192);
+   this.signal.throwIfAborted();const a=this.parse(json,(op==='block'||op==='preflight')?240000:8192);
+   if(op==='preflight'){const ops=a.operations;if(!Array.isArray(ops)||ops.length>2000)throw Error('Invalid startup hardware check');this.hardwareUsed=ops.some(o=>o.target==='HARDWARE'&&o.type!=='cn_log');await this.router.startupCheck(ops,this.signal);return 'null';}
    if(op==='block'){
     const spec=window.HARDWARE_SPECS.find(s=>s.type===a.type),extension=/^(dash_|stage_|ai_)/.test(a.type)&&window.BlockRuntime.types.includes(a.type);
     if(!spec&&!extension)throw Error('Unsupported generated Python block');

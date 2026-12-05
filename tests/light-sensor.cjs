@@ -22,7 +22,7 @@ ctx.CJP.connected=false;const router=new ctx.LiveRouter(hw,ctx.CodyLiveStore),be
 await assert.rejects(()=>router.call('cn_light_read',{},signal,'SIMULATION'),/Add light/);
 let scene=ctx.CodyLiveStore.read().scene;assert.equal(scene.light,50);scene.gadgets.light={x:100,y:100};
 for(const value of [0,.1,30.5,100]){scene.light=value;ctx.CodyLiveStore.simCommand({action:'scene',scene});assert.equal(await router.call('cn_light_read',{},signal,'SIMULATION'),value);}
-assert.equal(sent.length,before);await assert.rejects(()=>router.call('cn_light_read',{},signal,'HARDWARE'),/Connect a CJP/);
+assert.equal(sent.length,before);await assert.rejects(()=>router.call('cn_light_read',{},signal,'HARDWARE'),/CJP disconnected/);
 for(const light of [-.1,100.1,NaN,Infinity])assert.throws(()=>ctx.CodyLiveStore.scene({...scene,light}));
 const legacy=structuredClone(scene);delete legacy.light;assert.equal(ctx.CodyLiveStore.scene(legacy).light,50);
 ctx.CodyLiveStore.restoreProject(ctx.CodyLiveStore.read());assert.equal(ctx.CodyLiveStore.read().scene.light,100);

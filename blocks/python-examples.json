@@ -639,5 +639,15 @@
     "demo": true,
     "demoOrder": 21,
     "category": "General"
+  },
+  "test-bench-cjp": {
+    "title": "CJP Production Test Bench",
+    "hardware": true,
+    "help": "Requires: CJP, temperature, ultrasonic, Air Temp/Hum, motion, light, Soil Moisture ID104, standalone seven-segment, LED matrix and Sound Player with matching SD card. Open Dashboard. Monitor sensors and test the outputs. Test RGB LEDs briefly pauses polling for the red, green and blue sequence. Zero is the missing-sensor fallback and can also be a valid reading. Legacy sensor presence and unacknowledged outputs must be verified physically. Stop leaves display outputs in their last state. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/test-bench-cjp.codynick",
+    "category": "Test Benches"
   }
 }

@@ -13,5 +13,6 @@ latest='1.19.7';await els.connect.onclick();assert(!ctx.CJP.connected);assert.eq
 accept=true;await els.connect.onclick();assert(ctx.CJP.connected);assert.equal(uploads,1);assert.equal(els.firmwareProgressClose.hidden,false);assert.equal(els.firmwareProgressBar.value,100);assert(els.firmwareProgressStatus.textContent.includes('installed and verified'));await els.connect.onclick();
 latest='1.19.6';await els.connect.onclick();assert(!ctx.CJP.connected);assert.equal(uploads,1);assert(els.notice.textContent.includes('newer'));
 reported='unknown';latest='1.19.7';await els.connect.onclick();assert(ctx.CJP.connected);assert.equal(uploads,2);await els.connect.onclick();
+reported=latest='1.19.11';await els.connect.onclick();assert(ctx.CJP.connected);pending({done:true});await new Promise(r=>setTimeout(r,10));assert(!ctx.CJP.connected);assert.equal(els.connect.textContent,'Connect');
 console.log('PASS: firmware update acceptance, decline, newer version, unidentified firmware;  single button connects/disconnects, success styling, cancellation, fault cleanup, USB unplug');
 })().catch(e=>{console.error(e);process.exitCode=1});

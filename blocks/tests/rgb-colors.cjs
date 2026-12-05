@@ -45,7 +45,7 @@ for(let code=0;code<8;code++){
  await router.call('cn_rgb_led_xy_code',{x:3,y:1,code},signal,'SIMULATION');assert.equal(ctx.CodyLiveStore.read().leds[4],colors[code]);
 }
 await router.call('cn_rgb_led_percent',{led:7,red:20,green:40,blue:60},signal,'SIMULATION');assert.equal(ctx.CodyLiveStore.read().leds[7],'#336699');assert.equal(sent.length,before);
-for(const type of types)await assert.rejects(()=>router.call(type,{led:0,code:0,x:0,y:0,red:0,green:0,blue:0},signal,'HARDWARE'),/Connect a CJP/);
+for(const type of types)await assert.rejects(()=>router.call(type,{led:0,code:0,x:0,y:0,red:0,green:0,blue:0},signal,'HARDWARE'),/CJP disconnected/);
 ws.clear();const start=ws.newBlock('cn_event_start');let connection=start.getInput('DO').connection;
 for(const type of types){const b=B.serialization.blocks.append(palette.find(s=>s.type===type),ws);b.setFieldValue('SIMULATION','TARGET');connection.connect(b.previousConnection);connection=b.nextConnection;}
 await new ctx.BlockRuntime(router,ctx.HARDWARE_SPECS).run(ws);assert.equal(sent.length,before);

@@ -14,7 +14,7 @@
 
  const exampleNote=document.querySelector('.examples-note'),blockNote=exampleNote.textContent;
  const status=text=>{const target=$(api.selected?'pythonStatusBar':'workspaceStatus');target.textContent=text;target.title=text;};
- const examplesReady=fetch('python-examples.json?v=3.20.4').then(r=>{if(!r.ok)throw Error('Cannot load Python examples');return r.json();});
+ const examplesReady=fetch('python-examples.json?v=3.21.1-ai.54').then(r=>{if(!r.ok)throw Error('Cannot load Python examples');return r.json();});
  examplesReady.catch(e=>status(e.message));
  let examples={},heartbeat=null,finishing=null,started=false,workerGeneration=0;
  let blockDesignName=$('designName').value,pythonDesignName='';
@@ -76,7 +76,7 @@
   heartbeat=window.CodyScheduler.every(()=>window.CodyLiveStore.heartbeat(token),800);
   const generation=++workerGeneration;let activeRequests=0;
   try{
-   const worker=new Worker(new URL('python-worker.mjs?v=3.21.1-ai.13',location.href),{type:'module'});api.worker=worker;
+   const worker=new Worker(new URL('python-worker.mjs?v=3.21.1-ai.54',location.href),{type:'module'});api.worker=worker;
    worker.onerror=event=>{event.preventDefault();void finish('Python worker failed to load. Check the Internet connection and reload the local pilot.',true);};
    worker.onmessage=async event=>{
     if(generation!==workerGeneration||!api.running||finishing)return;
@@ -122,7 +122,7 @@
   $('pythonExampleHelp').textContent='Write Python code or open Examples. Gadget operations and wait() use await.';
   closeInfo();lines();status('New Python program · Ready.');source.focus();
  };
- window.addEventListener('cjp-disconnected',()=>{if(api.running&&api.bridge.hardwareUsed)void finish('CJP disconnected. Reconnect it before running again.',true);});
+ window.addEventListener('cjp-disconnected',()=>{if(api.running&&api.bridge.hardwareUsed)void finish('CJP disconnected. Connect CJP before running hardware code.',true);});
  window.addEventListener('beforeunload',event=>{if(api.dirty||api.running){event.preventDefault();event.returnValue='';}});
  api.exportPythonSource=downloadPython;
  api.renameProject=name=>{blockDesignName=name;pythonDesignName=name;$('designName').value=name;};

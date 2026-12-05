@@ -283,7 +283,15 @@ from this checkout. The destination must be empty; source recordings are preserv
 See [DFPlayer examples and mapping](blocks/examples/DFPLAYER_EXAMPLES.md) for the
 emotion duplicate choices, number ranges and hardware stop limitation.
 
+## CJP production test bench
+
+Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
+
 ## Revision history
+
+### 3.21.1-ai.54 — Integrated CJP test bench
+
+Integrate the CJP Production Test Bench into Examples > Test Benches with matching Blocks/Python programs and a saved compact dashboard. Include live sensor readings/graphs, RGB and joystick tests, 7seg, LED matrix, multilingual Sound Player and buzzer controls. Carry forward required hardware preflight, recoverable missing-gadget defaults, timeout backoff and disconnect enforcement. Preserve the latest CodyNick theme and menus. Standard setup/upgrade checks and deploys the example; see TEST_BENCH.md. Automated validation uses mocked hardware; physical CJP validation and live server deployment are not claimed.
 
 ### 3.21.1-ai.53 — Approved CodyNick menus
 

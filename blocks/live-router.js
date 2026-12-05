@@ -1,11 +1,48 @@
 'use strict';
 class LiveRouter {
- constructor(hardware,store){this.hardware=hardware;this.t=hardware.t;this.store=store;this.token=null;}
+ constructor(hardware,store){this.hardware=hardware;this.t=hardware.t;this.store=store;this.token=null;this.runs=new WeakMap();this.fallbackRun={warned:new Set(),states:new Map()};}
  wait(ms,signal){return this.hardware.wait(ms,signal);}
  device(v,kind){if(typeof v==='string')v=v.replace(/^'|'$/g,'');return this.hardware.device(v,kind);}
- required(type,a){if(type==='cn_log')return null;if(type.startsWith('cn_df_'))return 'dfplayer';if(type.startsWith('cn_rgb_')||type.startsWith('cn_sound_'))return 'cjp';if(type.startsWith('cn_led_'))return 'matrix';if(type.startsWith('cn_joystick_')){const id=this.device(a.device,'joy');if(![0,5].includes(id))throw Error('Simulation supports joystick 0 (Standalone) or 5 (CJP).');return id===5?'cjp':'joystick';}if(type.startsWith('cn_seven_'))return this.device(a.device,'seven')===2?'ultraseg':'seven';return {cn_air_temperature:'air',cn_air_humidity:'air',cn_light_read:'light',cn_temperature_read:'temperature',cn_soil_read:'soil',cn_motion_detect:'motion',cn_rfid_readuid:'rfid',cn_ultrasonic_read:this.device(a.device,'ultra')===1?'ultraseg':'ultrasonic'}[type];}
- check(type,a,target){if(type==='cn_log')return;if(target==='HARDWARE'){if(!this.t.connected)throw Error('Connect a CJP for this Hardware block.');return;}if(target!=='SIMULATION')throw Error('Unknown block target: '+target);const gadget=this.required(type,a);if(!gadget)throw Error('No simulator implementation for '+type);if(!this.store.read().scene.gadgets[gadget])throw Error('Add '+gadget+' to the simulation space before Run.');}
+ required(type,a,strict=true){if(type==='cn_log')return null;if(type.startsWith('cn_df_'))return 'dfplayer';if(type.startsWith('cn_rgb_')||type.startsWith('cn_sound_'))return 'cjp';if(type.startsWith('cn_led_'))return 'matrix';if(type.startsWith('cn_joystick_')){const id=this.device(a.device,'joy');if(strict&&![0,5].includes(id))throw Error('Simulation supports joystick 0 (Standalone) or 5 (CJP).');return id===5?'cjp':'joystick';}if(type.startsWith('cn_seven_'))return this.device(a.device,'seven')===2?'ultraseg':'seven';return {cn_air_temperature:'air',cn_air_humidity:'air',cn_light_read:'light',cn_temperature_read:'temperature',cn_soil_read:'soil',cn_motion_detect:'motion',cn_rfid_readuid:'rfid',cn_ultrasonic_read:this.device(a.device,'ultra')===1?'ultraseg':'ultrasonic'}[type];}
+ check(type,a,target){if(type==='cn_log'||type==='cn_hardware_status')return;if(target==='HARDWARE'){if(!this.t.connected)throw Error('CJP disconnected. Connect CJP before running hardware code.');return;}if(target!=='SIMULATION')throw Error('Unknown block target: '+target);const gadget=this.required(type,a);if(!gadget)throw Error('No simulator implementation for '+type);if(!this.store.read().scene.gadgets[gadget])throw Error('Add '+gadget+' to the simulation space before Run.');}
+ runState(signal){if(!signal)return this.fallbackRun;let state=this.runs.get(signal);if(!state){state={warned:new Set(),states:new Map()};this.runs.set(signal,state);}return state;}
+ status(device,signal){if(!this.t.connected)return 'CJP disconnected';if(device==='cjp')return 'Connected';return this.runState(signal).states.get(device)?.message||'Not tested';}
+ fallback(type){return /motion|position|click|busy|df_wait/.test(type)?false:/rfid|states/.test(type)?'':0;}
+ async startupCheck(operations,signal){
+ const state=this.runState(signal);if(state.startupDone)return;signal?.throwIfAborted();
+ const ops=operations.filter(o=>o.target==='HARDWARE'&&o.type!=='cn_log');
+ if(ops.length&&!this.t.connected)throw Error('CJP disconnected. Connect CJP before running hardware code.');
+ const seen=new Set(),missing=[];
+ for(const op of ops){
+  const key=this.required(op.type,op.args||{},false);if(!key||key==='cjp'||seen.has(key))continue;seen.add(key);
+  const probe={temperature:'cn_temperature_read',ultrasonic:'cn_ultrasonic_read',ultraseg:'cn_ultrasonic_read',air:'cn_air_temperature',motion:'cn_motion_detect',light:'cn_light_read',soil:'cn_soil_read',joystick:'cn_joystick_states',dfplayer:'cn_df_busy'}[key];
+  if(!probe)continue; // Existing display/matrix writes have no presence acknowledgement.
+  await this.call(probe,op.args||{},signal,'HARDWARE');
+  if(state.states.get(key)?.message.startsWith('Unavailable:'))missing.push(key);
+ }
+ signal?.throwIfAborted();state.startupDone=true;
+ if(missing.length){const labels={temperature:'Temperature sensor',ultrasonic:'Ultrasonic',ultraseg:'UltraSeg',air:'Air Temp/Hum',motion:'Motion sensor',light:'Light sensor',soil:'Soil moisture',joystick:'Joystick',dfplayer:'Sound Player'};
+  window.alert('Unavailable gadgets at program start:\n'+missing.map(k=>'• '+(labels[k]||k)).join('\n')+'\n\nThe program will continue with default readings. Some gadgets cannot report their presence.');}
+ }
  async call(type,a,signal,target='HARDWARE'){
+ signal?.throwIfAborted();
+ if(target==='HARDWARE'&&type!=='cn_log'&&!this.t.connected)throw Error('CJP disconnected. Connect CJP before running hardware code.');
+ if(type==='cn_hardware_status')return target==='SIMULATION'?'Simulation':this.status(a.device,signal);
+ if(target!=='HARDWARE'||type==='cn_log')return this.callInner(type,a,signal,target);
+ const key=this.required(type,a,false)||type,state=this.runState(signal);
+
+ try{
+  const value=await this.callInner(type,a,signal,target);
+  const acknowledged=key==='air'||key==='light'||key==='dfplayer';
+  state.states.set(key,{message:acknowledged?'Reply received':value===undefined?'Command sent; verify output':'Reading received; presence unverified'});return value;
+ }catch(e){
+  signal?.throwIfAborted();if(!this.t.connected)throw Error('CJP disconnected. Connect CJP before running hardware code.');if(e.code!=='GADGET_UNAVAILABLE')throw e;
+  state.states.set(key,{message:'Unavailable: '+e.message});
+  if(!state.warned.has(key)){state.warned.add(key);this.t.log?.('WARNING '+key+': '+e.message+'; using default, continuing.');}
+  return this.fallback(type);
+ }
+ }
+ async callInner(type,a,signal,target='HARDWARE'){
  signal?.throwIfAborted();this.check(type,a,target);if(type.startsWith('cn_df_'))return window.CodyDFPlayer.call(type,a,signal,target,this);
  if(type==='cn_log'||target==='HARDWARE')return this.hardware.call(type,a,signal);
  // Reuse the firmware-frame validation path, but decode commands into simulation
