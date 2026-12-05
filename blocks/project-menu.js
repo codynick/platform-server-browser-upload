@@ -8,6 +8,14 @@
  }
  document.addEventListener('click',event=>{for(const menu of menus)if(!menu.contains(event.target))menu.open=false;});
  document.addEventListener('keydown',event=>{if(event.key==='Escape')for(const menu of menus)if(menu.open){menu.open=false;menu.querySelector('summary').focus();}});
+ // Native disclosure buttons keep their behavior; add menu-style keyboard travel in CodyNick.
+ for(const menu of menus)menu.addEventListener('keydown',event=>{
+  if(document.documentElement.dataset.theme!=='codynick'||!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+  const items=Array.from(menu.querySelectorAll('.project-menu-panel button')).filter(button=>!button.disabled&&button.getClientRects().length);
+  if(!menu.open){menu.open=true;requestAnimationFrame(()=>{const visible=Array.from(menu.querySelectorAll('.project-menu-panel button')).filter(button=>!button.disabled&&button.getClientRects().length);(event.key==='ArrowUp'||event.key==='End'?visible.at(-1):visible[0])?.focus();});}
+  else if(items.length){const index=items.indexOf(document.activeElement);const next=event.key==='Home'?0:event.key==='End'?items.length-1:event.key==='ArrowDown'?(index+1)%items.length:(index<0?items.length-1:(index-1+items.length)%items.length);items[next].focus();}
+  event.preventDefault();
+ });
  // Both coding modes share the saved project description.
  const info=get('pythonInfo'),bubble=get('pythonHelpBubble');
  const closeInfo=()=>{if(bubble.matches(':popover-open'))bubble.hidePopover();};

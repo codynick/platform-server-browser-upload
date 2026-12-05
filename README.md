@@ -285,6 +285,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
 
+### 3.21.1-ai.53 — Approved CodyNick menus
+
+Implement the approved CodyNick menu design: purple toolbar, section headers, coherent SVG line icons, highlighted menu rows, an account identity header and initials, and a separate sign-out treatment. Add arrow/Home/End navigation to File and Advanced menus in CodyNick. Preserve Default presentation, existing actions and permission-based visibility. Include the icon sprite in setup/upgrade deployment. Local automated checks only; no physical device validation.
+
 ### 3.21.1-ai.52 — CodyNick control redesign
 
 Redesign CodyNick theme controls with capsule buttons, distinct execution and connection states, grouped dropdowns with icon tiles, segmented tabs, rounded forms and dialogs, and responsive and reduced-motion treatments. Keep all overrides scoped to CodyNick so Default remains unchanged. Preserve block, syntax, gadget and dashboard data colors. Local software verification only; no physical device validation.

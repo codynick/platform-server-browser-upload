@@ -113,3 +113,51 @@ html[data-theme="codynick"] .graphic-badge {background:#f0e9fb;color:#3a0099;bor
 @media(max-width:1050px){html[data-theme="codynick"] .toolbar :is(button,.project-menu>summary){padding-inline:10px}html[data-theme="codynick"] .connection-group{padding:6px}}
 @media(max-width:550px){html[data-theme="codynick"] .topbar{padding:10px 12px}html[data-theme="codynick"] :is(.design-dialog,.about-dialog){padding:18px}html[data-theme="codynick"] .toolbox-modes{flex-wrap:wrap}html[data-theme="codynick"] .space-tabs{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){html[data-theme="codynick"] :is(button,a,summary){transition:none!important;animation:none!important;transform:none!important}}
+
+/* Approved menu composition, ai.53. */
+html[data-theme="codynick"] .cn-only{display:block!important}
+html[data-theme="codynick"] .cn-default-label,
+html[data-theme="codynick"] .cn-default-icon{display:none}
+html[data-theme="codynick"] .cn-symbol,
+html[data-theme="codynick"] .cn-menu-icon svg{display:block!important;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+html[data-theme="codynick"] .topbar{background:#3a0099;border-bottom:0;box-shadow:0 4px 16px #30007120}
+html[data-theme="codynick"] .topbar .brand{background:#fff;border-radius:14px;padding:4px 8px;flex-shrink:0}
+html[data-theme="codynick"] .topbar .toolbar :is(.project-menu>summary,#headerExamples,#toggleSpaces,#publishProject,#publicGallery){background:#fff;color:#3a0099;border-color:#fff;box-shadow:0 2px 0 #22005b45;border-radius:12px}
+html[data-theme="codynick"] .topbar .toolbar .project-menu[open]>summary{background:#f7b32b;color:#321454;border-color:#f7b32b;box-shadow:0 0 0 3px #ffffff20}
+html[data-theme="codynick"] .topbar .toolbar :is(.project-menu>summary,#headerExamples,#toggleSpaces,#publishProject,#publicGallery):hover{background:#f1e8ff;border-color:#f1e8ff;transform:none}
+html[data-theme="codynick"] .topbar .connection-group{background:#ffffff0c;border-color:#ffffff30}
+html[data-theme="codynick"] .connection-status{color:#e4d4fa}
+html[data-theme="codynick"] .account-controls>#accountButton{padding-left:36px;background:#ffffff12;border-color:#ae87dc;color:#fff;box-shadow:none}
+html[data-theme="codynick"] #accountButton[data-initials][aria-haspopup="menu"]::before{content:attr(data-initials);position:absolute;left:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#eee0ff;color:#3a0099;font-size:10px;font-weight:800}
+html[data-theme="codynick"] .project-menu-panel,
+html[data-theme="codynick"] .account-menu{width:300px;padding:8px;border-radius:22px;border:1px solid #cbb4e8;box-shadow:0 16px 44px #3000712b,0 2px 6px #3000710d;max-height:calc(100dvh - 125px);overflow:auto;box-sizing:border-box}
+html[data-theme="codynick"] .cn-menu-heading{display:flex!important;align-items:center;gap:12px;padding:16px 14px;margin:-1px -1px 8px;background:#efe4fc;color:#3a0099;border-radius:15px 15px 10px 10px;font-size:17px;line-height:1.3}
+html[data-theme="codynick"] .cn-menu-heading .cn-symbol{width:27px;height:27px}
+html[data-theme="codynick"] .cn-menu-heading strong{font-family:Quicksand,"Trebuchet MS",sans-serif}
+html[data-theme="codynick"] .project-menu-panel .menu-section-label{padding:9px 12px 6px;letter-spacing:.09em;color:#79549b;font-size:10px}
+html[data-theme="codynick"] .project-menu-panel button,
+html[data-theme="codynick"] .account-menu>button,
+html[data-theme="codynick"] .account-menu>a{position:relative;min-height:44px;gap:12px;padding:7px 10px;border-radius:11px;font-size:13px;font-weight:650;white-space:normal;line-height:1.4;overflow:hidden}
+html[data-theme="codynick"] .project-menu-panel .menu-item-icon,
+html[data-theme="codynick"] .cn-menu-icon{display:inline-flex!important;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:#f1e7fc;color:#5a209e}
+html[data-theme="codynick"] .project-menu-panel button:is(:hover:enabled,:focus-visible),
+html[data-theme="codynick"] .account-menu>button:is(:hover:enabled,:focus-visible),
+html[data-theme="codynick"] .account-menu>a:is(:hover,:focus-visible){background:#eadbfc;border-color:transparent;color:#3a0099;box-shadow:none;transform:none}
+html[data-theme="codynick"] .project-menu-panel button:is(:hover:enabled,:focus-visible)::before,
+html[data-theme="codynick"] .account-menu>button:is(:hover:enabled,:focus-visible)::after,
+html[data-theme="codynick"] .account-menu>a:is(:hover,:focus-visible)::after{content:"";position:absolute;left:0;top:7px;bottom:7px;width:4px;border-radius:0 4px 4px 0;background:#6607bf}
+html[data-theme="codynick"] .project-menu-panel button:focus-visible,
+html[data-theme="codynick"] .account-menu :is(button,a):focus-visible{outline:2px solid #8c4ac4;outline-offset:-2px}
+html[data-theme="codynick"] .project-menu-panel hr{margin:8px 9px;border-top-color:#d8c2ee}
+html[data-theme="codynick"] .account-menu>a::before,
+html[data-theme="codynick"] .account-menu>button::before{content:none;display:none}
+html[data-theme="codynick"] .cn-account-heading{display:flex!important;align-items:center;gap:12px;padding:18px 14px;margin:-1px -1px 8px;border-radius:15px 15px 10px 10px;background:#efe4fc;color:#3a0099}
+html[data-theme="codynick"] .cn-avatar{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;background:#cfb1f1;color:#3a0099;border-radius:50%;font-size:18px;font-weight:800}
+html[data-theme="codynick"] .cn-account-heading>div{min-width:0}
+html[data-theme="codynick"] .cn-account-name{display:block;overflow-wrap:anywhere;font:800 17px/1.3 Quicksand,"Trebuchet MS",sans-serif}
+html[data-theme="codynick"] .cn-account-role{display:block;font-size:12px;line-height:1.7;color:#82609f}
+html[data-theme="codynick"] .account-menu>#accountSignOut{margin-top:12px;border:1px solid #f1d5df;border-radius:12px;background:#fff0f3;color:#a32243}
+html[data-theme="codynick"] #accountSignOut .cn-menu-icon{background:#ffe0e8;color:#b12143}
+html[data-theme="codynick"] #accountSignOut:hover:enabled{background:#ffe1e9;border-color:#efbdca;color:#911936}
+@media(max-width:800px){html[data-theme="codynick"] .topbar .brand{padding:2px 6px}html[data-theme="codynick"] .project-menu-panel{max-height:calc(100dvh - 185px)}html[data-theme="codynick"] .account-menu{max-height:calc(100dvh - 90px)}}
+@media(max-width:500px){html[data-theme="codynick"] .project-menu-panel{width:min(300px,calc(100vw - 32px))}html[data-theme="codynick"] #advancedMenu .project-menu-panel{left:-76px}}
