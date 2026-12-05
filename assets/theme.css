@@ -19,3 +19,97 @@ html[data-theme="codynick"] .top-link{border-color:#3a0099;color:#3a0099}
 html[data-theme="codynick"] :is(#connect,#fullPageConnect){background:#f7b32b;border-color:#d79914;color:#24143d}
 html[data-theme="codynick"] .topbar{border-bottom:3px solid #3a0099}
 html[data-theme="codynick"] :is(.tab[aria-selected="true"],.workspace-tab[aria-selected="true"]){box-shadow:inset 0 -3px 0 #f7b32b}
+
+/* CodyNick control system: compact capsules, grouped menus and segmented tabs. */
+html[data-theme="codynick"] {
+  --cn-purple:#3a0099; --cn-purple-hover:#4c16ad; --cn-soft:#f0e9fb;
+  --cn-gold:#f7b32b; --cn-border:#ded2ee; --cn-shadow:0 3px 0 #ddd0ef;
+}
+html[data-theme="codynick"] :is(.toolbar,.design-bar,.modal,.design-dialog,.about-dialog,.ai-section,.full-page-controls,.layout-toolbar,.defaults-card,.sprite-panel,.python-filebar) button,
+html[data-theme="codynick"] :is(.project-menu>summary,.codynick-home-button,.space-open-button) {
+  min-height:36px; padding:7px 14px; border:1px solid var(--cn-border); border-radius:999px;
+  background:#fff; color:#442469; font-family:"Open Sans",Arial,sans-serif; font-size:12px; font-weight:700;
+  line-height:1.3; box-shadow:0 2px 0 #e9e0f4; cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s;
+}
+html[data-theme="codynick"] :is(.toolbar,.design-bar,.modal,.design-dialog,.about-dialog,.ai-section,.full-page-controls,.layout-toolbar,.defaults-card,.sprite-panel,.python-filebar) button:hover:enabled,
+html[data-theme="codynick"] :is(.project-menu>summary,.codynick-home-button,.space-open-button):hover {
+  background:#f0e9fb; border-color:#b89adf; color:#3a0099; box-shadow:0 3px 0 #ddcdef; transform:translateY(-1px);
+}
+html[data-theme="codynick"] :is(.toolbar,.design-bar,.modal,.design-dialog,.about-dialog,.ai-section,.full-page-controls,.layout-toolbar,.defaults-card,.sprite-panel,.python-filebar) button:active:enabled,
+html[data-theme="codynick"] .project-menu>summary:active {transform:translateY(1px);box-shadow:none}
+html[data-theme="codynick"] button:disabled {opacity:.45;box-shadow:none;transform:none;cursor:not-allowed}
+html[data-theme="codynick"] .topbar {padding:12px 16px;background:#fff;border-bottom:1px solid #ded2ee;box-shadow:0 3px 14px #3a009908}
+html[data-theme="codynick"] .topbar .toolbar {gap:8px}
+html[data-theme="codynick"] .topbar .brand .logo {background:transparent;box-shadow:none}
+html[data-theme="codynick"] .toolbar :is(#headerExamples,#toggleSpaces){background:#f5f0fc;border-color:transparent;box-shadow:none}
+html[data-theme="codynick"] .toolbar .project-menu>summary {gap:8px;padding-inline:12px}
+html[data-theme="codynick"] .project-menu[open]>summary {background:#3a0099;color:#fff;border-color:#3a0099;box-shadow:0 0 0 3px #eee5fb}
+html[data-theme="codynick"] .menu-summary-icon {width:16px;height:16px}
+html[data-theme="codynick"] .project-menu-panel,
+html[data-theme="codynick"] .account-menu {
+  padding:10px;width:260px;max-width:calc(100vw - 32px);border:1px solid #dfd1ef;border-radius:20px;
+  background:#fff;box-shadow:0 16px 44px #30007124,0 3px 8px #3000710b;
+}
+html[data-theme="codynick"] .project-menu-panel {top:calc(100% + 12px)}
+html[data-theme="codynick"] .account-menu {top:calc(100% + 12px)}
+html[data-theme="codynick"] .menu-section-label {padding:8px 11px 10px;font-size:10px;letter-spacing:.12em;color:#8a71a7}
+html[data-theme="codynick"] .project-menu-panel button,
+html[data-theme="codynick"] .account-menu>button,
+html[data-theme="codynick"] .account-menu>a {
+  display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:44px;
+  padding:8px 10px;border:1px solid transparent;border-radius:12px;background:#fff;color:#38234e;
+  font:600 13px/1.4 "Open Sans",Arial,sans-serif;box-shadow:none;text-decoration:none;transform:none;
+}
+html[data-theme="codynick"] .project-menu-panel button:hover:enabled,
+html[data-theme="codynick"] .account-menu>button:hover:enabled,
+html[data-theme="codynick"] .account-menu>a:hover {background:#f0e9fb;border-color:#e2d3f5;color:#3a0099;box-shadow:none;transform:none}
+html[data-theme="codynick"] .menu-item-icon {width:30px;height:30px;flex-basis:30px;border-radius:10px;background:#f3edfb;color:#6d3caf;font-size:18px}
+html[data-theme="codynick"] .project-menu-panel hr {margin:8px 10px;border-color:#eee6f6}
+html[data-theme="codynick"] .account-controls>#accountButton {padding-right:28px;background:#3a0099;color:#fff;border-color:#3a0099;box-shadow:0 3px 0 #260064;position:relative}
+html[data-theme="codynick"] #accountButton[aria-haspopup="menu"]::after {content:"";position:absolute;right:12px;top:42%;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+html[data-theme="codynick"] .account-menu>a::before,
+html[data-theme="codynick"] .account-menu>button::before {content:"›";display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;background:#f3edfb;border-radius:9px;color:#6d3caf;font-size:20px}
+html[data-theme="codynick"] .account-menu>#accountSignOut {color:#a52b48;border-top:1px solid #eee6f6;margin-top:6px;border-radius:0 0 12px 12px}
+html[data-theme="codynick"] .subscription-status {padding:12px;background:#f5effc;border-radius:12px;color:#685078}
+/* Preserve execution and connection meaning while giving controls a distinct shape. */
+html[data-theme="codynick"] .connection-group {padding:7px 9px;border:1px solid #e9ddf6;border-radius:18px;background:#f8f4fd;gap:6px}
+html[data-theme="codynick"] :is(#connect,#fullPageConnect) {background:#f7b32b;border-color:#e3a01b;color:#342048;box-shadow:0 3px 0 #dfa01e}
+html[data-theme="codynick"] :is(#connect,#fullPageConnect):hover:enabled {background:#ffc54d;border-color:#d99b1c;color:#342048}
+html[data-theme="codynick"] :is(#connect.connected,#fullPageConnect[aria-pressed="true"]) {background:#e5f6ec;border-color:#9dd2b2;color:#17633c;box-shadow:0 2px 0 #b5dbc4}
+html[data-theme="codynick"] :is(#blockRunBtn,#fullPageRun) {background:#237b4a;border-color:#237b4a;color:#fff;box-shadow:0 3px 0 #185a35;padding-inline:18px}
+html[data-theme="codynick"] :is(#blockRunBtn,#fullPageRun):hover:enabled {background:#2b8b56;border-color:#237b4a;color:#fff}
+html[data-theme="codynick"] :is(#blockRunBtn.stop-btn,#fullPageRun[aria-pressed="true"],#aiPanel .ai-stop) {background:#fff0f3;border-color:#edb4c2;color:#a32243;box-shadow:0 2px 0 #edc1cd}
+html[data-theme="codynick"] :is(#blockRunBtn.stop-btn,#fullPageRun[aria-pressed="true"],#aiPanel .ai-stop):hover:enabled {background:#ffe0e8;border-color:#d88da2;color:#8d1838}
+html[data-theme="codynick"] .connection-status {padding:1px 3px;font-size:10px;color:#776286}
+/* Segmented controls use filled pills, with no movement between selections. */
+html[data-theme="codynick"] :is(.python-mode-tabs,.toolbox-modes,.space-tabs,.ai-tabs) {display:flex;gap:3px;padding:4px;border:1px solid #e5d9f2;border-radius:15px;background:#f2ecf9}
+html[data-theme="codynick"] :is(.python-mode-tabs,.toolbox-modes,.space-tabs,.ai-tabs) button {min-height:30px;min-width:0;padding:6px 11px;border:1px solid transparent;border-radius:11px;background:transparent;color:#785c92;box-shadow:none;font-size:12px;font-weight:700;transform:none}
+html[data-theme="codynick"] :is(.python-mode-tabs,.toolbox-modes,.space-tabs,.ai-tabs) button:hover:enabled {background:#e7dcf5;border-color:transparent;box-shadow:none;transform:none}
+html[data-theme="codynick"] :is(.python-mode-tabs,.toolbox-modes,.space-tabs,.ai-tabs) button:is([aria-selected="true"],[aria-pressed="true"]) {background:#3a0099!important;color:white!important;border-color:#3a0099!important;box-shadow:0 2px 5px #3a009926}
+html[data-theme="codynick"] .space-toolbar {padding:12px;gap:10px;background:#fff;border-bottom:1px solid #e5d9f2}
+html[data-theme="codynick"] .space-tabs {width:100%;box-sizing:border-box}
+html[data-theme="codynick"] .space-tabs button {flex:1}
+html[data-theme="codynick"] .space-toolbar a.space-open-button {min-height:30px;padding:5px 10px;background:white;color:#795c97;border:1px solid #e5d9f2;border-radius:999px;box-shadow:none;font-size:11px}
+html[data-theme="codynick"] .panel-head {height:auto;min-height:48px;background:#fff;border-color:#e5d9f2;padding-block:8px}
+html[data-theme="codynick"] .design-bar {gap:10px;background:#faf7fe;border-color:#e5d9f2;padding:10px 14px}
+html[data-theme="codynick"] :is(.design-bar,.defaults-card,.design-dialog,.ai-section,.sprite-controls) :is(input:not([type="checkbox"]):not([type="range"]):not([type="color"]),select,textarea) {border:1px solid #d8c9e8;border-radius:12px;background:#fff;color:#38234e;padding:9px 11px;font-size:13px;box-shadow:inset 0 1px 2px #3a009905}
+html[data-theme="codynick"] .design-bar #saveNamed {min-height:34px;background:#3a0099;color:#fff;border-color:#3a0099;box-shadow:0 2px 0 #260064}
+html[data-theme="codynick"] :is(.design-dialog,.about-dialog,.modal) {border:1px solid #dfd1ef;border-radius:22px;padding:24px;background:#fff;color:#38234e;box-shadow:0 24px 80px #28005d38}
+html[data-theme="codynick"] :is(.design-dialog,.about-dialog)::backdrop {background:#24084e66;backdrop-filter:blur(3px)}
+html[data-theme="codynick"] .modal-backdrop {background:#24084e66;backdrop-filter:blur(3px)}
+html[data-theme="codynick"] .modal {padding:0;overflow:hidden}
+html[data-theme="codynick"] .modal-head {padding:16px 20px;background:#f5effc;border-bottom:1px solid #e5d9f2;color:#3a0099}
+html[data-theme="codynick"] .design-actions {gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #eee6f6}
+html[data-theme="codynick"] .design-delete {color:#a32243}
+html[data-theme="codynick"] #examplesDialog {border:1px solid #dfd1ef;border-radius:22px}
+html[data-theme="codynick"] .about-logo {border-radius:18px;background:#3a0099;color:#f7b32b}
+html[data-theme="codynick"] .about-tags span {background:#f4eefc;border-color:#e4d6f3;border-radius:999px;padding:5px 10px;color:#6b448e}
+html[data-theme="codynick"] #aiPanel .ai-section {padding:18px;border-radius:18px;border-color:#e5d9f2;box-shadow:0 3px 12px #3a009905}
+html[data-theme="codynick"] #aiPanel .ai-primary {box-shadow:0 3px 0 #260064;border-radius:999px;padding-inline:18px}
+html[data-theme="codynick"] #aiPanel .ai-primary:hover:enabled {background:#4c16ad!important}
+html[data-theme="codynick"] .defaults-card {padding:24px;border:1px solid #e5d9f2;border-radius:22px}
+html[data-theme="codynick"] .graphic-badge {background:#f0e9fb;color:#3a0099;border-radius:16px}
+@media(max-width:1050px){html[data-theme="codynick"] .toolbar :is(button,.project-menu>summary){padding-inline:10px}html[data-theme="codynick"] .connection-group{padding:6px}}
+@media(max-width:550px){html[data-theme="codynick"] .topbar{padding:10px 12px}html[data-theme="codynick"] :is(.design-dialog,.about-dialog){padding:18px}html[data-theme="codynick"] .toolbox-modes{flex-wrap:wrap}html[data-theme="codynick"] .space-tabs{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){html[data-theme="codynick"] :is(button,a,summary){transition:none!important;animation:none!important;transform:none!important}}

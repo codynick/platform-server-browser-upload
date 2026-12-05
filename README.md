@@ -285,6 +285,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
 
+### 3.21.1-ai.52 — CodyNick control redesign
+
+Redesign CodyNick theme controls with capsule buttons, distinct execution and connection states, grouped dropdowns with icon tiles, segmented tabs, rounded forms and dialogs, and responsive and reduced-motion treatments. Keep all overrides scoped to CodyNick so Default remains unchanged. Preserve block, syntax, gadget and dashboard data colors. Local software verification only; no physical device validation.
+
 ### 3.21.1-ai.51 — Platform themes
 
 Superadmin can switch the platform between Default and CodyNick themes in Accounts. Persist and audit the shared setting, enforce superadmin and CSRF checks, and refresh open pages within 30 seconds. Preserve existing Default styling and functional block, syntax, sensor and gadget colors. Local automated validation only; no server deployment or physical device validation.

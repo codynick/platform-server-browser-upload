@@ -2,7 +2,7 @@
 'use strict';
 (()=>{
  const root=document.documentElement;
- const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/theme.css?v=3.21.1-ai.51';document.head.append(css);
+ const css=document.createElement('link');css.rel='stylesheet';css.href='/assets/theme.css?v=3.21.1-ai.52';document.head.append(css);
  let pending=false;
  async function refresh(){
   if(pending)return;pending=true;
