@@ -62,7 +62,7 @@ for section in blocks simulator dashboard admin sharing; do
  fi
 done
 mkdir -p "$target_dir/assets" "$backup_dir/assets"
-for name in tool-navigation.css favicon.ico codynick-logo.png full-page-controls.js full-page-controls.css codynick-block-icon.png; do
+for name in theme.js theme.css tool-navigation.css favicon.ico codynick-logo.png full-page-controls.js full-page-controls.css codynick-block-icon.png; do
  if [[ -e "$target_dir/assets/$name" ]]; then cp -a -- "$target_dir/assets/$name" "$backup_dir/assets/$name"; fi
  install -m 644 -o root -g root -- "$source_dir/assets/$name" "$target_dir/assets/"
 done

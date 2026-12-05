@@ -1,0 +1,21 @@
+/* All overrides are opt-in; removing data-theme restores Default. */
+html[data-theme="codynick"]{--bg:#f7f4fc;--panel:#fff;--panel-soft:#f4effc;--line:#e2d8f0;--text:#24143d;--muted:#685b78;--blue:#3a0099;--purple:#3a0099;--border:#e2d8f0;--paper:#f7f4fc;--ink:#24143d;--ink-soft:#685b78;--amber:#f7b32b;--radius:14px;accent-color:#3a0099}
+html[data-theme="codynick"] body{background:#f7f4fc;color:#24143d;font-family:"Open Sans",Arial,sans-serif}
+html[data-theme="codynick"] :is(h1,h2,h3,.header-title,.brand-title){font-family:Quicksand,"Trebuchet MS",sans-serif}
+html[data-theme="codynick"] :is(.topbar,.tool-page-header,body>header){background:#fff;border-bottom-color:#e2d8f0}
+html[data-theme="codynick"] :is(.header-title,header strong,h1,h2,h3){color:#3a0099}
+html[data-theme="codynick"] :is(button,select,input,textarea){border-radius:10px}
+html[data-theme="codynick"] :is(button[aria-selected="true"],.ai-tabs button[aria-selected="true"],.python-mode-tabs button[aria-selected="true"],#aiPanel .ai-primary,.codynick-home-button,#saveTheme,#saveDefaults){background:#3a0099!important;border-color:#3a0099!important;color:#fff!important}
+html[data-theme="codynick"] :is(.project-menu-panel,.account-menu,.modal,.defaults-card,.ai-section){background:#fff;border-color:#e2d8f0;border-radius:14px;box-shadow:0 5px 20px #3a00990a}
+html[data-theme="codynick"] #aiPanel{background:#f7f4fc;color:#24143d;font-family:"Open Sans",Arial,sans-serif}
+html[data-theme="codynick"] #aiPanel :is(.ai-status,.ai-chip){background:#eee6fb;color:#3a0099}
+html[data-theme="codynick"] :is(.workspace-tabs,.python-filebar,.layout-toolbar){background:#f4effc;border-color:#e2d8f0}
+html[data-theme="codynick"] :is(a,button,input,select,textarea):focus-visible{outline:3px solid #9464db;outline-offset:2px}
+html[data-theme="codynick"] .hero{background:#3a0099;border-radius:24px;padding:40px;color:white}
+html[data-theme="codynick"] .hero :is(h1,.lead,.fineprint,.btn-quiet){color:white}
+html[data-theme="codynick"] .hero .btn{background:#f7b32b;color:#24143d;border-radius:999px}
+html[data-theme="codynick"] .top-link{border-color:#3a0099;color:#3a0099}
+/* Preserve Blockly category colors, syntax highlighting, live readings and gadget artwork. */
+html[data-theme="codynick"] :is(#connect,#fullPageConnect){background:#f7b32b;border-color:#d79914;color:#24143d}
+html[data-theme="codynick"] .topbar{border-bottom:3px solid #3a0099}
+html[data-theme="codynick"] :is(.tab[aria-selected="true"],.workspace-tab[aria-selected="true"]){box-shadow:inset 0 -3px 0 #f7b32b}

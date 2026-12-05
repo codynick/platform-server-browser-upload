@@ -198,6 +198,8 @@ systemctl daemon-reload
 # Initialize/migrate and prompt only when the local superadmin is not configured.
 /opt/codynick-cas/venv/bin/python /opt/codynick-cas/manage_auth.py --bootstrap
 chown -R codynick-cas:codynick-cas /var/lib/codynick-cas
+install -d -m 755 "$root/assets"
+install -m 644 ../assets/theme.js ../assets/theme.css "$root/assets/"
 install -d -m 755 "$root/admin"
 install -m 644 ../admin/index.html ../admin/admin.js ../admin/admin.css ../admin/superadmin.html ../admin/superadmin.js "$root/admin/"
 systemctl enable --now codynick-cas

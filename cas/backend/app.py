@@ -299,6 +299,8 @@ def init_access():
         db.execute('BEGIN IMMEDIATE')
         db.execute('CREATE TABLE IF NOT EXISTS platform_defaults(id INTEGER PRIMARY KEY CHECK(id=1),seconds INTEGER NOT NULL,cooldown INTEGER NOT NULL,revision INTEGER NOT NULL)')
         db.execute('INSERT OR IGNORE INTO platform_defaults VALUES(1,?,?,1)',(DEFAULT_RUN_SECONDS,DEFAULT_COOLDOWN_SECONDS))
+        db.execute("CREATE TABLE IF NOT EXISTS platform_appearance(id INTEGER PRIMARY KEY CHECK(id=1),theme TEXT NOT NULL,revision INTEGER NOT NULL)")
+        db.execute("INSERT OR IGNORE INTO platform_appearance VALUES(1,'default',1)")
         db.execute('CREATE TABLE IF NOT EXISTS account_cooldowns(user_id TEXT PRIMARY KEY,cooldown INTEGER NOT NULL)')
         db.execute('CREATE TABLE IF NOT EXISTS run_cooldowns(user_id TEXT PRIMARY KEY,token TEXT NOT NULL,cooldown INTEGER NOT NULL)')
         db.execute('CREATE TABLE IF NOT EXISTS account_overrides(user_id TEXT PRIMARY KEY,unlimited_override INTEGER NOT NULL DEFAULT 0)')
@@ -336,6 +338,28 @@ def admin_user(write=False):
     u=authenticated(write)
     if access_for(u['user_id'])['role']!='admin':abort(403)
     return u
+
+@app.get('/api/platform/theme')
+def platform_theme():
+    with database() as db:
+        appearance=dict(db.execute('SELECT theme,revision FROM platform_appearance WHERE id=1').fetchone())
+    return jsonify(**appearance)
+
+@app.put('/api/superadmin/theme')
+def save_platform_theme():
+    actor=auth.require_super(True)
+    data=request.get_json()
+    if not isinstance(data,dict) or set(data)!={'theme','revision'}:abort(400)
+    if data['theme'] not in ('default','codynick') or type(data['revision']) is not int:abort(400)
+    with database() as db:
+        db.execute('BEGIN IMMEDIATE')
+        before=dict(db.execute('SELECT theme,revision FROM platform_appearance WHERE id=1').fetchone())
+        if data['revision']!=before['revision']:
+            return jsonify(error='Theme changed in another tab. Reload before saving.'),409
+        db.execute('UPDATE platform_appearance SET theme=?,revision=revision+1 WHERE id=1',(data['theme'],))
+        after=dict(db.execute('SELECT theme,revision FROM platform_appearance WHERE id=1').fetchone())
+        db.execute('INSERT INTO access_audit(actor,target,at,before_json,after_json) VALUES(?,?,?,?,?)',(actor['user_id'],'_platform_theme',int(time.time()),json.dumps(before),json.dumps(after)))
+    return jsonify(**after)
 
 @app.get('/api/admin/defaults')
 def admin_defaults():

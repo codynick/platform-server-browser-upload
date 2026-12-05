@@ -285,6 +285,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
 
+### 3.21.1-ai.51 — Platform themes
+
+Superadmin can switch the platform between Default and CodyNick themes in Accounts. Persist and audit the shared setting, enforce superadmin and CSRF checks, and refresh open pages within 30 seconds. Preserve existing Default styling and functional block, syntax, sensor and gadget colors. Local automated validation only; no server deployment or physical device validation.
+
 ### 3.21.1-ai.50 — LDAP SNI fix
 
 Send the configured LDAP hostname as TLS SNI for real LDAP binds, matching the successful TLS connectivity check. Preserve CA and hostname validation, 15-second connection timeouts, kflag enforcement and authentication defaults. Add SNI regression coverage. Promote the locally tested SNI patch to the repository and scoped server updater with user authorization. User diagnostics confirmed successful binds and kflag checks, but intermittent TLS timeouts remain specific to the original VPS/network path; a new VPS passed connectivity tests. This update does not fix that network condition.
