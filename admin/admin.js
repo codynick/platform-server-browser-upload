@@ -13,7 +13,7 @@
   $('localUsername').textContent=selected?(selected.superadmin?'Superadmin changes its own password.':selected.local_access?'Username: '+selected.username:'No local access yet. Create it above using this account email.'):'Select an account.';
   $('bypassCooldown').disabled=busy||!selected||(!isSuper&&selected.superadmin);
   const disabled=!selected||busy||(!isSuper&&selected.superadmin),admin=$('role').value==='admin';
-  $('role').disabled=disabled||!isSuper||selected?.superadmin;$('unlimited').checked=admin||userUnlimited;$('unlimited').disabled=disabled||admin;
+  $('role').disabled=disabled||selected?.superadmin;$('unlimited').checked=admin||userUnlimited;$('unlimited').disabled=disabled||admin;
   $('seconds').disabled=disabled||!isSuper;$('cooldown').disabled=disabled||!isSuper;
   for(const id of ['starts','ends'])$(id).disabled=disabled||admin||userUnlimited;
   $('dateStatus').textContent=admin||userUnlimited?'Unlimited overrides subscription dates. Dates are preserved.':'An active subscription allows unlimited running. Dates use UTC.';$('save').disabled=disabled;$('users').disabled=busy;

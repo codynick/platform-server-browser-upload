@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-kherad.2
+# CodyNick Portal 3.21.1-kherad.3
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -302,6 +302,11 @@ See [DFPlayer examples and mapping](blocks/examples/DFPLAYER_EXAMPLES.md) for th
 emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
+
+CodyNick 3.21.1-kherad.3 — Admin role toggles
+
+Allow ordinary admins to promote users to admin and demote admins to user using the account panel. Keep the superadmin protected and prevent demoting the last admin. Preserve superadmin-only runtime/cooldown limit changes and authentication/feature settings, CSRF enforcement and role-change auditing. Add regression coverage for promotion, demotion, immediate access changes and protected accounts. Local automated validation only; live server and physical device validation pending. Previous release: 8e68b40 (3.21.1-kherad.2); revert this dedicated commit to roll back.
+
 
 CodyNick 3.21.1-kherad.2 — AI visibility setting
 

@@ -114,7 +114,7 @@ class LocalAuthTests(unittest.TestCase):
         self.assertEqual(save(self.admin,self.ah).status_code,200)
         data['seconds']=120;self.assertEqual(save(self.admin,self.ah).status_code,403)
         self.assertEqual(save(self.super,self.sh).status_code,200)
-        data['role']='admin';self.assertEqual(save(self.admin,self.ah).status_code,403)
+        data['role']='admin';self.assertEqual(save(self.admin,self.ah).status_code,200)
         self.assertEqual(save(self.super,self.sh).status_code,200)
         self.assertEqual(self.call(self.admin,'put','/api/admin/defaults',headers=self.ah,json=dict(seconds=30,cooldown=0,revision=1)).status_code,403)
         data['role']='user';data['unlimited']=True
@@ -129,6 +129,28 @@ class LocalAuthTests(unittest.TestCase):
             self.assertEqual(run.json['deadline'],run.json['ready'])
             # Cooldown bypass must not remove runtime duration.
             self.assertEqual(round(run.json['deadline']-run.json['server_time']),120)
+
+    def test_admin_role_toggle_and_protections(self):
+        uid=self.create().json['id']
+        data=dict(role='admin',seconds=60,cooldown=10,plan='',starts=None,ends=None)
+        path=f'/api/admin/users/{uid}'
+        save=lambda client,headers: self.call(client,'put',path,headers=headers,json=data)
+        self.assertEqual(save(self.admin,{}).status_code,403)
+        self.assertEqual(save(self.client,{}).status_code,401)
+        self.assertEqual(save(self.admin,self.ah).status_code,200)
+        promoted=m.app.test_client()
+        ph=test_app.Tests.user(self,promoted,uid)
+        self.assertEqual(self.call(promoted,'get','/api/admin/users').status_code,200)
+        data['role']='user'
+        self.assertEqual(save(self.admin,self.ah).status_code,200)
+        self.assertEqual(self.call(promoted,'get','/api/admin/users').status_code,403)
+        for role in ('user','admin'):
+            data['role']=role
+            self.assertEqual(self.call(self.admin,'put','/api/admin/users/1',headers=self.ah,json=data).status_code,403)
+        # Protect the last admin even in a legacy database without a superadmin role row.
+        with m.database() as db: db.execute("DELETE FROM account_access WHERE user_id='1'")
+        data['role']='user'
+        self.assertEqual(self.call(self.admin,'put','/api/admin/users/operator',headers=self.ah,json=data).status_code,409)
 
     def test_only_superadmin_can_change_settings_and_conflicts(self):
         cfg=m.auth.settings()

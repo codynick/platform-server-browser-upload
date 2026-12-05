@@ -1,3 +1,7 @@
+CodyNick 3.21.1-kherad.3 — Admin role toggles
+
+Allow ordinary admins to promote users to admin and demote admins to user using the account panel. Keep the superadmin protected and prevent demoting the last admin. Preserve superadmin-only runtime/cooldown limit changes and authentication/feature settings, CSRF enforcement and role-change auditing. Add regression coverage for promotion, demotion, immediate access changes and protected accounts. Local automated validation only; live server and physical device validation pending. Previous release: 8e68b40 (3.21.1-kherad.2); revert this dedicated commit to roll back.
+
 CodyNick 3.21.1-kherad.2 — AI visibility setting
 
 Add a separately saved Features section to Superadmin with Show AI tools and examples, enabled by default. Store versioned feature settings independently of authentication for future sections. Hide AI toolbox/panel entry points and AI examples from all library categories and Python example choices when unchecked. Keep AI runtime, saved projects and direct example links usable. Apply on page reload; preserve enabled behavior if settings cannot load. Include authorization, CSRF, concurrency and presentation regression checks. No live server or physical device validation claimed. Roll back this change by reverting its dedicated Git commit and rerunning setup.
