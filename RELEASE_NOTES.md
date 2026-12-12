@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.57 — Admin-only Advanced menu
+
+Show the Advanced menu only for signed-in admins, including superadmin. Hide it initially and for guests and ordinary users, and close it when admin visibility is removed. Menu visibility only; direct feature access is unchanged. JavaScript syntax and focused role-visibility checks pass. Existing account tests are blocked by their missing document.addEventListener mock; live deployment and browser validation are not claimed.
+
 CodyNick 3.21.1-ai.56 — Superadmin sign-in documentation
 
 Add superadmin sign-in links for the standard IDE and Kherad, local credential guidance, management paths and a password recovery reference. Documentation only; authentication behavior is unchanged.

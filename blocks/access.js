@@ -14,6 +14,12 @@
   $('pythonSource').readOnly=locked||!!window.CodyPythonPilot?.running;
  }
  function ui(){
+  const advanced=$('advancedMenu');
+  if(advanced){
+   const visible=!!user&&access?.role==='admin';
+   advanced.hidden=!visible;advanced.style.display=visible?'':'none';
+   if(!visible)advanced.open=false;
+  }
   const running=!!window.blockProgramRunning;
   note.textContent=!checked?'Checking':readonly()?'Read only':'';
   for(const id of ['newProject','menuUpload','importFile','importPythonSource','pythonFile','saveProject','exportPythonSource','saveNamed','menuSave','menuSaveAs','loadNamed']){

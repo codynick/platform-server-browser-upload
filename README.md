@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.56
+# CodyNick Portal 3.21.1-ai.57
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -331,6 +331,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.57 — Admin-only Advanced menu
+
+Show the Advanced menu only for signed-in admins, including superadmin. Hide it initially and for guests and ordinary users, and close it when admin visibility is removed. Menu visibility only; direct feature access is unchanged. JavaScript syntax and focused role-visibility checks pass. Existing account tests are blocked by their missing document.addEventListener mock; live deployment and browser validation are not claimed.
 
 ### 3.21.1-ai.56 — Superadmin sign-in documentation
 
