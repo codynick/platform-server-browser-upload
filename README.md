@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.38
+# CodyNick Portal 3.21.1-ai.56
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -38,7 +38,9 @@ for real CodyNick gadgets, simulated gadgets, live dashboards and a sprite stage
 
 Repository: [codynick/platform-server-browser-upload](https://github.com/codynick/platform-server-browser-upload)
 
-For the standard CodyNick installation, see the [main branch](https://github.com/codynick/platform-server-browser-upload/tree/main#readme) for its installation command.
+The standard IDE release uses the `AI` branch; the school installation uses
+`Kherad`. The separate `main` branch is the older standard release, not an alias
+for `AI`. Use the matching command below on the intended server.
 
 The searchable example library groups projects into Demo, General, Sensors, Hardware, Dashboards,
 Sprites and Combined projects. A fresh editor loads the first catalog example;
@@ -46,13 +48,31 @@ landing-page cards open their selected example. Every example is an editable
 personal copy containing both programs and complete panel setup, initially stopped.
 See [the project table](blocks/examples/ZONE_EXAMPLES.md) for the fifteen zone examples.
 
-## One command for installation and upgrades
+## Installation and upgrades
 
-Run this in an interactive terminal on the Debian/Ubuntu server:
+Run the matching command in an interactive terminal on the Debian/Ubuntu server.
+Both commands install or update, reuse the saved domain and CAS configuration,
+and create backups.
+
+### Standard IDE installation (AI)
+
+Use this for the main CodyNick IDE site (`ide.codynick.com`), from branch `AI`:
 
 ```bash
 wget -4 -O /tmp/codynick-ai-setup.sh "https://raw.githubusercontent.com/codynick/platform-server-browser-upload/AI/setup.sh?$(date +%s)" && sudo bash /tmp/codynick-ai-setup.sh
 ```
+
+### Kherad installation (Kherad)
+
+Use this on the Kherad server (`codynick.kheradedu.ir`), from branch `Kherad`:
+
+```bash
+wget -4 -O /tmp/codynick-kherad-setup.sh "https://raw.githubusercontent.com/codynick/platform-server-browser-upload/Kherad/setup.sh?$(date +%s)" && sudo bash /tmp/codynick-kherad-setup.sh
+```
+
+Each updater uses its own checkout: `/root/platform-server-browser-upload-ai`
+or `/root/platform-server-browser-upload-kherad`. Run it on the intended server;
+the saved domain selects the website, not the branch name.
 
 Package installation waits up to 10 minutes for the dpkg frontend lock when
 Ubuntu unattended upgrades are using it. If that wait expires, let the other
@@ -187,6 +207,29 @@ service registry.
 The fixed-callback CAS flow retains its explicit identity confirmation step at
 `/auth/confirm`. This release does not remove that extra click.
 
+## Superadmin sign-in
+
+For the standard IDE, open [Superadmin sign-in](https://ide.codynick.com/superadmin/sign-in).
+For Kherad, open [Superadmin sign-in](https://codynick.kheradedu.ir/superadmin/sign-in).
+For another domain, use `https://YOUR-DOMAIN/superadmin/sign-in`.
+
+Sign in with username `admin` (or `info@codynick.com`) and the local superadmin
+password set during installation. There is no default password. This dedicated
+login remains available when regular sign-in methods are disabled.
+After signing in, open `/admin/` for Accounts and runtime limits, or
+`/admin/superadmin.html` for authentication settings.
+For password recovery, see [Sign-in and management](AUTH_UPGRADE.md#sign-in-and-management).
+
+## Set the no-subscription runtime
+
+Sign in as **superadmin**, open **Accounts** (`/admin/`), and under **Default
+limits** set **Default runtime (seconds)** to `15`, then click **Save defaults**.
+Keep the cooldown at the desired value (for example `10` seconds).
+This applies to guests and users without custom limits, starting with their next
+run. Existing user overrides stay unchanged: select each affected account and
+set **Maximum runtime (seconds)** to `15` and save. Active subscriptions,
+Unlimited access and admin accounts remain unrestricted. No redeployment is needed.
+
 ## Maintainer publishing procedure
 
 1. Copy the complete cumulative release contents into the root of your local
@@ -288,6 +331,14 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.56 — Superadmin sign-in documentation
+
+Add superadmin sign-in links for the standard IDE and Kherad, local credential guidance, management paths and a password recovery reference. Documentation only; authentication behavior is unchanged.
+
+### 3.21.1-ai.55 — Installation and runtime documentation
+
+Document separate standard AI and Kherad installation/update commands, clarify that main is a separate older branch, and explain the superadmin setting for a 15-second no-subscription runtime and existing per-user overrides. Documentation only; runtime defaults are unchanged.
 
 ### 3.21.1-ai.54 — Integrated CJP test bench
 

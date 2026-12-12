@@ -1,3 +1,11 @@
+CodyNick 3.21.1-ai.56 — Superadmin sign-in documentation
+
+Add superadmin sign-in links for the standard IDE and Kherad, local credential guidance, management paths and a password recovery reference. Documentation only; authentication behavior is unchanged.
+
+CodyNick 3.21.1-ai.55 — Installation and runtime documentation
+
+Document separate standard AI and Kherad installation/update commands, clarify that main is a separate older branch, and explain the superadmin setting for a 15-second no-subscription runtime and existing per-user overrides. Documentation only; runtime defaults are unchanged.
+
 CodyNick 3.21.1-ai.54 — Integrated CJP test bench
 
 Integrate the CJP Production Test Bench into Examples > Test Benches with matching Blocks/Python programs and a saved compact dashboard. Include live sensor readings/graphs, RGB and joystick tests, 7seg, LED matrix, multilingual Sound Player and buzzer controls. Carry forward required hardware preflight, recoverable missing-gadget defaults, timeout backoff and disconnect enforcement. Preserve the latest CodyNick theme and menus. Standard setup/upgrade checks and deploys the example; see TEST_BENCH.md. Automated validation uses mocked hardware; physical CJP validation and live server deployment are not claimed.
