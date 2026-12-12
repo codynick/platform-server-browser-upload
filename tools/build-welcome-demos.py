@@ -40,7 +40,7 @@ def digit():
  return op(q,'-',op(floor(op(q,'/',4)),'*',4))
 def make(kind):
  descriptions={
- 'joy-pixel-walker':'Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up moves toward the top of the panel. Change move_seconds or the pixel color to experiment.',
+ 'joy-pixel-walker':'Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up increases y and Down decreases y. Direction checks are independent; clear only after a successful move. There is no extra movement delay. Change the pixel color to experiment.',
  'mood-light-composer':'Watch three moods rotate: calm blue/cyan, happy yellow/green and alert red/white. Each mood lasts mood_seconds (default 2). Change the timing and colors to compose your own.',
  'speed-switch':'Move the pixel with the joystick. Click once to toggle slow (0.30 seconds per step, blue) and fast (0.08 seconds per step, green). Holding the click does not toggle repeatedly. Edges clamp at the panel boundary.',
  'countdown-signal':'Sixteen green LEDs turn off one by one at step_seconds (default 0.25). The remaining LEDs change to yellow with 8 left and red with 4 left. The panel flashes white at zero, then resets automatically.',
@@ -51,7 +51,13 @@ def make(kind):
  p=B.Project(0,'Sim' if T=='simulation' else 'HW',titles[kind],descriptions[kind]+extra,required='' if T=='simulation' else 'CJP with gateway firmware')
  p.id='demo-'+kind+('-sim' if T=='simulation' else '-hw');p.title=titles[kind]+' ('+suffix+')'
  p.setup=[clear()]
- if kind in ['joy-pixel-walker','speed-switch']:
+ if kind=='joy-pixel-walker':
+  p.setup += [assign('x',1),assign('y',1)]
+  p.loop=[]
+  for direction,axis,compare,bound,operator in [('down','y','>',0,'-'),('right','x','<',3,'+'),('up','y','<',3,'+'),('left','x','>',0,'-')]:
+   p.loop.append(cond(joy(direction),cond(op(V(axis),compare,bound),seq(assign(axis,op(V(axis),operator,1)),clear()))))
+  p.loop.append(pixel(V('x'),V('y'),'#00FFFF'))
+ elif kind=='speed-switch':
   p.setup += [assign('x',1),assign('y',1),assign('move_seconds',.18 if kind=='joy-pixel-walker' else .30)]
   if kind=='speed-switch':p.setup += [assign('fast',False),assign('click_was_down',False)]
   p.loop=[]
@@ -83,10 +89,11 @@ def make(kind):
   p.loop=[cond(op(V('playing'),'==',False),ready),assign('sequence_code',op(op(V('sequence_code'),'*',4),'+',random4())),assign('length',op(V('length'),'+',1)),assign('position',0),repeat(V('length'),playback),released(),assign('position',0),assign('correct',True),repeat(V('length'),check),cond(V('correct'),success,failure)]
  return p
 
-def main():
+def main(kinds=None):
  path=B.ROOT/'blocks/python-examples.json';catalog=json.loads(path.read_text(encoding='utf-8'))
  global T
  for i,kind in enumerate(['joy-pixel-walker','mood-light-composer','speed-switch','countdown-signal','pattern-memory']):
+  if kinds is not None and kind not in kinds:continue
   for j,T in enumerate(['simulation','hardware']):
    p=make(kind);entry=p.write();entry['simulation']=['cjp'] if T=='simulation' else [];catalog[p.id]={**entry,'demo':True,'demoOrder':4+i*2+j,'category':'General'}
    file=B.ROOT/'blocks'/entry['archive']
@@ -102,5 +109,5 @@ def main():
    manifest=json.loads(payload['manifest.json']);manifest['files']={n:__import__('hashlib').sha256(payload[n]).hexdigest() for n in manifest['files']};payload['manifest.json']=B.json_bytes(manifest)
    with zipfile.ZipFile(file,'w',zipfile.ZIP_DEFLATED) as z:
     for n,data in payload.items():z.writestr(n,data)
- path.write_bytes(B.json_bytes(catalog));print('Built 10 Demo entries (five paired projects)')
+ path.write_bytes(B.json_bytes(catalog));print('Built paired Demo entries: '+', '.join(kinds or ['all five projects']))
 if __name__=='__main__':main()

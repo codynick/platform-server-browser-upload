@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.57
+# CodyNick Portal 3.21.1-ai.58
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -331,6 +331,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.58 — Polished Joy Pixel Walker
+
+Update paired Joy Pixel Walker examples from the polished Simulation project: independent Down/Right/Up/Left checks, Down decreases y, Up increases y, clear only after valid movement, and remove the extra movement delay. Match Python to Blocks in both targets; preserve polished Simulation layout and view. Update the builder and boundary expectations. Mocked Python checks and archive integrity verification pass; physical CJP and interactive browser validation remain pending.
 
 ### 3.21.1-ai.57 — Admin-only Advanced menu
 

@@ -407,7 +407,7 @@
   "demo-joy-pixel-walker-sim": {
     "title": "Joy Pixel Walker (Simulation)",
     "hardware": false,
-    "help": "No CJP required. Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up moves toward the top of the panel. Change move_seconds or the pixel color to experiment. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "help": "No CJP required. Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up increases y and Down decreases y. Direction checks are independent; clear only after a successful move. There is no extra movement delay. Change the pixel color to experiment. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish.",
     "simulation": [
       "cjp"
     ],
@@ -421,7 +421,7 @@
   "demo-joy-pixel-walker-hw": {
     "title": "Joy Pixel Walker (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP with gateway firmware. Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up moves toward the top of the panel. Change move_seconds or the pixel color to experiment. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP with gateway firmware. Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up increases y and Down decreases y. Direction checks are independent; clear only after a successful move. There is no extra movement delay. Change the pixel color to experiment. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
     "simulation": [],
     "stage": false,
     "dashboard": false,

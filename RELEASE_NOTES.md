@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.58 — Polished Joy Pixel Walker
+
+Update paired Joy Pixel Walker examples from the polished Simulation project: independent Down/Right/Up/Left checks, Down decreases y, Up increases y, clear only after valid movement, and remove the extra movement delay. Match Python to Blocks in both targets; preserve polished Simulation layout and view. Update the builder and boundary expectations. Mocked Python checks and archive integrity verification pass; physical CJP and interactive browser validation remain pending.
+
 CodyNick 3.21.1-ai.57 — Admin-only Advanced menu
 
 Show the Advanced menu only for signed-in admins, including superadmin. Hide it initially and for guests and ordinary users, and close it when admin visibility is removed. Menu visibility only; direct feature access is unchanged. JavaScript syntax and focused role-visibility checks pass. Existing account tests are blocked by their missing document.addEventListener mock; live deployment and browser validation are not claimed.

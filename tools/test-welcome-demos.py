@@ -26,7 +26,7 @@ def run(id,cycles=1,direction=None,click=False,mode='correct'):
    if 'pattern-memory' in id:
     expected=g.get('expected',-1);expected=(expected+1)%4 if mode=='wrong' else expected
     d=['up','right','down','left'][expected] if g.get('answer')==-1 and expected>=0 and mode!='timeout' else None
-   return json.dumps(args['pos']==d)
+   return json.dumps(args['pos'] in d if isinstance(d,(tuple,list)) else args['pos']==d)
   if kind=='cn_rgb_matrix_set':assert isinstance(args['led'],(int,float)) and args['led']==int(args['led']) and 0<=args['led']<16
   else:assert kind=='cn_rgb_matrix_clear',kind
   return 'null'
@@ -41,8 +41,15 @@ def run(id,cycles=1,direction=None,click=False,mode='correct'):
  finally:program.close();time.monotonic=original
  return g,calls,clock
 for suffix in ['sim','hw']:
- for d,x,y in [('up',1,0),('right',3,1),('down',1,3),('left',0,1)]:
+ for d,x,y in [('up',1,3),('right',3,1),('down',1,0),('left',0,1)]:
   g,_,_=run('demo-joy-pixel-walker-'+suffix,12,direction=d);assert (g['x'],g['y'])==(x,y)
+ g,calls,clock=run('demo-joy-pixel-walker-'+suffix,12)
+ assert (g['x'],g['y'])==(1,1) and clock==0
+ assert sum(kind=='cn_rgb_matrix_clear' for kind,_ in calls)==1
+ g,calls,clock=run('demo-joy-pixel-walker-'+suffix,12,direction='right')
+ assert sum(kind=='cn_rgb_matrix_clear' for kind,_ in calls)==3 and clock==0
+ g,_,_=run('demo-joy-pixel-walker-'+suffix,1,direction=('up','right'))
+ assert (g['x'],g['y'])==(2,2),'Independent direction checks must allow both moves'
  g,_,_=run('demo-speed-switch-'+suffix,5,direction='right',click=True);assert g['fast'] is True and g['move_seconds']==.08
  g,calls,clock=run('demo-mood-light-composer-'+suffix);assert clock>=6
  for color in ['#0000FF','#FFFF00','#FF0000']:assert any(a.get('color')==color for _,a in calls)
