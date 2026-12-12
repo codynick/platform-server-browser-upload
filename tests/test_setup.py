@@ -34,7 +34,7 @@ class SetupTests(unittest.TestCase):
   self.bundle=self.root/'package'
   shutil.copytree(SOURCE,self.bundle,ignore=shutil.ignore_patterns('.git','__pycache__'))
   text=(self.bundle/'setup.sh').read_text()
-  for prefix in ['/etc/codynick','/etc/apache2','/var/www','/root/platform-server-browser-upload-ai']:
+  for prefix in ['/etc/codynick','/etc/apache2','/var/www','/root/platform-server-browser-upload-ai','/usr/local/bin/upgrade-codynick']:
    text=text.replace(prefix,str(self.root/prefix.lstrip('/')))
   (self.bundle/'setup.sh').write_text(text)
   for d in ['etc/apache2/sites-enabled','etc/apache2/sites-available','root','bin']:(self.root/d).mkdir(parents=True,exist_ok=True)

@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.59 — Simple server upgrade command
+
+Add upgrade-codynick for standard AI server updates, with sudo elevation, a fresh installer download and temporary-file cleanup. Support --install for installing only the shortcut; install it automatically after successful setup. Document one-time installation and future use. Existing setup preserves its backup and configuration behavior. Live server deployment is not claimed.
+
 CodyNick 3.21.1-ai.58 — Polished Joy Pixel Walker
 
 Update paired Joy Pixel Walker examples from the polished Simulation project: independent Down/Right/Up/Left checks, Down decreases y, Up increases y, clear only after valid movement, and remove the extra movement delay. Match Python to Blocks in both targets; preserve polished Simulation layout and view. Update the builder and boundary expectations. Mocked Python checks and archive integrity verification pass; physical CJP and interactive browser validation remain pending.

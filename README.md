@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.58
+# CodyNick Portal 3.21.1-ai.59
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -61,6 +61,22 @@ Use this for the main CodyNick IDE site (`ide.codynick.com`), from branch `AI`:
 ```bash
 wget -4 -O /tmp/codynick-ai-setup.sh "https://raw.githubusercontent.com/codynick/platform-server-browser-upload/AI/setup.sh?$(date +%s)" && sudo bash /tmp/codynick-ai-setup.sh
 ```
+
+After one successful update with this installer, future standard AI updates are:
+
+```bash
+upgrade-codynick
+```
+
+The command requests sudo when needed and reuses the existing setup process,
+saved domain, backups and configuration. To install only the shortcut on an
+existing server, run this once (it does not deploy the website):
+
+```bash
+wget -4 -O /tmp/upgrade-codynick.sh "https://raw.githubusercontent.com/codynick/platform-server-browser-upload/AI/upgrade-codynick.sh?$(date +%s)" && sudo bash /tmp/upgrade-codynick.sh --install
+```
+
+This shortcut always uses `AI`. Use the separate command below for Kherad.
 
 ### Kherad installation (Kherad)
 
@@ -331,6 +347,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.59 — Simple server upgrade command
+
+Add upgrade-codynick for standard AI server updates, with sudo elevation, a fresh installer download and temporary-file cleanup. Support --install for installing only the shortcut; install it automatically after successful setup. Document one-time installation and future use. Existing setup preserves its backup and configuration behavior. Live server deployment is not claimed.
 
 ### 3.21.1-ai.58 — Polished Joy Pixel Walker
 
