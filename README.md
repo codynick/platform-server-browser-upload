@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.62
+# CodyNick Portal 3.21.1-ai.63
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -101,6 +101,14 @@ It reuses the saved domain and CAS configuration and creates a website backup.
 Allow disk space for the checkout, LFS cache, deployed files, and backups.
 Close old tabs and hard-refresh /blocks/ after deployment.
 The developer checks and reference results are in tests/ai.
+
+## Split view controls
+
+Simulation has floating **Add gadget** and **Add asset** buttons at top left.
+Simulation, Dashboard and Sprites each have a top-right **Open in new tab** icon.
+The old three-button opening row is hidden to give the panels more space.
+Standalone views keep their headings and controls; keep the IDE tab open when
+using them. Simulation's heading and status toolbar are hidden only in split view.
 
 ## Included in this release
 
@@ -357,6 +365,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.63 — Compact split panels
+
+Integrate compact split-panel controls into standard installation and upgrades. In split Simulation, hide the heading/status toolbar and float existing Add gadget/Add asset controls top left and a new-tab icon top right. Add matching Dashboard and Sprite new-tab icons and hide the old three-link row. Retain internal editor links for session/opener handling and preserve standalone layouts. Include assets in deployment and rollback. Automated fixture and syntax checks pass; interactive browser validation is not claimed.
 
 ### 3.21.1-ai.62 — Joy Pixel Walker movement pacing
 

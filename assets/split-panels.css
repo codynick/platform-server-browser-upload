@@ -1,0 +1,15 @@
+/* Parent IDE and embedded Dashboard only. Separate tabs receive no class. */
+html.cody-split-panels #liveSpaces>.space-toolbar>.space-links{display:none!important}
+html.cody-split-panels #spriteStagePanel{position:relative}
+html.cody-split-panels #spriteStagePanel>.stage-heading{padding-right:48px}
+html.cody-split-panels #spriteStagePanel>.cody-panel-open,
+html.cody-split-dashboard body>.cody-panel-open{box-sizing:border-box;width:38px;height:38px;min-height:38px;padding:8px;border:1px solid #317d60;border-radius:999px;background:#fff;color:#27664e;display:grid;place-items:center;box-shadow:0 2px 5px #143b2420;cursor:pointer;z-index:1000;touch-action:manipulation}
+html.cody-split-panels #spriteStagePanel>.cody-panel-open{position:absolute;top:10px;right:10px}
+html.cody-split-dashboard body>.cody-panel-open{position:fixed;top:10px;right:10px}
+html.cody-split-dashboard .tool-page-header{padding-right:58px}
+html.cody-split-panels .cody-panel-open svg,
+html.cody-split-dashboard .cody-panel-open svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.cody-split-panels #spriteStagePanel>.cody-panel-open:hover,
+html.cody-split-dashboard body>.cody-panel-open:hover{background:#e9f5ee;color:#20513e}
+html.cody-split-panels #spriteStagePanel>.cody-panel-open:focus-visible,
+html.cody-split-dashboard body>.cody-panel-open:focus-visible{outline:3px solid #268bce;outline-offset:2px}

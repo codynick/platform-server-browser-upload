@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.63 — Compact split panels
+
+Integrate compact split-panel controls into standard installation and upgrades. In split Simulation, hide the heading/status toolbar and float existing Add gadget/Add asset controls top left and a new-tab icon top right. Add matching Dashboard and Sprite new-tab icons and hide the old three-link row. Retain internal editor links for session/opener handling and preserve standalone layouts. Include assets in deployment and rollback. Automated fixture and syntax checks pass; interactive browser validation is not claimed.
+
 CodyNick 3.21.1-ai.62 — Joy Pixel Walker movement pacing
 
 Add exactly one 0.1-second wait after each valid Joy Pixel Walker coordinate change and before clearing/redrawing, in Blocks and Python for Hardware and Simulation. Idle loops and boundary-blocked inputs add no movement wait; independent directions each receive their own wait. Preserve example layouts, simulation state and other examples. Update the example builder, help text and movement timing checks. Automated mocked checks only; physical hardware and interactive browser validation are not claimed.
