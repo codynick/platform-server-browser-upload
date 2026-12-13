@@ -92,7 +92,15 @@
   if(initialLoaded)return;initialLoaded=true;
   if(new URLSearchParams(location.search).has('shared')){if(window.CodySharingImport)await window.CodySharingImport();else window.addEventListener('codynick-sharing-import-ready',()=>void window.CodySharingImport(),{once:true});return;}
   const requested=new URLSearchParams(location.search).get('example');
-  if(!requested)return;
+  if(!requested){
+   // A plain IDE visit starts a new scene; never interrupt another live tab.
+   const current=CodyLiveStore.read();
+   if(current.run&&Date.now()-current.run.at<3500)return;
+   const base=CodyLiveStore.defaults();
+   CodyLiveStore.update(state=>{for(const key of ['scene','leds','matrix','seven_segment','ultra_segment','seven_segment_text','ultra_segment_text','states','joystick_states','notes','inputAt','joyAt'])state[key]=clone(base[key]);});
+   try{$('simulatorFrame').contentWindow.CodySimulatorView?.reset();}catch{}
+   return;
+  }
   try{const response=await fetch('python-examples.json');if(!response.ok)throw Error('Cannot load examples');const catalog=await response.json();const id=requested;if(!catalog[id])throw Error('Unknown example');await loadExample(id,false);}catch(e){say(e.message);}
  });
  window.CodyProjectFiles={capture,validate,stopped,loadProject,loadExample,read:CodyProjectArchive.decode,download};

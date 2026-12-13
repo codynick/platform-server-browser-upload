@@ -47,9 +47,10 @@ for suffix in ['sim','hw']:
  assert (g['x'],g['y'])==(1,1) and clock==0
  assert sum(kind=='cn_rgb_matrix_clear' for kind,_ in calls)==1
  g,calls,clock=run('demo-joy-pixel-walker-'+suffix,12,direction='right')
- assert sum(kind=='cn_rgb_matrix_clear' for kind,_ in calls)==3 and clock==0
- g,_,_=run('demo-joy-pixel-walker-'+suffix,1,direction=('up','right'))
+ assert sum(kind=='cn_rgb_matrix_clear' for kind,_ in calls)==3 and abs(clock-.2)<1e-9
+ g,_,clock=run('demo-joy-pixel-walker-'+suffix,1,direction=('up','right'))
  assert (g['x'],g['y'])==(2,2),'Independent direction checks must allow both moves'
+ assert abs(clock-.2)<1e-9,'Exactly one delay per successful movement'
  g,_,_=run('demo-speed-switch-'+suffix,5,direction='right',click=True);assert g['fast'] is True and g['move_seconds']==.08
  g,calls,clock=run('demo-mood-light-composer-'+suffix);assert clock>=6
  for color in ['#0000FF','#FFFF00','#FF0000']:assert any(a.get('color')==color for _,a in calls)

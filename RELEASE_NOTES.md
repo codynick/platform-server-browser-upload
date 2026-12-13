@@ -1,3 +1,11 @@
+CodyNick 3.21.1-ai.62 — Joy Pixel Walker movement pacing
+
+Add exactly one 0.1-second wait after each valid Joy Pixel Walker coordinate change and before clearing/redrawing, in Blocks and Python for Hardware and Simulation. Idle loops and boundary-blocked inputs add no movement wait; independent directions each receive their own wait. Preserve example layouts, simulation state and other examples. Update the example builder, help text and movement timing checks. Automated mocked checks only; physical hardware and interactive browser validation are not claimed.
+
+CodyNick 3.21.1-ai.61 — CJP-only simulation startup
+
+Start plain IDE visits with a clean simulation containing only CJP, LEDs off and no leftover environment assets or sensor gadgets. Refit the simulator view to CJP. Preserve explicit example/shared/project scenes and do not reset a live program active in another tab. Keep existing dashboard widgets. Local automated startup checks pass; interactive browser and physical CJP validation are not claimed.
+
 CodyNick 3.21.1-ai.60 — Hardware timing and empty IDE startup
 
 Integrate superadmin hardware command/read timing controls (0-200 ms, defaults/reset 60 ms) into standard setup, upgrades and rollback. Persist platform-wide values with superadmin/CSRF checks, revision conflicts and audit entries; preserve timing values saved by the local patch and apply to Blocks/Python. Remove automatic Blink, Python Hello and first-catalog-example startup programs; explicit example/shared/project loading remains available. User reports improved responsiveness with the timing patch; no new physical CJP validation is claimed.

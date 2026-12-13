@@ -40,7 +40,7 @@ def digit():
  return op(q,'-',op(floor(op(q,'/',4)),'*',4))
 def make(kind):
  descriptions={
- 'joy-pixel-walker':'Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up increases y and Down decreases y. Direction checks are independent; clear only after a successful move. There is no extra movement delay. Change the pixel color to experiment.',
+ 'joy-pixel-walker':'Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up increases y and Down decreases y. Direction checks are independent; clear only after a successful move. Each successful joystick movement waits 0.1 seconds before clearing and redrawing; idle and blocked movements add no delay. Change the pixel color to experiment.',
  'mood-light-composer':'Watch three moods rotate: calm blue/cyan, happy yellow/green and alert red/white. Each mood lasts mood_seconds (default 2). Change the timing and colors to compose your own.',
  'speed-switch':'Move the pixel with the joystick. Click once to toggle slow (0.30 seconds per step, blue) and fast (0.08 seconds per step, green). Holding the click does not toggle repeatedly. Edges clamp at the panel boundary.',
  'countdown-signal':'Sixteen green LEDs turn off one by one at step_seconds (default 0.25). The remaining LEDs change to yellow with 8 left and red with 4 left. The panel flashes white at zero, then resets automatically.',
@@ -55,7 +55,7 @@ def make(kind):
   p.setup += [assign('x',1),assign('y',1)]
   p.loop=[]
   for direction,axis,compare,bound,operator in [('down','y','>',0,'-'),('right','x','<',3,'+'),('up','y','<',3,'+'),('left','x','>',0,'-')]:
-   p.loop.append(cond(joy(direction),cond(op(V(axis),compare,bound),seq(assign(axis,op(V(axis),operator,1)),clear()))))
+   p.loop.append(cond(joy(direction),cond(op(V(axis),compare,bound),seq(assign(axis,op(V(axis),operator,1)),wait(.1),clear()))))
   p.loop.append(pixel(V('x'),V('y'),'#00FFFF'))
  elif kind=='speed-switch':
   p.setup += [assign('x',1),assign('y',1),assign('move_seconds',.18 if kind=='joy-pixel-walker' else .30)]

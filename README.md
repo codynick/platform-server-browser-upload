@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.60
+# CodyNick Portal 3.21.1-ai.62
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -43,7 +43,7 @@ The standard IDE release uses the `AI` branch; the school installation uses
 for `AI`. Use the matching command below on the intended server.
 
 The searchable example library groups projects into Demo, General, Sensors, Hardware, Dashboards,
-Sprites and Combined projects. A fresh editor starts with empty Blocks and Python programs;
+Sprites and Combined projects. A fresh editor starts with empty Blocks and Python programs and only CJP in Simulation;
 landing-page cards open their selected example explicitly. Every example is an editable
 personal copy containing both programs and complete panel setup, initially stopped.
 See [the project table](blocks/examples/ZONE_EXAMPLES.md) for the fifteen zone examples.
@@ -357,6 +357,14 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.62 — Joy Pixel Walker movement pacing
+
+Add exactly one 0.1-second wait after each valid Joy Pixel Walker coordinate change and before clearing/redrawing, in Blocks and Python for Hardware and Simulation. Idle loops and boundary-blocked inputs add no movement wait; independent directions each receive their own wait. Preserve example layouts, simulation state and other examples. Update the example builder, help text and movement timing checks. Automated mocked checks only; physical hardware and interactive browser validation are not claimed.
+
+### 3.21.1-ai.61 — CJP-only simulation startup
+
+Start plain IDE visits with a clean simulation containing only CJP, LEDs off and no leftover environment assets or sensor gadgets. Refit the simulator view to CJP. Preserve explicit example/shared/project scenes and do not reset a live program active in another tab. Keep existing dashboard widgets. Local automated startup checks pass; interactive browser and physical CJP validation are not claimed.
 
 ### 3.21.1-ai.60 — Hardware timing and empty IDE startup
 
