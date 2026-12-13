@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.63
+# CodyNick Portal 3.21.1-ai.64
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -109,6 +109,19 @@ Simulation, Dashboard and Sprites each have a top-right **Open in new tab** icon
 The old three-button opening row is hidden to give the panels more space.
 Standalone views keep their headings and controls; keep the IDE tab open when
 using them. Simulation's heading and status toolbar are hidden only in split view.
+
+## Temperature Monitor examples
+
+Under **Examples > Demo**, the three Temperature Monitors appear together in this order:
+
+- [Simulation](https://ide.codynick.com/blocks/?example=demo-temperature-monitor-sim): simulated temperature sensor to simulated seven-segment; no hardware.
+- [Hardware](https://ide.codynick.com/blocks/?example=demo-temperature-monitor-hw): real sensor to real standalone seven-segment; requires CJP and both gadgets.
+- [Mixed](https://ide.codynick.com/blocks/?example=demo-temperature-monitor-mixed): real sensor to simulated seven-segment; requires CJP and a temperature sensor only.
+
+Each contains matching Blocks and Python, rounds readings to one decimal place,
+and pauses 0.2 seconds per loop. All appear under Sensors; Hardware and Mixed
+also appear under Hardware. The advanced **Temperature sensor: HW and SIM**
+example remains available separately.
 
 ## Included in this release
 
@@ -365,6 +378,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.64 — Temperature Monitor examples
+
+Add Temperature Monitor (Simulation), (Hardware) and (Mixed) together at the start of Demo, with matching Blocks/Python programs, one-decimal rounding and a 0.2-second refresh pause. Mixed reads only real temperature and shows it on the simulated seven-segment; no physical display is needed. Include all three under Sensors and real-hardware entries under Hardware, provide direct example links, preserve the advanced HW/SIM temperature example, and validate new archives during setup/deployment. Mocked execution checks only; physical CJP and interactive browser validation are not claimed.
 
 ### 3.21.1-ai.63 — Compact split panels
 

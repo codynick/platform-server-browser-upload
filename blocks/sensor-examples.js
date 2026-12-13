@@ -18,7 +18,7 @@
  const results=document.createElement('div');results.className='example-results';library.append(nav,results);select.before(library);
  const path=document.createElement('p');path.setAttribute('aria-live','polite');library.before(path);
  let catalog={},category='All examples',selected='';
- const group=e=>e.category==='Test Benches'?'Test Benches':e.ai?'AI':e.title.startsWith('Sensor Test')?'Sensors':e.stage&&e.dashboard?'Combined projects':e.stage?'Sprites':e.dashboard?'Dashboards':'General';
+ const group=e=>e.category==='Test Benches'?'Test Benches':e.ai?'AI':(e.category==='Sensors'||e.title.startsWith('Sensor Test'))?'Sensors':e.stage&&e.dashboard?'Combined projects':e.stage?'Sprites':e.dashboard?'Dashboards':'General';
  const matches=(name,e)=>name==='All examples'||(name==='Demo'?e.demo:name==='Hardware'?e.hardware:group(e)===name);
  function render(){
   const categories=['All examples','Test Benches','Demo','AI','General','Sensors','Hardware','Dashboards','Sprites','Combined projects'];nav.replaceChildren();results.replaceChildren();
@@ -36,5 +36,5 @@
  }
  search.oninput=render;
  $('menuExamples').onclick=()=>{selected=select.value;render();dialog.showModal();search.focus();};
- fetch('python-examples.json?v=3.21.1-ai.62').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=data;render();}).catch(e=>{results.textContent=e.message;});
+ fetch('python-examples.json?v=3.21.1-ai.64').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=data;render();}).catch(e=>{results.textContent=e.message;});
 })();

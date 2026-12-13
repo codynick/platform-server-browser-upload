@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.64 — Temperature Monitor examples
+
+Add Temperature Monitor (Simulation), (Hardware) and (Mixed) together at the start of Demo, with matching Blocks/Python programs, one-decimal rounding and a 0.2-second refresh pause. Mixed reads only real temperature and shows it on the simulated seven-segment; no physical display is needed. Include all three under Sensors and real-hardware entries under Hardware, provide direct example links, preserve the advanced HW/SIM temperature example, and validate new archives during setup/deployment. Mocked execution checks only; physical CJP and interactive browser validation are not claimed.
+
 CodyNick 3.21.1-ai.63 — Compact split panels
 
 Integrate compact split-panel controls into standard installation and upgrades. In split Simulation, hide the heading/status toolbar and float existing Add gadget/Add asset controls top left and a new-tab icon top right. Add matching Dashboard and Sprite new-tab icons and hide the old three-link row. Retain internal editor links for session/opener handling and preserve standalone layouts. Include assets in deployment and rollback. Automated fixture and syntax checks pass; interactive browser validation is not claimed.
