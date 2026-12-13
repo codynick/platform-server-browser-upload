@@ -337,6 +337,6 @@ window.CodyAccountEditor={
  project:()=>({format:'codynick-webserial',version:2,workspace:B.serialization.workspaces.save(workspace)}),
  load,status,reset:()=>{runtime.stop();window.CodyAI?.clear();window.CodySpriteStage?.clear();workspace.clear();$('designName').value='';}
 };
-load(example('blink'));
+status('Ready. Open Examples or create a program.');
 
 })();

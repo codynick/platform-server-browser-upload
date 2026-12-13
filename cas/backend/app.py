@@ -489,3 +489,32 @@ from local_auth import Authentication
 auth=Authentication(app,database,authenticated,identity,admin_user,ORIGIN,COOKIE,TTL,dict(
     direct_enabled=True,cas_enabled=True,cas_label="CodyNick ID",cas_base_url=CAS,cas_validate_url=VALIDATE,
     cas_logout_url=CAS_LOGOUT,cas_id_attribute=ID_ATTR,cas_name_attribute=NAME_ATTR,cas_email_attribute=EMAIL_ATTR))
+
+
+# Shared hardware timing settings.
+def hardware_timing_values():
+    with database() as db:
+        db.execute('CREATE TABLE IF NOT EXISTS hardware_timing(id INTEGER PRIMARY KEY CHECK(id=1),command_ms INTEGER NOT NULL,read_ms INTEGER NOT NULL,revision INTEGER NOT NULL)')
+        db.execute('INSERT OR IGNORE INTO hardware_timing VALUES(1,60,60,1)')
+        return dict(db.execute('SELECT command_ms,read_ms,revision FROM hardware_timing WHERE id=1').fetchone())
+
+@app.get('/api/platform/hardware-timing')
+def get_hardware_timing():
+    return jsonify(**hardware_timing_values())
+
+@app.put('/api/superadmin/hardware-timing')
+def save_hardware_timing():
+    actor=auth.require_super(True)
+    data=request.get_json()
+    if not isinstance(data,dict) or set(data)!={'command_ms','read_ms','revision'}:abort(400)
+    if any(type(data[k]) is not int for k in data):abort(400)
+    if any(not 0<=data[k]<=200 for k in ('command_ms','read_ms')):abort(400)
+    hardware_timing_values()
+    with database() as db:
+        db.execute('BEGIN IMMEDIATE')
+        before=dict(db.execute('SELECT command_ms,read_ms,revision FROM hardware_timing WHERE id=1').fetchone())
+        if data['revision']!=before['revision']:return jsonify(error='Settings changed. Reload before saving.'),409
+        db.execute('UPDATE hardware_timing SET command_ms=?,read_ms=?,revision=revision+1 WHERE id=1',(data['command_ms'],data['read_ms']))
+        after=dict(db.execute('SELECT command_ms,read_ms,revision FROM hardware_timing WHERE id=1').fetchone())
+        db.execute('INSERT INTO access_audit(actor,target,at,before_json,after_json) VALUES(?,?,?,?,?)',(actor['user_id'],'_hardware_timing',int(time.time()),json.dumps(before),json.dumps(after)))
+    return jsonify(**after)

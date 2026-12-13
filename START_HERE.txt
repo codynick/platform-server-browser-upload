@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.60 — Hardware timing and empty IDE startup
+
+Integrate superadmin hardware command/read timing controls (0-200 ms, defaults/reset 60 ms) into standard setup, upgrades and rollback. Persist platform-wide values with superadmin/CSRF checks, revision conflicts and audit entries; preserve timing values saved by the local patch and apply to Blocks/Python. Remove automatic Blink, Python Hello and first-catalog-example startup programs; explicit example/shared/project loading remains available. User reports improved responsiveness with the timing patch; no new physical CJP validation is claimed.
+
 CodyNick 3.21.1-ai.59 — Simple server upgrade command
 
 Add upgrade-codynick for standard AI server updates, with sudo elevation, a fresh installer download and temporary-file cleanup. Support --install for installing only the shortcut; install it automatically after successful setup. Document one-time installation and future use. Existing setup preserves its backup and configuration behavior. Live server deployment is not claimed.

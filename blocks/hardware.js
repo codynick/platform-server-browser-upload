@@ -1,10 +1,11 @@
 'use strict';
 class CjpHardware {
  constructor(transport){this.t=transport;this.tail=Promise.resolve();this.requestRetries=new WeakMap();this.defaultRetries=new Map();}
+ timing(key){return typeof window!=="undefined"?(window.CodyHardwareTiming?.get(key)??60):60;}
  queue(fn){const p=this.tail.then(fn);this.tail=p.catch(()=>{});return p;}
  unavailable(message){return Object.assign(Error(message),{code:'GADGET_UNAVAILABLE'});}
  async io(fn,signal){signal?.throwIfAborted();if(this.t.connected===false)throw this.unavailable('CJP disconnected');try{return await fn();}catch(e){signal?.throwIfAborted();throw this.unavailable(e.message);}}
- async send(text,signal,settleMs=60){return this.queue(async()=>{signal?.throwIfAborted();await this.io(()=>this.t.send(text),signal);signal?.throwIfAborted();if(settleMs)await this.wait(settleMs,signal);});}
+ async send(text,signal,settleMs=this.timing('command_ms')){return this.queue(async()=>{signal?.throwIfAborted();await this.io(()=>this.t.send(text),signal);signal?.throwIfAborted();if(settleMs)await this.wait(settleMs,signal);});}
  wait(ms,signal){if(typeof window!=='undefined'&&window.CodyScheduler)return window.CodyScheduler.wait(ms,signal);return new Promise((resolve,reject)=>{signal?.throwIfAborted();const finish=()=>{signal?.removeEventListener('abort',abort);resolve();};const timer=setTimeout(finish,ms);const abort=()=>{clearTimeout(timer);signal?.removeEventListener('abort',abort);reject(signal.reason||Error('Stopped'));};signal?.addEventListener('abort',abort,{once:true});});}
  async request(text,prefix,signal){return this.queue(async()=>{
   signal?.throwIfAborted();let retries=signal?this.requestRetries.get(signal):this.defaultRetries;if(!retries){retries=new Map();this.requestRetries.set(signal,retries);}if((retries.get(prefix)||0)>Date.now())throw this.unavailable('No gadget reply; retry pending');let finish,timer,settled=false;
@@ -18,7 +19,7 @@ class CjpHardware {
   });
   // Attach the rejection handler before starting serial IO.
   const sending=this.io(()=>this.t.send(text),signal).catch(e=>finish(e));
-  const line=await reply;await sending;await this.wait(60,signal);signal?.throwIfAborted();return line.slice(prefix.length).replace(/_+$/,'');
+  const line=await reply;await sending;await this.wait(this.timing('read_ms'),signal);signal?.throwIfAborted();return line.slice(prefix.length).replace(/_+$/,'');
  });}
  number(v,min,max,label){v=Number(v);if(!Number.isFinite(v)||v<min||v>max)throw Error(`${label} must be ${min}–${max}`);return v;}
  integer(v,min,max,label){v=this.number(v,min,max,label);if(!Number.isInteger(v))throw Error(label+' must be an integer');return v;}

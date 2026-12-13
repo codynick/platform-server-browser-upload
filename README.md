@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.59
+# CodyNick Portal 3.21.1-ai.60
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -43,8 +43,8 @@ The standard IDE release uses the `AI` branch; the school installation uses
 for `AI`. Use the matching command below on the intended server.
 
 The searchable example library groups projects into Demo, General, Sensors, Hardware, Dashboards,
-Sprites and Combined projects. A fresh editor loads the first catalog example;
-landing-page cards open their selected example. Every example is an editable
+Sprites and Combined projects. A fresh editor starts with empty Blocks and Python programs;
+landing-page cards open their selected example explicitly. Every example is an editable
 personal copy containing both programs and complete panel setup, initially stopped.
 See [the project table](blocks/examples/ZONE_EXAMPLES.md) for the fifteen zone examples.
 
@@ -223,6 +223,16 @@ service registry.
 The fixed-callback CAS flow retains its explicit identity confirmation step at
 `/auth/confirm`. This release does not remove that extra click.
 
+## Hardware timing
+
+As superadmin, open `/admin/superadmin.html` and use **Hardware timing**.
+Set **Command delay** and **Read delay** to integer values from 0 to 200 ms,
+then click **Save timing**. **Reset to 60 ms** saves both original defaults.
+Settings apply platform-wide to Blocks and Python; open editors refresh within
+five seconds. Values saved by the earlier local timing patch are preserved.
+Test lower values with physical hardware. These controls do not change joystick
+polling or the Blocks runtime loop pause.
+
 ## Superadmin sign-in
 
 For the standard IDE, open [Superadmin sign-in](https://ide.codynick.com/superadmin/sign-in).
@@ -347,6 +357,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.60 — Hardware timing and empty IDE startup
+
+Integrate superadmin hardware command/read timing controls (0-200 ms, defaults/reset 60 ms) into standard setup, upgrades and rollback. Persist platform-wide values with superadmin/CSRF checks, revision conflicts and audit entries; preserve timing values saved by the local patch and apply to Blocks/Python. Remove automatic Blink, Python Hello and first-catalog-example startup programs; explicit example/shared/project loading remains available. User reports improved responsiveness with the timing patch; no new physical CJP validation is claimed.
 
 ### 3.21.1-ai.59 — Simple server upgrade command
 

@@ -136,7 +136,7 @@
  const blockStatus=window.CodyAccountEditor.status;window.CodyAccountEditor.status=text=>api.selected?status(text):blockStatus(text);
  const reset=window.CodyAccountEditor.reset;window.CodyAccountEditor.reset=()=>{
   if(api.running)void finish('Python stopped because the account changed.');
-  blockDesignName='';pythonDesignName='';source.value='# Open Examples to get started.\nprint("Hello, CodyNick!")\n';api.dirty=false;lines();reset();
+  blockDesignName='';pythonDesignName='';source.value='';api.dirty=false;lines();reset();
  };
  if(['localhost','127.0.0.1'].includes(location.hostname))document.body.style.visibility='visible';
  window.CodyPythonPilot=api;lines();controls();

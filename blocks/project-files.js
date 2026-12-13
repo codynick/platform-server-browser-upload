@@ -92,7 +92,8 @@
   if(initialLoaded)return;initialLoaded=true;
   if(new URLSearchParams(location.search).has('shared')){if(window.CodySharingImport)await window.CodySharingImport();else window.addEventListener('codynick-sharing-import-ready',()=>void window.CodySharingImport(),{once:true});return;}
   const requested=new URLSearchParams(location.search).get('example');
-  try{const response=await fetch('python-examples.json');if(!response.ok)throw Error('Cannot load examples');const catalog=await response.json();const id=requested||Object.keys(catalog)[0];if(!catalog[id])throw Error('Unknown example');await loadExample(id,false);}catch(e){say(e.message);}
+  if(!requested)return;
+  try{const response=await fetch('python-examples.json');if(!response.ok)throw Error('Cannot load examples');const catalog=await response.json();const id=requested;if(!catalog[id])throw Error('Unknown example');await loadExample(id,false);}catch(e){say(e.message);}
  });
  window.CodyProjectFiles={capture,validate,stopped,loadProject,loadExample,read:CodyProjectArchive.decode,download};
 })();

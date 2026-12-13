@@ -2,7 +2,7 @@
 <html lang="en"><meta charset="utf-8"><script src="/assets/theme.js?v=3.21.1-ai.53" defer></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CodyNick authentication settings</title><link rel="stylesheet" href="admin.css?v=3.21.1-ai.50"><script src="superadmin.js?v=3.21.1-ai.50" defer></script>
 <header><a href="/admin/">Accounts</a><h1>Authentication settings</h1><a href="/auth/password">Change my local password</a><strong id="status" role="status">Checking access…</strong></header>
-<main hidden><form id="authentication" class="defaults-card">
+<main hidden><section id="hardwareTimingPanel" hidden></section><form id="authentication" class="defaults-card">
 <h2>Sign-in methods</h2><label class="unlimited-choice"><input type="checkbox" id="direct_enabled">Enable direct username/email and password sign-in</label>
 <label class="unlimited-choice"><input type="checkbox" id="cas_enabled">Enable CAS sign-in</label>
 <p>Your recovery sign-in remains available independently of these switches.</p>
@@ -27,4 +27,4 @@
 <button id="testLdap" type="button">Test LDAP connection</button><p id="ldapTestStatus" role="status"></p>
 <button id="resetDefaults" type="button">Reset to Defaults</button>
 <small>Loads installation defaults for all authentication settings. Save to apply and clear the saved LDAP lookup password. User accounts and passwords are preserved.</small>
-<button id="save">Save authentication settings</button></form></main></html>
+<button id="save">Save authentication settings</button></form></main><script src="/assets/hardware-timing.js?v=3.21.1-ai.60" defer></script></html>
