@@ -12,17 +12,21 @@ for key,target,gadgets in [('sim','SIMULATION',{'cjp','temperature','seven'}),('
         for n,h in manifest['files'].items():assert hashlib.sha256(z.read(n)).hexdigest()==h
         source=z.read('programs/main.py').decode()
         live=json.loads(z.read('state/live.json'))
-        assert not live['widgets'] and set(live['scene']['gadgets'])==gadgets
+        graph='Temperature history (°C)'
+        assert set(live['widgets'])=={graph} and live['widgets'][graph]['type']=='graph'
+        assert live['widgets'][graph]['limit']==200 and live['widgets'][graph]['history']==[]
+        assert set(live['scene']['gadgets'])==gadgets
+        assert set(json.loads(z.read('state/dashboard-layout.json')))=={graph}
         assert json.loads(z.read('state/sprite.json'))['state']['visible'] is False
     for reading,expected in [(24.54,24.5),(-3.26,-3.3),(-0.05,0)]:
-        calls=[];reads=[]
+        calls=[];reads=[];notifications=[]
         async def request(op,body):
             a=json.loads(body)
             if op=='wait':assert a['seconds']==.2;raise Done()
             assert op=='gadget'
             if a['block']=='cn_temperature_read':reads.append(a['target']);return json.dumps(reading)
             assert a['block']=='cn_seven_segment_display';calls.append((a['target'],a['args']['value']));return 'null'
-        bridge=types.ModuleType('_codynick_bridge');bridge.request=request;bridge.notify=lambda *a:None;sys.modules['_codynick_bridge']=bridge
+        bridge=types.ModuleType('_codynick_bridge');bridge.request=request;bridge.notify=lambda op,body:notifications.append((op,json.loads(body)));sys.modules['_codynick_bridge']=bridge
         spec=importlib.util.spec_from_file_location('codynick',ROOT/'blocks/codynick.py');api=importlib.util.module_from_spec(spec);spec.loader.exec_module(api);sys.modules['codynick']=api
         program=eval(compile(source,eid,'exec',flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT),{})
         try:program.send(None)
@@ -30,4 +34,7 @@ for key,target,gadgets in [('sim','SIMULATION',{'cjp','temperature','seven'}),('
         finally:program.close()
         assert reads==['SIMULATION' if key=='sim' else 'HARDWARE']
         assert calls==[(target,expected)],(key,calls)
+        assert [d['action'] for _,d in notifications]==['clear','graph','append']
+        assert notifications[1][1]['args']==dict(name=graph,history=200)
+        assert notifications[2][1]['args']==dict(name=graph,value=expected)
     print('PASS Python '+key+': targets, rounding, scene, pause and archive integrity')

@@ -19,11 +19,15 @@ variants=[
 catalog_path=REPO/'blocks/python-examples.json'
 catalog=json.loads(catalog_path.read_text(encoding='utf-8'))
 for order,(key,label,description,required,sim,routes) in enumerate(variants):
-    project=B.Project(0,'HW' if key=='hardware' else 'Sim','Temperature Monitor',description+' Readings are rounded to one decimal place. Refresh pause: 0.2 seconds.',required=required,simulation=sim)
+    project=B.Project(0,'HW' if key=='hardware' else 'Sim','Temperature Monitor',description+' Readings are rounded to one decimal place. Dashboard has one Temperature history graph with the latest 200 samples in degrees C. Refresh pause: 0.2 seconds.',required=required,simulation=sim)
     project.id='demo-temperature-monitor-'+{'simulation':'sim','hardware':'hw','mixed':'mixed'}[key];project.title='Temperature Monitor ('+label+')'
+    graph='Temperature history (°C)'
+    project.widget(graph,'graph');project.widgets[graph]['limit']=200
+    project.setup[-1].lines=[f'dashboard.graph({graph!r}, history=200)']
+    project.setup[-1].nodes.append(B.block('dash_history',{'NAME':graph,'COUNT':200}))
     project.loop=[]
     for sensor,target,name in routes:
-        project.loop.extend([B.assign(name,B.sensor(sensor,'temperature')),B.display(target,rounded(name))])
+        project.loop.extend([B.assign(name,B.sensor(sensor,'temperature')),B.display(target,rounded(name)),B.output(graph,rounded(name),'graph')])
     project.loop.append(B.wait(.2));entry=project.write()
     archive=OUT/'blocks'/entry['archive']
     with zipfile.ZipFile(archive) as z:payload={n:z.read(n) for n in z.namelist()}
@@ -36,6 +40,8 @@ for order,(key,label,description,required,sim,routes) in enumerate(variants):
         if key=='mixed':live['scene']['gadgets']['seven']={'x':395,'y':35}
         else:live['scene']['gadgets'].update(temperature={'x':395,'y':35},seven={'x':705,'y':35})
     payload['state/live.json']=B.json_bytes(live)
+    payload['state/dashboard-layout.json']=B.json_bytes({graph:dict(x=0,y=0,w=12,h=3)})
+    editor=json.loads(payload['state/editor.json']);editor['space']='simulator';payload['state/editor.json']=B.json_bytes(editor)
     sprite=json.loads(payload['state/sprite.json']);sprite['state']['visible']=False;payload['state/sprite.json']=B.json_bytes(sprite)
     payload['state/simulator-view.json']=B.json_bytes({'camera':{'scale':.47 if sim else .7,'x':12,'y':18},'selected':'seven' if key=='mixed' else 'temperature' if sim else 'cjp'})
     manifest=json.loads(payload['manifest.json']);manifest['files']={n:hashlib.sha256(payload[n]).hexdigest() for n in manifest['files']};payload['manifest.json']=B.json_bytes(manifest)

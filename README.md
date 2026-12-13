@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.64
+# CodyNick Portal 3.21.1-ai.65
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -119,7 +119,8 @@ Under **Examples > Demo**, the three Temperature Monitors appear together in thi
 - [Mixed](https://ide.codynick.com/blocks/?example=demo-temperature-monitor-mixed): real sensor to simulated seven-segment; requires CJP and a temperature sensor only.
 
 Each contains matching Blocks and Python, rounds readings to one decimal place,
-and pauses 0.2 seconds per loop. All appear under Sensors; Hardware and Mixed
+and pauses 0.2 seconds per loop. Dashboard contains exactly one temperature-history
+graph showing the latest 200 samples of the displayed reading. All appear under Sensors; Hardware and Mixed
 also appear under Hardware. The advanced **Temperature sensor: HW and SIM**
 example remains available separately.
 
@@ -378,6 +379,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.65 — Temperature Monitor history
+
+Add exactly one Temperature history graph card to each Temperature Monitor example, with matching Blocks/Python setup and updates. Plot the same rounded reading as the display, retain the latest 200 samples, and save a wide single-card layout. Mixed graphs only the real temperature and still needs no physical display. Preserve simulator-first opening and the existing sensor/display routes. Automated mocked execution and archive checks pass; physical hardware/browser validation is not claimed.
 
 ### 3.21.1-ai.64 — Temperature Monitor examples
 

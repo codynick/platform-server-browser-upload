@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.65 — Temperature Monitor history
+
+Add exactly one Temperature history graph card to each Temperature Monitor example, with matching Blocks/Python setup and updates. Plot the same rounded reading as the display, retain the latest 200 samples, and save a wide single-card layout. Mixed graphs only the real temperature and still needs no physical display. Preserve simulator-first opening and the existing sensor/display routes. Automated mocked execution and archive checks pass; physical hardware/browser validation is not claimed.
+
 CodyNick 3.21.1-ai.64 — Temperature Monitor examples
 
 Add Temperature Monitor (Simulation), (Hardware) and (Mixed) together at the start of Demo, with matching Blocks/Python programs, one-decimal rounding and a 0.2-second refresh pause. Mixed reads only real temperature and shows it on the simulated seven-segment; no physical display is needed. Include all three under Sensors and real-hardware entries under Hardware, provide direct example links, preserve the advanced HW/SIM temperature example, and validate new archives during setup/deployment. Mocked execution checks only; physical CJP and interactive browser validation are not claimed.

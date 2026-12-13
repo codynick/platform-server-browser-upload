@@ -28,9 +28,9 @@ for(const f of ['hardware.js','runtime.js','block-specs.js','editor-interactions
  for(const [label,expected] of [['Simulation',[['SIMULATION',-3.3]]],['Hardware',[['HARDWARE',24.5]]],['Mixed',[['SIMULATION',24.5]]]]){
   const project=await archive.decode(fs.readFileSync(path.join(root,'examples','demo-temperature-monitor-'+{Simulation:'sim',Hardware:'hw',Mixed:'mixed'}[label]+'.codynick')));
   const ws=new ctx.Blockly.Workspace();ctx.Blockly.serialization.workspaces.load(project.workspace,ws);const calls=[];let runtime;
-  const hw={t:{log(){}},check(){},async wait(ms,signal){signal.throwIfAborted();if(ms===200)runtime.stop();},async call(type,args,signal,target){if(type==='cn_temperature_read')return target==='HARDWARE'?24.54:-3.26;assert.equal(type,'cn_seven_segment_display_value');calls.push([target,args.value]);}};
+  const hw={store:ctx.CodyLiveStore,t:{log(){}},check(){},async wait(ms,signal){signal.throwIfAborted();if(ms===200)runtime.stop();},async call(type,args,signal,target){if(type==='cn_temperature_read')return target==='HARDWARE'?24.54:-3.26;assert.equal(type,'cn_seven_segment_display_value');calls.push([target,args.value]);}};
   runtime=new ctx.BlockRuntime(hw,ctx.HARDWARE_SPECS);
   try{await runtime.run(ws);}catch(e){if(e.message!=='Stopped')throw e;}finally{ws.dispose();}
-  assert.deepEqual(calls,expected);console.log('PASS Blocks '+label+': targets, rounding and 0.2s pause');
+  assert.deepEqual(calls,expected);const cards=ctx.CodyLiveStore.cards();assert.equal(cards.length,1);assert.equal(cards[0].type,'graph');assert.equal(cards[0].limit,200);assert.equal(cards[0].history.length,1);assert.equal(cards[0].history[0].y,expected[0][1]);assert.equal(Object.keys(project.state.layout).length,1);console.log('PASS Blocks '+label+': targets, rounding and 0.2s pause');
  }
 })().catch(e=>{console.error(e);process.exitCode=1;});

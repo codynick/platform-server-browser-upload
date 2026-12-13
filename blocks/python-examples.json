@@ -653,13 +653,13 @@
   "demo-temperature-monitor-sim": {
     "title": "Temperature Monitor (Simulation)",
     "hardware": false,
-    "help": "No CJP required. Simulated temperature sensor to simulated seven-segment display. Change temperature using the sensor controls or the hot/cold cups. No physical board is needed. Readings are rounded to one decimal place. Refresh pause: 0.2 seconds. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "help": "No CJP required. Simulated temperature sensor to simulated seven-segment display. Change temperature using the sensor controls or the hot/cold cups. No physical board is needed. Readings are rounded to one decimal place. Dashboard has one Temperature history graph with the latest 200 samples in degrees C. Refresh pause: 0.2 seconds. Choose Blocks or Python, then Run. Press Stop to finish.",
     "simulation": [
       "temperature",
       "seven"
     ],
     "stage": false,
-    "dashboard": false,
+    "dashboard": true,
     "archive": "examples/demo-temperature-monitor-sim.codynick",
     "demo": true,
     "demoOrder": -3,
@@ -668,10 +668,10 @@
   "demo-temperature-monitor-hw": {
     "title": "Temperature Monitor (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP, temperature sensor and standalone seven-segment display. Real temperature sensor to real standalone seven-segment display. Connect both gadgets to CJP. Simulation shows only CJP; the value appears on your physical display. Readings are rounded to one decimal place. Refresh pause: 0.2 seconds. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP, temperature sensor and standalone seven-segment display. Real temperature sensor to real standalone seven-segment display. Connect both gadgets to CJP. Simulation shows only CJP; the value appears on your physical display. Readings are rounded to one decimal place. Dashboard has one Temperature history graph with the latest 200 samples in degrees C. Refresh pause: 0.2 seconds. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
     "simulation": [],
     "stage": false,
-    "dashboard": false,
+    "dashboard": true,
     "archive": "examples/demo-temperature-monitor-hw.codynick",
     "demo": true,
     "demoOrder": -2,
@@ -680,12 +680,12 @@
   "demo-temperature-monitor-mixed": {
     "title": "Temperature Monitor (Mixed)",
     "hardware": true,
-    "help": "Requires: CJP and temperature sensor. Real temperature appears on the simulated seven-segment display. No physical display is needed. Readings are rounded to one decimal place. Refresh pause: 0.2 seconds. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP and temperature sensor. Real temperature appears on the simulated seven-segment display. No physical display is needed. Readings are rounded to one decimal place. Dashboard has one Temperature history graph with the latest 200 samples in degrees C. Refresh pause: 0.2 seconds. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
     "simulation": [
       "seven"
     ],
     "stage": false,
-    "dashboard": false,
+    "dashboard": true,
     "archive": "examples/demo-temperature-monitor-mixed.codynick",
     "demo": true,
     "demoOrder": -1,
