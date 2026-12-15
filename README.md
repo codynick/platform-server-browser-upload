@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.65
+# CodyNick Portal 3.21.1-ai.66
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -379,6 +379,10 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.66 — Continuous LED matrix test
+
+Add the off-by-default Matrix continuous test dashboard toggle to the CJP Production Test Bench in matching Blocks/Python. Light one row-major pixel per main-loop iteration until all 64 are on, clear on the following iteration and repeat. Keep sensor polling active without added waits; discard manual matrix clicks while enabled and clear on disable before restoring manual control. Retain existing tests and Stop behavior. Automated mocked validation only; physical LED matrix validation remains pending.
 
 ### 3.21.1-ai.65 — Temperature Monitor history
 

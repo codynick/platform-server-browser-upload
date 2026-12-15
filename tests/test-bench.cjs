@@ -52,6 +52,24 @@ assert.deepEqual(Object.keys(state.widgets).filter(name=>/RGB|CJP LED|CJP color|
 assert.equal(Object.keys(project.state.live.widgets)[1],'CJP joystick');assert.equal(project.state.layout['CJP joystick'].y,0);assert.equal(project.state.layout['CJP joystick'].x,3);
 const expectedTimeline=[];for(const color of ['#FF0000','#00FF00','#0000FF']){for(let i=0;i<16;i++)expectedTimeline.push('CN@@RGB@@'+String(i).padStart(2,'0')+color);expectedTimeline.push('wait 2000');}
 expectedTimeline.push('CN@@RGBCLR@@');assert.deepEqual(rgbTimeline,expectedTimeline);
+// Continuous scan advances one row-major pixel per main loop; other reads continue.
+assert.equal(project.state.live.widgets['Matrix continuous test'].value,false);
+const matrixStart=sent.length;
+const continuousState=await run(69,n=>{
+ if(n===1)S.update(s=>s.widgets['Matrix continuous test'].value=true);
+ if(n===2)taps(['Apply matrix','Matrix HELLO','Clear matrix']);
+ if(n===67)S.update(s=>s.widgets['Matrix continuous test'].value=false);
+ if(n===69)taps(['Apply matrix']);
+});
+const expectedMatrix=['CN@@LCLR@@',...Array.from({length:64},(_,i)=>`CN@@LPX@@${i%8}${Math.floor(i/8)}1`),'CN@@LCLR@@','CN@@LPX@@001','CN@@LCLR@@','CN@@LCLR@@','CN@@LPX@@001','CN@@LPX@@701','CN@@LPX@@071','CN@@LPX@@771'];
+assert.deepEqual(sent.slice(matrixStart).filter(f=>/^CN@@(?:LCLR|LPX|LTXT)@@/.test(f)),expectedMatrix);
+assert.equal(continuousState.widgets['Probe temperature (C) history'].history.length,69);
+assert.equal(continuousState.widgets['Soil moisture (%) history'].history.length,69);
+const stopStart=sent.length;await run(3,()=>S.update(s=>s.widgets['Matrix continuous test'].value=true));
+assert.deepEqual(sent.slice(stopStart).filter(f=>/^CN@@(?:LCLR|LPX)@@/.test(f)),['CN@@LCLR@@','CN@@LPX@@001','CN@@LPX@@101','CN@@LPX@@201']);
+const restartStart=sent.length;await run(1,()=>S.update(s=>s.widgets['Matrix continuous test'].value=true));
+assert.deepEqual(sent.slice(restartStart).filter(f=>/^CN@@(?:LCLR|LPX)@@/.test(f)),['CN@@LCLR@@','CN@@LPX@@001']);
+console.log('PASS: Blocks continuous matrix full cycle/restart, sensor polling, ignored clicks, disable, manual recovery and Stop');
 assert(sent.includes('CN@@BUZ@@026200250'));
 for(const value of ['888.8','88.88','8.888'])assert(sent.some(f=>f.startsWith('CN@@7SEG@@00'+value)));
 assert(sent.includes('CN@@7TXT@@007SEG____'));

@@ -1,3 +1,7 @@
+CodyNick 3.21.1-ai.66 — Continuous LED matrix test
+
+Add the off-by-default Matrix continuous test dashboard toggle to the CJP Production Test Bench in matching Blocks/Python. Light one row-major pixel per main-loop iteration until all 64 are on, clear on the following iteration and repeat. Keep sensor polling active without added waits; discard manual matrix clicks while enabled and clear on disable before restoring manual control. Retain existing tests and Stop behavior. Automated mocked validation only; physical LED matrix validation remains pending.
+
 CodyNick 3.21.1-ai.65 — Temperature Monitor history
 
 Add exactly one Temperature history graph card to each Temperature Monitor example, with matching Blocks/Python setup and updates. Plot the same rounded reading as the display, retain the latest 200 samples, and save a wide single-card layout. Mixed graphs only the real temperature and still needs no physical display. Preserve simulator-first opening and the existing sensor/display routes. Automated mocked execution and archive checks pass; physical hardware/browser validation is not claimed.

@@ -2,8 +2,8 @@
 import asyncio,ast,importlib.util,json,sys,types
 from pathlib import Path
 r=Path(__file__).resolve().parents[1]
-async def scenario(missing=False):
- widgets={};calls=[];iteration=0;primed=False;clock=0;window_start=0;notification_count=0;rgb_timeline=[]
+async def scenario(missing=False,continuous=False):
+ widgets={};calls=[];cycle=0;iteration=0;primed=False;clock=0;window_start=0;notification_count=0;rgb_timeline=[]
  readings={'cn_temperature_read':24.5,'cn_ultrasonic_read':37.5,'cn_air_temperature':23.1,'cn_air_humidity':55,'cn_motion_detect':True,'cn_light_read':65,'cn_soil_read':42,'cn_joystick_states':'up, click'}
  def notify(op,raw):
   nonlocal window_start,notification_count
@@ -21,13 +21,18 @@ async def scenario(missing=False):
   elif action=='append':widgets[name]['history'].append(v['value'])
   else:raise AssertionError(a)
  async def request(op,raw):
-  nonlocal iteration,primed,clock
+  nonlocal iteration,primed,clock,cycle
   a=json.loads(raw)
   if not primed:
    primed=True
-   for name in ['Apply 7seg Display','7seg Display digit test','Clear 7seg Display','Show 7SEG','Test RGB LEDs','CJP buzzer test','Apply matrix','Matrix HELLO','Clear matrix','Play Hello','Pause sound','Resume sound','Stop sound']:widgets[name]['clicked']=True
+   for name in ([] if continuous else ['Apply 7seg Display','7seg Display digit test','Clear 7seg Display','Show 7SEG','Test RGB LEDs','CJP buzzer test','Apply matrix','Matrix HELLO','Clear matrix','Play Hello','Pause sound','Resume sound','Stop sound']):widgets[name]['clicked']=True
   if op=='gadget':
    block=a['block'];calls.append(a)
+   if continuous and block=='cn_joystick_states':
+    cycle+=1;widgets['Matrix continuous test']['value']=cycle<=66
+    if cycle==2:
+     for name in ['Apply matrix','Matrix HELLO','Clear matrix']:widgets[name]['clicked']=True
+    if cycle==69:widgets['Apply matrix']['clicked']=True
    if block=='cn_rgb_matrix_clear':rgb_timeline.append(('off',None))
    if block=='cn_rgb_matrix_set':rgb_timeline.append((a['args']['led'],a['args']['color']))
    if block=='cn_hardware_status':return json.dumps('Unavailable' if missing else 'Reading received; presence unverified')
@@ -46,8 +51,17 @@ async def scenario(missing=False):
   raise AssertionError(op)
  sys.modules['_codynick_bridge']=types.SimpleNamespace(request=request,notify=notify)
  spec=importlib.util.spec_from_file_location('codynick',r/'blocks/codynick.py');module=importlib.util.module_from_spec(spec);sys.modules['codynick']=module;spec.loader.exec_module(module)
- source=(r/'blocks/examples/test-bench-cjp.py').read_text(encoding='utf-8').replace('while True:','for _ in range(10):')
+ source=(r/'blocks/examples/test-bench-cjp.py').read_text(encoding='utf-8').replace('while True:',f'for _ in range({69 if continuous else 10}):')
  await eval(compile(source,'test-bench-cjp.py','exec',flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT),{})
+ if continuous:
+  events=[('clear',) if c['block']=='cn_led_matrix_clear' else (c['args']['x'],c['args']['y']) for c in calls if c['block'] in ['cn_led_matrix_clear','cn_led_matrix_set_pixel']]
+  expected=[('clear',)]+[(i%8,i//8) for i in range(64)]+[('clear',),(0,0),('clear',),('clear',),(0,0),(7,0),(0,7),(7,7)]
+  assert events==expected,events
+  assert not any(c['block']=='cn_led_matrix_display_text' for c in calls)
+  assert len(widgets['Probe temperature (C) history']['history'])==69
+  assert len(widgets['Soil moisture (%) history']['history'])==69
+  print('PASS: Python continuous matrix full cycle/restart, sensor polling, ignored clicks, disable and manual recovery')
+  return
  assert not any(word in name for name in widgets for word in ['notes','result','Record PASS','Record FAIL','Next test','Reset results','Test instruction'])
  assert widgets['Soil moisture (%)']['value']==(0 if missing else 42)
  assert len(widgets['Motion history']['history'])==10
@@ -68,3 +82,5 @@ async def scenario(missing=False):
  assert any(c['block']=='cn_sound_play_until_done' and c['args']['note']=='C4' and c['args']['duration_ms']==250 for c in calls)
  print('PASS: shipped Python bench and actual codynick API, all output controls, compact dashboard with notes/checklist removed, '+('zero fallback' if missing else 'live readings'))
 asyncio.run(scenario());asyncio.run(scenario(True))
+
+asyncio.run(scenario(continuous=True))

@@ -1,5 +1,6 @@
 # CJP Production Test Bench
-# Requires: CJP, temperature, ultrasonic, Air Temp/Hum, motion, light, Soil Moisture ID104, standalone seven-segment, LED matrix and Sound Player with matching SD card. Open Dashboard. Monitor sensors and test the outputs. Test RGB LEDs briefly pauses polling for the red, green and blue sequence. Zero is the missing-sensor fallback and can also be a valid reading. Legacy sensor presence and unacknowledged outputs must be verified physically. Stop leaves display outputs in their last state. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.
+# Requires: CJP, temperature, ultrasonic, Air Temp/Hum, motion, light, Soil Moisture ID104, standalone seven-segment, LED matrix and Sound Player with matching SD card. Open Dashboard. Monitor sensors and test the outputs. Matrix continuous test lights one new pixel per loop, clears after all 64 and repeats; switch off to return to manual matrix controls. Test RGB LEDs briefly pauses polling for the red, green and blue sequence. Zero is the missing-sensor fallback and can also be a valid reading. Legacy sensor presence and unacknowledged outputs must be verified physically. Stop leaves display outputs in their last state. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.
+import math
 from codynick import hardware, simulation, dashboard, stage, wait
 
 dashboard.clear()
@@ -24,6 +25,7 @@ dashboard.button('Apply 7seg Display')
 dashboard.button('7seg Display digit test')
 dashboard.button('Clear 7seg Display')
 dashboard.button('Show 7SEG')
+dashboard.toggle('Matrix continuous test', initial=False)
 dashboard.slider('Matrix pattern', minimum=0, maximum=2, step=1, initial=1)
 dashboard.button('Apply matrix')
 dashboard.button('Matrix HELLO')
@@ -40,6 +42,8 @@ dashboard.show('Motion events', 0)
 motion_events = 0
 last_motion = False
 last_volume = -1
+matrix_next = 0
+matrix_active = False
 dashboard.show('CJP joystick', 'Waiting for joystick')
 dashboard.font('Test RGB LEDs', size=24)
 dashboard.font('CJP joystick', size=24)
@@ -55,6 +59,7 @@ dashboard.font('Apply 7seg Display', size=24)
 dashboard.font('7seg Display digit test', size=24)
 dashboard.font('Clear 7seg Display', size=24)
 dashboard.font('Show 7SEG', size=24)
+dashboard.font('Matrix continuous test', size=24)
 dashboard.font('Matrix pattern', size=24)
 dashboard.font('Apply matrix', size=24)
 dashboard.font('Matrix HELLO', size=24)
@@ -133,27 +138,48 @@ while True:
         await wait(1)
     if await dashboard.clicked('Clear 7seg Display'):
         await hardware.seven_segment.show_text('    ')
-    if await dashboard.clicked('Apply matrix'):
-        await hardware.matrix.clear()
-        pattern = await dashboard.value('Matrix pattern')
-        if (pattern == 1):
-            await hardware.matrix.pixel(0, 0, True)
-            await hardware.matrix.pixel(7, 0, True)
-            await hardware.matrix.pixel(0, 7, True)
-            await hardware.matrix.pixel(7, 7, True)
-        if (pattern == 2):
-            await hardware.matrix.pixel(0, 0, True)
-            await hardware.matrix.pixel(1, 1, True)
-            await hardware.matrix.pixel(2, 2, True)
-            await hardware.matrix.pixel(3, 3, True)
-            await hardware.matrix.pixel(4, 4, True)
-            await hardware.matrix.pixel(5, 5, True)
-            await hardware.matrix.pixel(6, 6, True)
-            await hardware.matrix.pixel(7, 7, True)
-    if await dashboard.clicked('Matrix HELLO'):
-        await hardware.matrix.text('HELLO', speed='medium')
-    if await dashboard.clicked('Clear matrix'):
-        await hardware.matrix.clear()
+    matrix_apply = await dashboard.clicked('Apply matrix')
+    matrix_hello = await dashboard.clicked('Matrix HELLO')
+    matrix_clear = await dashboard.clicked('Clear matrix')
+    if await dashboard.value('Matrix continuous test'):
+        if (matrix_active == False):
+            await hardware.matrix.clear()
+            matrix_next = 0
+        if (matrix_next < 64):
+            matrix_y = math.floor(matrix_next / 8)
+            matrix_x = (matrix_next - (matrix_y * 8))
+            await hardware.matrix.pixel(matrix_x, matrix_y, True)
+            matrix_next = (matrix_next + 1)
+        else:
+            await hardware.matrix.clear()
+            matrix_next = 0
+        matrix_active = True
+    else:
+        if matrix_active:
+            await hardware.matrix.clear()
+        matrix_active = False
+        matrix_next = 0
+        if matrix_apply:
+            await hardware.matrix.clear()
+            pattern = await dashboard.value('Matrix pattern')
+            if (pattern == 1):
+                await hardware.matrix.pixel(0, 0, True)
+                await hardware.matrix.pixel(7, 0, True)
+                await hardware.matrix.pixel(0, 7, True)
+                await hardware.matrix.pixel(7, 7, True)
+            if (pattern == 2):
+                await hardware.matrix.pixel(0, 0, True)
+                await hardware.matrix.pixel(1, 1, True)
+                await hardware.matrix.pixel(2, 2, True)
+                await hardware.matrix.pixel(3, 3, True)
+                await hardware.matrix.pixel(4, 4, True)
+                await hardware.matrix.pixel(5, 5, True)
+                await hardware.matrix.pixel(6, 6, True)
+                await hardware.matrix.pixel(7, 7, True)
+        if matrix_hello:
+            await hardware.matrix.text('HELLO', speed='medium')
+        if matrix_clear:
+            await hardware.matrix.clear()
     volume = await dashboard.value('Volume (%)')
     if (volume != last_volume):
         await hardware.dfplayer.set_volume(volume=volume)

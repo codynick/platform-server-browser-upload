@@ -5,7 +5,7 @@ r=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('B',r/'tools/build-zone-examples.py');B=importlib.util.module_from_spec(spec);spec.loader.exec_module(B)
 V=B.var;eq=lambda a,b:B.op(a,'==',b);seq=B.sequence;cond=B.condition
 p=B.Project(0,'HW + Dash','CJP Production Test Bench',
- 'Open Dashboard. Monitor sensors and test the outputs. Test RGB LEDs briefly pauses polling for the red, green and blue sequence. Zero is the missing-sensor fallback and can also be a valid reading. Legacy sensor presence and unacknowledged outputs must be verified physically. Stop leaves display outputs in their last state.',
+ 'Open Dashboard. Monitor sensors and test the outputs. Matrix continuous test lights one new pixel per loop, clears after all 64 and repeats; switch off to return to manual matrix controls. Test RGB LEDs briefly pauses polling for the red, green and blue sequence. Zero is the missing-sensor fallback and can also be a valid reading. Legacy sensor presence and unacknowledged outputs must be verified physically. Stop leaves display outputs in their last state.',
  required='CJP, temperature, ultrasonic, Air Temp/Hum, motion, light, Soil Moisture ID104, standalone seven-segment, LED matrix and Sound Player with matching SD card')
 p.id='test-bench-cjp';p.title='CJP Production Test Bench'
 def hardware(kind,py,fields=None,**inputs):return B.stmt('await hardware.'+py,B.block(kind,{'TARGET':'HARDWARE',**(fields or {})},**{k:B.val(v).node for k,v in inputs.items()}))
@@ -34,7 +34,7 @@ for name,key,lo,hi,expr in readings:
  p.widget(name,'led' if key=='motion' else 'gauge',minimum=lo,maximum=hi).widget(name+' history','graph')
 for name,kind,args in [
  ('7seg Display number','slider',dict(minimum=-999,maximum=9999,initial=1234)),('Apply 7seg Display','button',{}),('7seg Display digit test','button',{}),('Clear 7seg Display','button',{}),('Show 7SEG','button',{}),
- ('Matrix pattern','slider',dict(minimum=0,maximum=2,initial=1)),('Apply matrix','button',{}),('Matrix HELLO','button',{}),('Clear matrix','button',{}),
+ ('Matrix continuous test','switch',dict(initial=False)),('Matrix pattern','slider',dict(minimum=0,maximum=2,initial=1)),('Apply matrix','button',{}),('Matrix HELLO','button',{}),('Clear matrix','button',{}),
  ('Volume (%)','slider',dict(minimum=0,maximum=100,initial=30)),('Play Hello','button',{}),('Pause sound','button',{}),('Resume sound','button',{}),('Stop sound','button',{})]:
  if name=='Volume (%)':
   choices=['English','Arabic','German','French','Persian','All languages'];name_select='Sound language'
@@ -46,7 +46,7 @@ for name,kind,args in [
  ('CJP buzzer duration (ms)','slider',dict(minimum=50,maximum=1000,step=50,initial=250)),
  ('CJP buzzer test','button',{})]:p.widget(name,kind,**args)
 p.widget('Motion events','info')
-p.setup += [B.assign('motion_events',0),B.assign('last_motion',False),B.assign('last_volume',-1),info('CJP joystick','Waiting for joystick')]
+p.setup += [B.assign('motion_events',0),B.assign('last_motion',False),B.assign('last_volume',-1),B.assign('matrix_next',0),B.assign('matrix_active',False),info('CJP joystick','Waiting for joystick')]
 p.loop=[]
 for i,(name,key,lo,hi,expr) in enumerate(readings):
  var='reading_'+str(i);p.loop += [B.assign(var,expr),B.output(name,V(var),'led' if key=='motion' else 'gauge'),B.output(name+' history',V(var),'graph')]
@@ -55,7 +55,13 @@ p.loop += [tapped('Show 7SEG',hardware('cn_seven_segment_display_value',"seven_s
 clear=hardware('cn_led_matrix_clear','matrix.clear()')
 corners=seq(*(hardware('cn_led_matrix_set_pixel',f'matrix.pixel({x}, {y}, True)',{'state':'True'},x=x,y=y) for x,y in [(0,0),(7,0),(0,7),(7,7)]))
 diagonal=seq(*(hardware('cn_led_matrix_set_pixel',f'matrix.pixel({i}, {i}, True)',{'state':'True'},x=i,y=i) for i in range(8)))
-p.loop += [tapped('Apply matrix',seq(clear,B.assign('pattern',B.dash_read('Matrix pattern')),cond(eq(V('pattern'),1),corners),cond(eq(V('pattern'),2),diagonal))),tapped('Matrix HELLO',hardware('cn_led_matrix_display_text',"matrix.text('HELLO', speed='medium')",{'text':'HELLO','speed':"'medium'"})),tapped('Clear matrix',clear)]
+# Consume manual button clicks every iteration so ignored clicks never replay.
+p.loop += [B.assign('matrix_apply',B.dash_read('Apply matrix','tap')),B.assign('matrix_hello',B.dash_read('Matrix HELLO','tap')),B.assign('matrix_clear',B.dash_read('Clear matrix','tap'))]
+row=B.Expr('math.floor(matrix_next / 8)',B.block('math_round',{'OP':'ROUNDDOWN'},NUM=B.op(V('matrix_next'),'/',8).node))
+next_pixel=seq(B.assign('matrix_y',row),B.assign('matrix_x',B.op(V('matrix_next'),'-',B.op(V('matrix_y'),'*',8))),hardware('cn_led_matrix_set_pixel','matrix.pixel(matrix_x, matrix_y, True)',{'state':'True'},x=V('matrix_x'),y=V('matrix_y')),B.assign('matrix_next',B.op(V('matrix_next'),'+',1)))
+continuous=seq(cond(eq(V('matrix_active'),False),seq(clear,B.assign('matrix_next',0))),cond(B.op(V('matrix_next'),'<',64),next_pixel,seq(clear,B.assign('matrix_next',0))),B.assign('matrix_active',True))
+manual=seq(cond(V('matrix_active'),clear),B.assign('matrix_active',False),B.assign('matrix_next',0),cond(V('matrix_apply'),seq(clear,B.assign('pattern',B.dash_read('Matrix pattern')),cond(eq(V('pattern'),1),corners),cond(eq(V('pattern'),2),diagonal))),cond(V('matrix_hello'),hardware('cn_led_matrix_display_text',"matrix.text('HELLO', speed='medium')",{'text':'HELLO','speed':"'medium'"})),cond(V('matrix_clear'),clear))
+p.loop.append(cond(B.dash_read('Matrix continuous test','toggle'),continuous,manual))
 p.loop += [B.assign('volume',B.dash_read('Volume (%)')),cond(B.Expr('(volume != last_volume)',B.block('logic_compare',{'OP':'NEQ'},A=V('volume').node,B=V('last_volume').node)),seq(df('volume',volume=V('volume')),B.assign('last_volume',V('volume'))))]
 language_read=B.Expr("await dashboard.value('Sound language')",B.block('dash_select_value',{'NAME':'Sound language'}))
 hello_steps=[B.assign('hello_language',language_read)]
@@ -85,7 +91,7 @@ cat=r/'blocks/python-examples.json';data=json.loads(cat.read_text(encoding='utf-
 archive=r/'blocks'/entry['archive']
 with zipfile.ZipFile(archive) as z:payload={n:z.read(n) for n in z.namelist()}
 # Use numeric 0/1 on the motion graph in both runtimes (graph validation is numeric).
-source=payload['programs/main.py'].decode();source=source.replace("dashboard.append('Motion history', reading_4)","dashboard.append('Motion history', int(reading_4))")
+source=payload['programs/main.py'].decode().replace('from codynick import','import math\nfrom codynick import',1);source=source.replace("dashboard.append('Motion history', reading_4)","dashboard.append('Motion history', int(reading_4))")
 ws=json.loads(payload['programs/blocks.json'])
 def fix(n):
  if isinstance(n,dict):
