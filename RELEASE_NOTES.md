@@ -1,3 +1,7 @@
+### 3.21.1-ai.75 — Trim Bar photo refinement
+
+- Removed background, cable tips and simulator border. LEDs illuminate red, orange and green. Enabled buzzer sound after user interaction.
+
 ### 3.21.1-ai.73 — Trim Bar simulation
 
 - Added simulated Trim Bar knob, ten LEDs and buzzer indication, plus a dashboard test example. Trim Bar commands use HIGH polarity.

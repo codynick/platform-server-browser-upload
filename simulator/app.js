@@ -9,7 +9,7 @@ mainPanelUrl.hash = '';
 $('mainPanel').hidden=window.self!==window.top;
 $('mainPanel').href = mainPanelUrl.href;$('mainPanel').target='_top';
 const newGadgets={
- trimbar:{title:"Trim Bar",body:"<div style=\"width:260px;padding:10px;display:grid;gap:10px\"><img src=\"/simulator/trimbar.jpg\" alt=\"Trim Bar\" style=\"width:100%;max-height:150px;object-fit:contain\"><div id=\"trimLEDs\" style=\"display:flex;gap:3px\"><span style=\"width:20px;height:26px;background:#394150;border-radius:3px\"></span><span style=\"width:20px;height:26px;background:#394150;border-radius:3px\"></span><span style=\"width:20px;height:26px;background:#394150;border-radius:3px\"></span><span style=\"width:20px;height:26px;background:#394150;border-radius:3px\"></span><span style=\"width:20px;height:26px;background:#394150;border-radius:3px\"></span><span style=\"width:20px;height:26px;background:#394150;border-radius:3px\"></span><span style=\"width:20px;height:26px;background:#394150;border-radius:3px\"></span><span style=\"width:20px;height:26px;background:#394150;border-radius:3px\"></span><span style=\"width:20px;height:26px;background:#394150;border-radius:3px\"></span><span style=\"width:20px;height:26px;background:#394150;border-radius:3px\"></span></div><label>Knob <input id=\"trimKnob\" type=\"range\" min=\"0\" max=\"1023\" value=\"512\"></label><output id=\"trimValue\">512</output><output id=\"trimBuzzer\">Buzzer OFF</output></div>"},
+ trimbar:{title:"Trim Bar",body:"<div style=\"width:245px;display:grid;gap:4px\"><div style=\"position:relative;aspect-ratio:3/4;overflow:hidden\"><img alt=\"Trim Bar\" src=\"/simulator/trimbar-cutout.png?v=ai.75\" style=\"display:block;width:100%;height:100%;object-fit:fill\"><div id=\"trimLEDs\" style=\"position:absolute;inset:0;pointer-events:none\"><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 41.989%,61.050% 41.298%,61.418% 44.199%,48.803% 44.268%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 40.055%,61.050% 39.019%,61.418% 40.746%,48.803% 41.713%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 37.707%,61.050% 36.740%,61.418% 38.467%,48.803% 39.503%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 35.428%,61.050% 34.461%,61.418% 36.188%,48.803% 37.224%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 33.149%,61.050% 32.182%,61.418% 33.909%,48.803% 34.945%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 30.870%,61.050% 29.903%,61.418% 31.630%,48.803% 32.666%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 28.591%,61.050% 27.624%,61.418% 29.351%,48.803% 30.387%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 26.312%,61.050% 25.345%,61.418% 27.072%,48.803% 28.108%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 24.033%,61.050% 23.066%,61.418% 24.793%,48.803% 25.829%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 21.202%,61.050% 21.202%,61.418% 22.652%,48.803% 23.550%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span></div><div id=\"trimKnobFace\" style=\"position:absolute;left:43.9%;top:56.9%;width:22.1%;height:16.6%;border-radius:50%;background:url(/simulator/trimbar-cutout.png?v=ai.75) 56.36% 68.15% / 452.49% 602.41%;cursor:grab;touch-action:none\" role=\"slider\" tabindex=\"0\" aria-label=\"Trim Bar knob\" aria-valuemin=\"0\" aria-valuemax=\"1023\" aria-valuenow=\"512\"></div></div><output id=\"trimValue\">512</output><output id=\"trimBuzzer\">Buzzer OFF</output></div>"},
   dfplayer:{title:'Sound Player (DFPlayer)',body:"<div class=\"photo-device df-device\"><svg viewBox=\"290 350 650 490\" role=\"img\" aria-label=\"Sound Player\"><image href=\"/simulator/dfplayer/player.png?v=3.21.1-ai.29\" width=\"1181\" height=\"1181\"/></svg><strong id=\"dfTitle\">No recording selected</strong><p id=\"dfStatus\" role=\"status\">Stopped</p><progress id=\"dfProgress\" max=\"100\" value=\"0\" aria-label=\"Playback progress\"></progress><label>Volume (%) <input id=\"dfVolume\" type=\"number\" min=\"0\" max=\"100\" value=\"50\"></label><label><input id=\"dfMuted\" type=\"checkbox\"> Mute</label><p id=\"dfError\" role=\"alert\"></p></div>"},
   air:{title:'Air Temp/Hum',body:"<div class=\"photo-device air-device\"><img src=\"/simulator/air-th-probe.png?v=3.21.1-ai.28\" alt=\"Air Temp/Hum probe\"><div class=\"sensor-controls\"><label for=\"airTemperatureValue\">Air temperature (\u00b0C)</label><input id=\"airTemperatureValue\" type=\"number\" min=\"-55\" max=\"125\" step=\"0.1\" value=\"22\"><meter id=\"airTemperatureMeter\" min=\"-55\" max=\"125\" value=\"22\" aria-label=\"Measured air temperature\"></meter><label for=\"airHumidityValue\">Air humidity (%)</label><input id=\"airHumidityValue\" type=\"number\" min=\"0\" max=\"100\" step=\"0.1\" value=\"50\"><progress id=\"airHumidityMeter\" max=\"100\" value=\"50\" aria-label=\"Measured air humidity\"></progress></div></div>"},
   light:{title:'Light sensor',body:"<div class=\"photo-device light-device\"><svg class=\"light-sensor-photo\" viewBox=\"95 255 899 435\" aria-label=\"CodyNick Light Sensor\"><image href=\"/simulator/light-sensor-photo.png?v=3.21.1-ai.26\" width=\"1181\" height=\"1181\"/></svg><div class=\"sensor-controls\"><label for=\"lightValue\">Light intensity (%)</label><input id=\"lightValue\" type=\"number\" min=\"0\" max=\"100\" step=\"0.1\" value=\"50\"><progress id=\"lightMeter\" max=\"100\" value=\"50\" aria-label=\"Measured light intensity\"></progress></div></div>"},
@@ -30,7 +30,10 @@ if(!document.querySelector('[data-add="light"]')){
 }
 if(!document.querySelector('[data-add="air"]')){const button=document.createElement('button');button.className='tool';button.dataset.add='air';button.innerHTML='<img src="/simulator/air-th-probe.png?v=3.21.1-ai.28" width="64" height="50" alt=""><span>Air Temp/Hum</span><b aria-hidden="true">+</b>';document.querySelector('#gadgetPicker .toolbox')?.append(button);}
 if(!document.querySelector('[data-add="dfplayer"]')){const b=document.createElement('button');b.className='tool';b.dataset.add='dfplayer';b.innerHTML='<svg width="64" height="48" viewBox="290 350 650 490"><image href="/simulator/dfplayer/player.png?v=3.21.1-ai.29" width="1181" height="1181"/></svg><span>Sound Player</span><b aria-hidden="true">+</b>';document.querySelector('#gadgetPicker .toolbox')?.append(b);}
-if(!document.querySelector('[data-add="trimbar"]')){const b=document.createElement('button');b.className='tool';b.dataset.add='trimbar';b.innerHTML='<img width="64" height="48" src="/simulator/trimbar.jpg" alt=""><span>Trim Bar</span>';document.querySelector('#gadgetPicker .toolbox')?.append(b);}
+if(!document.querySelector('[data-add="trimbar"]')){const b=document.createElement('button');b.className='tool';b.dataset.add='trimbar';b.innerHTML='<img width="64" height="48" src="/simulator/trimbar-cutout.png?v=ai.75" alt=""><span>Trim Bar</span>';document.querySelector('#gadgetPicker .toolbox')?.append(b);}
+const trimbarStyle=document.createElement('style');
+trimbarStyle.textContent='#gadget-trimbar.stage-item,#gadget-trimbar.stage-item.selected{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}#gadget-trimbar .gadget-header{background:transparent!important;border:0!important;box-shadow:none!important}';
+document.head.append(trimbarStyle);
 function gadgetHeader(kind,title){return `<div class="gadget-header"><button class="gadget-remove" data-remove="${kind}" title="Remove ${title}" aria-label="Remove ${title}">×</button><button class="handle" aria-label="Move ${title}" title="Drag to move ${title}"><span class="gadget-title">${title}</span><span class="drag-grip" aria-hidden="true">✥</span></button></div>`;}
 for(const [kind,data] of Object.entries(newGadgets)) {
   const item=document.createElement('section');item.className='stage-item';item.id='gadget-'+kind;item.dataset.kind=kind;item.hidden=true;
@@ -84,13 +87,44 @@ async function command(body) {
   if (!reply.ok) { const data=await reply.json(); throw new Error(data.error || 'Simulator request failed'); }
   return reply.json();
 }
+let trimOsc=null,trimGain=null;
+function trimSound(on){
+ if(on&&audio&&!muted){
+  if(trimOsc)return;
+  trimOsc=audio.createOscillator();trimGain=audio.createGain();
+  trimOsc.type='square';trimOsc.frequency.value=2200;trimGain.gain.value=.025;
+  trimOsc.connect(trimGain);trimGain.connect(audio.destination);trimOsc.start();
+ }else if(trimOsc){trimOsc.stop();trimOsc.disconnect();trimGain.disconnect();trimOsc=null;trimGain=null;}
+}
+window.addEventListener('pagehide',()=>trimSound(false));
+let trimAudioUnlocked=false;
+async function unlockTrimAudio(){
+ if(trimAudioUnlocked)return;
+ try{
+  audio ||= new (window.AudioContext || window.webkitAudioContext)();
+  await audio.resume();
+  if(audio.state!=='running')return;
+  trimAudioUnlocked=true;muted=false;
+  $('sound').textContent='Mute sound';$('soundStatus').textContent='Sound enabled';
+ }catch{}
+}
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#gadget-trimbar')||e.target.closest('#sound')===null)void unlockTrimAudio();},{capture:true});
+try{
+ if(parent!==window){
+  const bind=d=>d.addEventListener('pointerdown',()=>void unlockTrimAudio(),{capture:true});
+  bind(parent.document);
+  const attach=()=>{for(const frame of parent.document.querySelectorAll('iframe')){if(frame.contentDocument&&!frame.dataset.trimSoundBound){frame.dataset.trimSoundBound='1';bind(frame.contentDocument);frame.addEventListener('load',()=>{if(frame.contentDocument)bind(frame.contentDocument);});}}};
+  attach();
+  new MutationObserver(attach).observe(parent.document.body,{childList:true,subtree:true});
+ }
+}catch{}
 function stopTone() { if (oscillator) { try {oscillator.stop();} catch {} oscillator = null; } }
 $('sound').onclick = async () => {
   try {
     audio ||= new (window.AudioContext || window.webkitAudioContext)(); await audio.resume();
-    muted = !muted; $('sound').textContent = muted ? 'Enable sound' : 'Mute sound';
+    trimAudioUnlocked=true; muted = !muted; $('sound').textContent = muted ? 'Enable sound' : 'Mute sound';
     $('soundStatus').textContent = muted ? 'Muted' : 'Sound enabled';
-    if (muted) stopTone();
+    if (muted) {stopTone();trimSound(false);}
   } catch { $('soundStatus').textContent = 'Sound is unavailable in this browser.'; }
 };
 function tone(note) {
@@ -142,10 +176,10 @@ function select(kind) {
 function renderScene(value) {
   scene=structuredClone(value);
  const trim=value.trimbar||{raw:512,mask:0,buzzer:false};
- $('trimKnob').value=trim.raw;
+ $('trimKnobFace').style.transform='rotate('+((trim.raw-512)*270/1023)+'deg)';$('trimKnobFace').setAttribute('aria-valuenow',trim.raw);
  $('trimValue').textContent=trim.raw;
  $('trimBuzzer').textContent=trim.buzzer?'Buzzer ON':'Buzzer OFF';
- Array.from($('trimLEDs').children).forEach((led,i)=>led.style.background=trim.mask&(1<<i)?'#ff3030':'#394150');
+ Array.from($('trimLEDs').children).forEach((led,i)=>led.style.opacity=trim.mask&(1<<i)?'0.95':'0');
 
   for(const item of document.querySelectorAll('.stage-item')) {
     const pos=scene.gadgets[item.dataset.kind]; item.hidden=!pos;
@@ -244,7 +278,20 @@ $('cloudApply').onclick=async()=>{
   catch(error){showError(error.message);}
 };
 
-$('trimKnob').oninput=()=>{const raw=Number($('trimKnob').value);CodyLiveStore.update(s=>{s.scene.trimbar.raw=raw;});if(scene)scene.trimbar.raw=raw;$('trimValue').textContent=raw;};
+const trimKnob=$('trimKnobFace');
+function setTrimRaw(value){
+ const raw=Math.max(0,Math.min(1023,Math.round(value)));
+ CodyLiveStore.update(s=>{s.scene.trimbar.raw=raw;});
+ if(scene)scene.trimbar.raw=raw;
+ trimKnob.style.transform='rotate('+((raw-512)*270/1023)+'deg)';
+ trimKnob.setAttribute('aria-valuenow',raw);$('trimValue').textContent=raw;
+}
+let trimDrag=null;
+trimKnob.onpointerdown=e=>{e.preventDefault();trimKnob.setPointerCapture(e.pointerId);trimDrag={id:e.pointerId,y:e.clientY,x:e.clientX,raw:Number(trimKnob.getAttribute('aria-valuenow'))};};
+trimKnob.onpointermove=e=>{if(trimDrag?.id===e.pointerId)setTrimRaw(trimDrag.raw+(trimDrag.y-e.clientY+e.clientX-trimDrag.x)*6);};
+trimKnob.onpointerup=trimKnob.onpointercancel=trimKnob.onlostpointercapture=()=>{trimDrag=null;};
+trimKnob.onkeydown=e=>{const steps={ArrowUp:10,ArrowRight:10,ArrowDown:-10,ArrowLeft:-10};if(e.key in steps){e.preventDefault();setTrimRaw(Number(trimKnob.getAttribute('aria-valuenow'))+steps[e.key]);}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setTrimRaw(e.key==='Home'?0:1023);}};
+
 $('motionValue').onchange=()=>{scene.motion=$('motionValue').checked;saveScene();};
 $('rfidValue').onchange=()=>{const uid=$('rfidValue').value.toUpperCase();if(!/^[0-9A-F]{8}$/.test(uid)){showError('RFID UID must contain 8 hex characters');return;}scene.rfid=uid;saveScene();};
 $('ultraDistanceValue').onchange=()=>{const value=Number($('ultraDistanceValue').value);if(!Number.isFinite(value)||value<2||value>400){showError('Distance must be 2–400 cm');return;}scene.ultraDistance=value;saveScene();};
@@ -290,6 +337,7 @@ async function poll() {
     for(const button of document.querySelectorAll('[data-add]')) button.disabled=state.connected||!!scene?.gadgets[button.dataset.add];
     for(const cross of document.querySelectorAll('[data-remove]'))cross.disabled=state.connected;$('addGadgets').disabled=state.connected;
     if(state.error) showError(state.error);
+    trimSound(Boolean(state.connected&&state.scene.gadgets.trimbar&&state.scene.trimbar?.buzzer));
     matrixUpdate(state.matrix);
     $('direction').textContent = state.states.join(' + ') || 'Neutral';
     $('standaloneState').textContent=state.joystick_states.join(' + ')||'Neutral';
@@ -311,7 +359,7 @@ async function poll() {
     $('note').textContent=recent && state.now < recent.at+recent.duration/1000 ? `${recent.frequency} Hz` : 'Silent';
     online = true;
     if ((active||standaloneActive) && Date.now()-lastInput>250) {lastInput=Date.now();if(active)await input(active);if(standaloneActive)await input(standaloneActive,'joystick');}
-  } catch {online=false; stopTone(); showError('Simulator unavailable. Reload this page to retry.'); $('python').textContent='Unknown';}
+  } catch {online=false; stopTone(); trimSound(false); showError('Simulator unavailable. Reload this page to retry.'); $('python').textContent='Unknown';}
   setTimeout(poll, 50);
 }
 poll();
