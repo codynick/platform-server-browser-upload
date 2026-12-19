@@ -1,3 +1,8 @@
+### 3.21.1-ai.72 — Trim Bar missing device handling
+
+- Trim Bar ID101 warns once per run and continues when a gadget request fails. The dashboard marks unavailable readings and skips history samples until readings resume.
+
+Previous release:
 CodyNick 3.21.1-ai.66 — Continuous LED matrix test
 
 Add the off-by-default Matrix continuous test dashboard toggle to the CJP Production Test Bench in matching Blocks/Python. Light one row-major pixel per main-loop iteration until all 64 are on, clear on the following iteration and repeat. Keep sensor polling active without added waits; discard manual matrix clicks while enabled and clear on disable before restoring manual control. Retain existing tests and Stop behavior. Automated mocked validation only; physical LED matrix validation remains pending.

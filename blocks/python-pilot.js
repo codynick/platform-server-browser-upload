@@ -14,7 +14,7 @@
 
  const exampleNote=document.querySelector('.examples-note'),blockNote=exampleNote.textContent;
  const status=text=>{const target=$(api.selected?'pythonStatusBar':'workspaceStatus');target.textContent=text;target.title=text;};
- const examplesReady=fetch('python-examples.json?v=3.21.1-ai.54').then(r=>{if(!r.ok)throw Error('Cannot load Python examples');return r.json();});
+ const examplesReady=fetch('python-examples.json?v=3.21.1-ai.72').then(r=>{if(!r.ok)throw Error('Cannot load Python examples');return r.json();});
  examplesReady.catch(e=>status(e.message));
  let examples={},heartbeat=null,finishing=null,started=false,workerGeneration=0;
  let blockDesignName=$('designName').value,pythonDesignName='';

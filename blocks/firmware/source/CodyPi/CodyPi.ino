@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <stdlib.h>
 #include <Wire.h>
+#include "CodyTrimBar.h"
 #include "CodyAirReader.h"
 #include "I2A_Light_Sensor_v1.h"
 #include <avr/wdt.h>
@@ -18,7 +19,7 @@
 #include <I2A_WiFi_IoT_v2.h>
 
 // ---------- Version ----------
-const char CODYPI_VERSION[] = "1.19.11"; //2000ms delay commented in setup()::check Joystick functionality
+const char CODYPI_VERSION[] = "1.19.13"; //2000ms delay commented in setup()::check Joystick functionality
 
 // ---------- Config ----------
 const uint8_t PKT_LEN   = 20; // 4 bytes header + 16 bytes payload
@@ -216,6 +217,40 @@ void handleSerialPackets() {
             }
             if (printable) write_to_sevensegment_Text_V2(text, rxBuf[11]-'0');
           }
+          continue;
+        }
+
+        // Relay ID81: 0/OFF, 1/ON, R/read commanded state. Never energize in setup.
+        if (memcmp(rxBuf, "CN@@RELAY@@", 11) == 0) {
+#if defined(WIRE_HAS_TIMEOUT)
+          Wire.setWireTimeout(25000UL, true); Wire.clearWireTimeoutFlag();
+#endif
+          const char command=rxBuf[11];
+          bool valid=command=='0'||command=='1'||command=='R';
+          if(valid && command!='R') {
+            Wire.beginTransmission((uint8_t)81); Wire.write((uint8_t)(command-'0'));
+            valid=Wire.endTransmission()==0;
+          }
+          int state=-1;
+          if(valid && Wire.requestFrom((uint8_t)81,(uint8_t)1)==1 && Wire.available())state=Wire.read();
+          valid=valid && (state==0||state==1) && (command=='R'||state==command-'0');
+          writeFixedTextResponse("CN@@RELAY@@",11,valid?(state?"1":"0"):"ERR",9);
+          continue;
+        }
+
+        // Existing Trim_Bar_1.0 protocol, ID101. No setup writes or startup changes.
+        if (memcmp(rxBuf, "CN@@TRIM@@", 10) == 0) {
+#if defined(WIRE_HAS_TIMEOUT)
+          Wire.setWireTimeout(25000UL, true); Wire.clearWireTimeoutFlag();
+#endif
+          TrimCommand command; bool valid=trimParse(rxBuf+10,trimBarMask,command);
+          char result[10];
+          if(valid&&command.kind=='R') {
+            uint16_t value;valid=trimRead(value);
+            if(valid)utoa(value,result,10);
+          } else if(valid) {valid=trimWrite(command);if(valid)strcpy(result,"OK");}
+          if(!valid)strcpy(result,"ERR");
+          writeFixedTextResponse("CN@@TRIM@@",10,result,10);
           continue;
         }
 

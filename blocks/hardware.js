@@ -53,6 +53,33 @@ class CjpHardware {
  case 'cn_light_read':{const prefix='CN@@LIGHT@@';const raw=await read(prefix,prefix);
  if(raw==='ERR'||raw==='-1'||raw==='-1.0')throw this.unavailable('Light sensor is unavailable. Check its connection.');
  const value=Number(raw);if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||!Number.isFinite(value)||value<0||value>100)throw this.unavailable('Invalid light intensity reading');return value;}
+ case 'cn_relay_set':case 'cn_relay_state':{
+ const prefix='CN@@RELAY@@';
+ let command='R';
+ if(type==='cn_relay_set'){
+  if(!['ON','OFF'].includes(a.state))throw Error('Relay state must be ON or OFF');
+  command=a.state==='ON'?'1':'0';
+ }
+ const raw=await read(prefix+command,prefix);
+ if(!['0','1'].includes(raw)||(type==='cn_relay_set'&&raw!==command))throw this.unavailable('Relay ID81 did not confirm the commanded state. Check gadget and CodyPi firmware.');
+ return type==='cn_relay_state'?raw==='1':undefined;
+ }
+ case 'cn_trim_raw':case 'cn_trim_percent':case 'cn_trim_level':case 'cn_trim_segment':case 'cn_trim_buzzer':{
+ const prefix='CN@@TRIM@@';let command='R',scale;
+ const polarity=()=>{if(!['HIGH','LOW'].includes(a.polarity))throw Error('Trim Bar polarity must be HIGH or LOW');return a.polarity==='LOW'?'L':'H';};
+ const state=()=>{if(!['ON','OFF'].includes(a.state))throw Error('Trim Bar state must be ON or OFF');return a.state==='ON'?'1':'0';};
+ if(type==='cn_trim_percent'){scale=this.integer(a.full_scale,1,65535,'Full scale');if(![1023,4095].includes(scale))throw Error('Trim Bar full scale must be 1023 or 4095');}
+ if(type==='cn_trim_level')command='L'+String(this.integer(a.level,0,10,'Bar level')).padStart(2,'0')+polarity();
+ if(type==='cn_trim_segment')command='S'+String(this.integer(a.segment,1,10,'Segment')).padStart(2,'0')+state()+polarity();
+ if(type==='cn_trim_buzzer')command='B'+state();
+ const raw=await read(prefix+command,prefix);
+ if(command!=='R'){if(raw!=='OK')throw this.unavailable('Trim Bar ID101 I2C command failed. Check gadget and CodyPi firmware.');return;}
+ if(!/^\d{1,5}$/.test(raw)||Number(raw)>65535)throw this.unavailable('Trim Bar ID101 reading unavailable or invalid.');
+ const value=Number(raw);
+ if(type==='cn_trim_raw')return value;
+ if(value>scale)throw Error('Trim Bar raw value exceeds selected full scale. Check the raw reading and ADC range.');
+ return Math.round(value*10000/scale)/100;
+ }
  case 'cn_soil_read':{const raw=await read('CN@@SOIL@@','CN@@SOIL@@');const n=Number(raw);if(!raw.trim()||!Number.isFinite(n)||n<0||n>100)throw this.unavailable('Invalid soil reading');return n;}
  case 'cn_temperature_read':case 'cn_motion_detect':case 'cn_rfid_readuid':{const key={cn_temperature_read:'TEMP',cn_soil_read:'SOIL',cn_motion_detect:'PIR',cn_rfid_readuid:'RFID'}[type],prefix=`CN@@${key}@@`;const value=await read(prefix,prefix);if(key==='PIR'){if(!['0','1'].includes(value))throw this.unavailable('Invalid motion reading');return value==='1';}if(key==='RFID')return value;const n=Number(value);if(!value||!Number.isFinite(n))throw this.unavailable('Invalid '+key+' reading');return n;}
  case 'cn_ultrasonic_read':{const i=this.integer(this.device(a.device,'ultra'),0,1,'Ultrasonic device');const prefix='CN@@ULTRA@@'+String(i).padStart(2,'0');const v=await read(prefix,prefix);const n=Number(v);if(!v||!Number.isFinite(n))throw this.unavailable('Invalid distance');return n;}

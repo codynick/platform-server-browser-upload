@@ -132,12 +132,53 @@ class _DFPlayer:
         return await self._play('track', wait, timeout, folder=folder, track=track, mode='large' if large else 'standard')
 
 
+class _Relay:
+    def __init__(self, target):
+        self.target = target
+
+    async def set(self, state):
+        if state not in ('ON', 'OFF'):
+            raise ValueError('Relay state must be ON or OFF')
+        return await _call(self.target, 'cn_relay_set', state=state)
+
+    async def on(self):
+        return await self.set('ON')
+
+    async def off(self):
+        return await self.set('OFF')
+
+    async def is_on(self):
+        return await _call(self.target, 'cn_relay_state')
+
+
+class _TrimBar:
+    def __init__(self, target):
+        self.target = target
+
+    async def raw(self):
+        return await _call(self.target, 'cn_trim_raw')
+
+    async def percent(self, full_scale=1023):
+        return await _call(self.target, 'cn_trim_percent', full_scale=full_scale)
+
+    async def level(self, level, polarity='HIGH'):
+        return await _call(self.target, 'cn_trim_level', level=level, polarity=polarity)
+
+    async def segment(self, segment, state, polarity='HIGH'):
+        return await _call(self.target, 'cn_trim_segment', segment=segment, state=state, polarity=polarity)
+
+    async def buzzer(self, state):
+        return await _call(self.target, 'cn_trim_buzzer', state=state)
+
+
 class _Target:
     async def status(self, device):
         return await _call(self.target, "cn_hardware_status", device=device)
 
     def __init__(self, target):
         self.target = target
+        self.trimbar = _TrimBar(target)
+        self.relay = _Relay(target)
         self.dfplayer = _DFPlayer(target)
         self.air = _Air(target)
         self.light = _Sensor(target, 'cn_light_read')
@@ -378,7 +419,7 @@ async def _preflight(source):
         if isinstance(node, ast.Attribute): return path(node.value) + [node.attr]
         return []
     operations = []
-    mapping = {'temperature':'cn_temperature_read', 'soil':'cn_soil_read', 'ultrasonic':'cn_ultrasonic_read', 'motion':'cn_motion_detect', 'light':'cn_light_read', 'air':'cn_air_temperature', 'dfplayer':'cn_df_busy', 'seven_segment':'cn_seven_segment_display', 'matrix':'cn_led_matrix_clear', 'led':'cn_rgb_matrix_clear', 'sound':'cn_sound_play_until_done', 'joystick':'cn_joystick_states', 'rfid':'cn_rfid_readuid'}
+    mapping = {'trimbar':'cn_trim_raw','relay':'cn_relay_state','temperature':'cn_temperature_read', 'soil':'cn_soil_read', 'ultrasonic':'cn_ultrasonic_read', 'motion':'cn_motion_detect', 'light':'cn_light_read', 'air':'cn_air_temperature', 'dfplayer':'cn_df_busy', 'seven_segment':'cn_seven_segment_display', 'matrix':'cn_led_matrix_clear', 'led':'cn_rgb_matrix_clear', 'sound':'cn_sound_play_until_done', 'joystick':'cn_joystick_states', 'rfid':'cn_rfid_readuid'}
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call): continue
         parts = path(node.func)
