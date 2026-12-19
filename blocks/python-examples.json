@@ -1,7 +1,7 @@
 {
   "trimbar-id101-test": {
     "title": "Trim Bar ID101 Test",
-    "help": "Connect CJP and Trim Bar ID101, then Run and open Dashboard. Turn the knob to see its raw reading and history. Test LED bar lights one additional segment every 0.2 seconds, then clears the bar. Test buzzer plays a short beep. The LED test defaults to HIGH polarity. If level 1 lights nine segments, use LOW in the Blocks test or set POLARITY to LOW in Python.",
+    "help": "Connect CJP and Trim Bar. Run and use Dashboard for knob readings, history, LED and buzzer tests.",
     "hardware": true,
     "simulation": [],
     "stage": false,
@@ -700,5 +700,17 @@
     "demo": true,
     "demoOrder": -1,
     "category": "Sensors"
+  },
+  "trimbar-id101-simulation": {
+    "title": "Trim Bar Test (Simulation)",
+    "help": "Turn the simulated knob and use the dashboard to test the LEDs and buzzer.",
+    "hardware": false,
+    "simulation": [
+      "trimbar"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "category": "Hardware",
+    "archive": "examples/trimbar-id101-simulation.codynick"
   }
 }

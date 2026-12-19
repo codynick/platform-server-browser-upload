@@ -1,3 +1,7 @@
+### 3.21.1-ai.73 — Trim Bar simulation
+
+- Added simulated Trim Bar knob, ten LEDs and buzzer indication, plus a dashboard test example. Trim Bar commands use HIGH polarity.
+
 ### 3.21.1-ai.72 — Trim Bar missing device handling
 
 - Trim Bar ID101 warns once per run and continues when a gadget request fails. The dashboard marks unavailable readings and skips history samples until readings resume.

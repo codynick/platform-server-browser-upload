@@ -50,10 +50,30 @@ class LiveRouter {
  }
  }
  async callInner(type,a,signal,target='HARDWARE'){
- signal?.throwIfAborted();if(type.startsWith('cn_trim_')&&target!=='HARDWARE')throw Error('Trim Bar is available on Hardware only.');if(type.startsWith('cn_relay_')&&target!=='HARDWARE')throw Error('Relay is available on Hardware only.');this.check(type,a,target);if(type.startsWith('cn_df_'))return window.CodyDFPlayer.call(type,a,signal,target,this);
+ signal?.throwIfAborted();if(type.startsWith('cn_relay_')&&target!=='HARDWARE')throw Error('Relay is available on Hardware only.');this.check(type,a,target);if(type.startsWith('cn_df_'))return window.CodyDFPlayer.call(type,a,signal,target,this);
  if(type==='cn_log'||target==='HARDWARE')return this.hardware.call(type,a,signal);
  // Reuse the firmware-frame validation path, but decode commands into simulation
  // state instead of touching serial. Sensor reads return the simulator's values.
+ if(type.startsWith('cn_trim_')){
+ const state=this.store.read().scene.trimbar;
+ if(type==='cn_trim_raw')return state.raw;
+ if(type==='cn_trim_percent'){
+  const scale=this.hardware.integer(a.full_scale,1,65535,'Full scale');
+  if(![1023,4095].includes(scale))throw Error('Invalid ADC scale');
+  return Math.round(state.raw*10000/scale)/100;
+ }
+ const on=()=>{if(!['ON','OFF'].includes(a.state))throw Error('Invalid Trim Bar state');return a.state==='ON';};
+ if(type==='cn_trim_level'){
+  const level=this.hardware.integer(a.level,0,10,'Bar level');
+  this.store.update(s=>{s.scene.trimbar.mask=(1<<level)-1;});
+ }else if(type==='cn_trim_segment'){
+  const bit=1<<(this.hardware.integer(a.segment,1,10,'Segment')-1),enabled=on();
+  this.store.update(s=>{const t=s.scene.trimbar;t.mask=enabled?t.mask|bit:t.mask&~bit;});
+ }else if(type==='cn_trim_buzzer'){
+  const enabled=on();this.store.update(s=>{s.scene.trimbar.buzzer=enabled;});
+ }
+ return;
+ }
  const state=this.store.simState();
  if(type.startsWith('cn_joystick_')){const states=this.device(a.device,'joy')===5?state.states:state.joystick_states;if(type.endsWith('_click'))return states.includes('CLICK');if(type.endsWith('_position'))return states.includes(String(a.pos).toUpperCase());return states.length?states.map(s=>s.toLowerCase()).join(', '):'neutral';}
  const readings={cn_air_temperature:Math.round(state.scene.airTemperature*10)/10,cn_air_humidity:Math.round(state.scene.airHumidity*10)/10,cn_light_read:state.scene.light,cn_temperature_read:state.scene.temperature,cn_soil_read:state.scene.soil,cn_motion_detect:state.scene.motion,cn_rfid_readuid:state.scene.rfid,cn_ultrasonic_read:this.device(a.device,'ultra')===1?state.scene.ultraDistance:state.scene.distance};

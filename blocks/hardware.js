@@ -66,7 +66,7 @@ class CjpHardware {
  }
  case 'cn_trim_raw':case 'cn_trim_percent':case 'cn_trim_level':case 'cn_trim_segment':case 'cn_trim_buzzer':{
  const prefix='CN@@TRIM@@';let command='R',scale;
- const polarity=()=>{if(!['HIGH','LOW'].includes(a.polarity))throw Error('Trim Bar polarity must be HIGH or LOW');return a.polarity==='LOW'?'L':'H';};
+ const polarity=()=> 'H';
  const state=()=>{if(!['ON','OFF'].includes(a.state))throw Error('Trim Bar state must be ON or OFF');return a.state==='ON'?'1':'0';};
  if(type==='cn_trim_percent'){scale=this.integer(a.full_scale,1,65535,'Full scale');if(![1023,4095].includes(scale))throw Error('Trim Bar full scale must be 1023 or 4095');}
  if(type==='cn_trim_level')command='L'+String(this.integer(a.level,0,10,'Bar level')).padStart(2,'0')+polarity();
