@@ -5,7 +5,7 @@ const ctx={console,setTimeout,clearTimeout,setInterval,clearInterval,structuredC
 ctx.document.createElementNS=(ns,name)=>({nodeType:1,nodeName:name,children:[],attrs:{},setAttribute(k,v){this.attrs[k]=String(v)},getAttribute(k){return this.attrs[k]},appendChild(c){this.children.push(c);return c},cloneNode(){return this},hasChildNodes(){return !!this.children.length},hasAttributes(){return !!Object.keys(this.attrs).length}});
 ctx.document.createTextNode=text=>({nodeType:3,textContent:text});
 vm.runInContext(fs.readFileSync(path.join(root,'vendor/blockly/blockly.min.js'),'utf8'),ctx);ctx.Blockly.inject=()=>new ctx.Blockly.Workspace();ctx.Blockly.svgResize=()=>{};
-ctx.CJP={connected:false,controls(){},notice(){},preview(){},log(){},send:async text=>{sent.push(text);if(text.startsWith('CN@@TEMP@@'))setTimeout(()=>events.dispatchEvent(new CustomEvent('cjp-line',{detail:'CN@@TEMP@@27.4______'})),1);},raw:async()=>{},fault(){}};
+ctx.CJP={connected:false,controls(){},notice(){},preview(){},log(){},send:async text=>{sent.push(text);if(text.startsWith('CN@@TEMP@@'))setTimeout(()=>events.dispatchEvent(new CustomEvent('cjp-line',{detail:'CN@@TEMP@@27.4______'})),1);},raw:async text=>{sent.push(text)},fault(){}};
 for(const file of ['hardware.js','runtime.js','block-specs.js','live-store.js','live-router.js','dashboard-blocks.js','blocks.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),ctx,{filename:file});
 ctx.codyWorkspace.highlightBlock=()=>{};
 (async()=>{
@@ -34,11 +34,11 @@ setTimeout(()=>{const scene=ctx.CodyLiveStore.read().scene;scene.distance=123.4;
 // Wait for a complete updated sample instead of stopping midway through a loop
 // on slower hosts (which previously left the dashboard at its preceding value).
 try {
- const deadline=Date.now()+8000;
+ const deadline=Date.now()+15000;
  while(true){
   const current=ctx.CodyLiveStore.read();
-  if(Number(current.widgets.distance?.value)===123.4 && current.widgets.distance_history?.history.length>=2 && Number(current.widgets.distance_history.history.at(-1)?.y)===123.4 && current.widgets.temperature_history?.history.length>=2)break;
-  assert(Date.now()<deadline,'Timed out waiting for the cross-display dashboard sample');
+  if(sent.some(frame=>frame.startsWith('CN@@LTXT@@')&&frame.endsWith('123.4 cm')) && Number(current.widgets.distance?.value)===123.4 && current.widgets.distance_history?.history.length>=2 && Number(current.widgets.distance_history.history.at(-1)?.y)===123.4 && current.widgets.temperature_history?.history.length>=2)break;
+  assert(Date.now()<deadline,'Timed out waiting for the cross-display dashboard sample '+JSON.stringify(sent));
   await new Promise(resolve=>setTimeout(resolve,20));
  }
 } finally { els.blockRunBtn.onclick(); await cross; }
@@ -47,6 +47,8 @@ assert.equal(els.workspaceStatus.textContent,'Program stopped.');
 assert.equal(state.seven_segment,'27.4');
 assert(sent.some(frame=>frame.startsWith('CN@@7SEG@@00123.4')));
 assert(!sent.some(frame=>frame.startsWith('CN@@ULTRA')));
+assert(sent.some(frame=>frame.startsWith('CN@@LTXT@@')&&frame.endsWith('123.4 cm')));
+assert.equal(sent.filter(frame=>frame.startsWith('CN@@LTXT@@')).length,2);
 assert.equal(Number(state.widgets.temperature.value),27.4);
 assert.equal(state.widgets.temperature.description,'Source: Hardware');
 assert.equal(Number(state.widgets.distance.value),123.4);

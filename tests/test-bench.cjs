@@ -75,6 +75,17 @@ for(const value of ['888.8','88.88','8.888'])assert(sent.some(f=>f.startsWith('C
 assert(sent.includes('CN@@7TXT@@007SEG____'));
 assert(!Object.keys(state.widgets).some(n=>n==='Display number'||n==='Sound folder'||n==='Sound track'));
 for(const [language,packet]of [['English','0A01'],['Arabic','0901'],['German','0B01'],['French','1101'],['Persian','0201']]){const before=sent.length;await run(1,()=>{S.update(s=>s.widgets['Sound language'].value=language);taps(['Play Hello']);});assert(sent.slice(before).includes('CN@@DF@@W2'+packet),language);}
+// Verify the new selector plays the exact folder/track without polling BUSY and that slider zero is volume step zero.
+const choices=project.state.live.widgets['Audio recording'].options;
+assert.equal(choices.length,99);
+for(const [slider,level] of [[0,0],[1,12],[25,16],[50,21],[75,25],[100,30]]){
+ const before=sent.length;const entry=choices.find(o=>o.value.startsWith('03/001'));
+ assert(entry);
+ await run(1,()=>{S.update(s=>{s.widgets['Volume (%)'].value=slider;s.widgets['Audio recording'].value=entry.value;});taps(['Play selected audio']);});
+ const frames=sent.slice(before);assert(frames.includes('CN@@DF@@W1'+(0xA0+level).toString(16).toUpperCase()),slider);
+ assert(frames.includes('CN@@DF@@W20301'));assert.equal(frames.filter(f=>f==='CN@@DF@@B').length,1,'only startup busy probe');
+}
+console.log('PASS: Blocks audio selection is non-blocking, exact folder/track, mute at zero and remapped positive volume');
 const beforeAll=sent.length;await run(1,()=>{S.update(s=>s.widgets['Sound language'].value='All languages');taps(['Play Hello']);});assert.deepEqual(sent.slice(beforeAll).filter(f=>/^CN@@DF@@W2/.test(f)),['0A01','0901','0B01','1101','0201'].map(p=>'CN@@DF@@W2'+p));
 state=await run(1,()=>{S.update(s=>{s.widgets['CJP buzzer duration (ms)'].value=1000;});taps(['CJP buzzer test']);});
 assert(sent.includes('CN@@BUZ@@026201000'));

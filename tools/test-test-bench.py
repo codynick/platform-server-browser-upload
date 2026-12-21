@@ -16,7 +16,8 @@ async def scenario(missing=False,continuous=False):
    widgets[name]={'type':action,'value':v.get('initial',False if action in ['led','button'] else 0),'history':[]}
   elif action in ['show','set_led','set_slider','set_toggle']:widgets.setdefault(name,{'type':'info'})['value']=v['value']
   elif action=='select':widgets[name]={'type':'select','value':'English'}
-  elif action=='options':pass
+  elif action=='options':
+   widgets[name]['options']=v['options'];widgets[name]['value']=v['options'][0]['value']
   elif action=='font':widgets[name]['font_size']=v['size']
   elif action=='append':widgets[name]['history'].append(v['value'])
   else:raise AssertionError(a)
@@ -28,6 +29,12 @@ async def scenario(missing=False,continuous=False):
    for name in ([] if continuous else ['Apply 7seg Display','7seg Display digit test','Clear 7seg Display','Show 7SEG','Test RGB LEDs','CJP buzzer test','Apply matrix','Matrix HELLO','Clear matrix','Play Hello','Pause sound','Resume sound','Stop sound']):widgets[name]['clicked']=True
   if op=='gadget':
    block=a['block'];calls.append(a)
+   if not continuous and block=='cn_joystick_states':
+    cycle+=1
+    if cycle<=6:
+     widgets['Volume (%)']['value']=[0,1,25,50,75,100][cycle-1]
+     widgets['Audio recording']['value']=next(o['value'] for o in widgets['Audio recording']['options'] if o['value'].startswith('03/001'))
+     widgets['Play selected audio']['clicked']=True
    if continuous and block=='cn_joystick_states':
     cycle+=1;widgets['Matrix continuous test']['value']=cycle<=66
     if cycle==2:
@@ -62,6 +69,9 @@ async def scenario(missing=False,continuous=False):
   assert len(widgets['Soil moisture (%) history']['history'])==69
   print('PASS: Python continuous matrix full cycle/restart, sensor polling, ignored clicks, disable and manual recovery')
   return
+ assert len(widgets['Audio recording']['options'])==99
+ assert [c['args']['volume'] for c in calls if c['block']=='cn_df_volume']==[0,40.6,55,70,85,100]
+ tracks=[c['args'] for c in calls if c['block']=='cn_df_track'];assert len(tracks)==6 and all(t=={'folder':3,'track':1,'mode':'standard'} for t in tracks),tracks
  assert not any(word in name for name in widgets for word in ['notes','result','Record PASS','Record FAIL','Next test','Reset results','Test instruction'])
  assert widgets['Soil moisture (%)']['value']==(0 if missing else 42)
  assert len(widgets['Motion history']['history'])==10

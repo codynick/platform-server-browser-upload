@@ -13,7 +13,7 @@ field selects the file. Code and initial state live in the archive itself.
 | Hello Python | None |
 | Pretend sensor → dashboard and LED | None |
 | Real temperature → dashboard and pretend LED | CJP and temperature sensor |
-| Real and pretend readings → opposite displays | CJP, temperature sensor and standalone seven-segment display |
+| Real and pretend readings → opposite displays | CJP, temperature sensor and either or both standalone 7-segment and LED Matrix displays |
 | Blink a real CJP light | CJP |
 | Real temperature → display and dashboard | CJP, temperature sensor and standalone seven-segment display |
 | CJP joystick click → real light | CJP |

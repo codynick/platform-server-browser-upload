@@ -8,6 +8,20 @@ p=B.Project(0,'HW + Dash','CJP Production Test Bench',
  'Open Dashboard. Monitor sensors and test the outputs. Matrix continuous test lights one new pixel per loop, clears after all 64 and repeats; switch off to return to manual matrix controls. Test RGB LEDs briefly pauses polling for the red, green and blue sequence. Zero is the missing-sensor fallback and can also be a valid reading. Legacy sensor presence and unacknowledged outputs must be verified physically. Stop leaves display outputs in their last state.',
  required='CJP, temperature, ultrasonic, Air Temp/Hum, motion, light, Soil Moisture ID104, standalone seven-segment, LED matrix and Sound Player with matching SD card')
 p.id='test-bench-cjp';p.title='CJP Production Test Bench'
+p.help += ' Select Audio recording and Play selected audio for additional recordings without interrupting polling. Volume 0 is silent; positive slider values map to 40-100 percent.'
+# The dashboard accepts at most 100 choices. Include every catalogued recording in folders 01/03/04 and all English phrases other than Hello (already available).
+catalog=json.loads((r/'simulator/dfplayer/catalog.json').read_text(encoding='utf-8'))
+recordings=[]
+for item in catalog['tracks']:
+ folder,track=item['folder'],item['track']
+ if folder not in (1,3,4) and not (folder==10 and track!=1):continue
+ label=item['label']
+ if label.startswith('Folder '):
+  stem=Path(item['source']).stem
+  label=stem.split('-',1)[1] if '-' in stem else 'Recording'
+ recordings.append((f'{folder:02d}/{track:03d} - {label}',folder,track))
+assert len(recordings)<=100 and len({label for label,_,_ in recordings})==len(recordings)
+
 def hardware(kind,py,fields=None,**inputs):return B.stmt('await hardware.'+py,B.block(kind,{'TARGET':'HARDWARE',**(fields or {})},**{k:B.val(v).node for k,v in inputs.items()}))
 def info(name,text):return B.output(name,text)
 def df(kind,wait=False,**kw):
@@ -35,10 +49,14 @@ for name,key,lo,hi,expr in readings:
 for name,kind,args in [
  ('7seg Display number','slider',dict(minimum=-999,maximum=9999,initial=1234)),('Apply 7seg Display','button',{}),('7seg Display digit test','button',{}),('Clear 7seg Display','button',{}),('Show 7SEG','button',{}),
  ('Matrix continuous test','switch',dict(initial=False)),('Matrix pattern','slider',dict(minimum=0,maximum=2,initial=1)),('Apply matrix','button',{}),('Matrix HELLO','button',{}),('Clear matrix','button',{}),
- ('Volume (%)','slider',dict(minimum=0,maximum=100,initial=30)),('Play Hello','button',{}),('Pause sound','button',{}),('Resume sound','button',{}),('Stop sound','button',{})]:
+ ('Volume (%)','slider',dict(minimum=0,maximum=100,initial=30)),('Play Hello','button',{}),('Play selected audio','button',{}),('Pause sound','button',{}),('Resume sound','button',{}),('Stop sound','button',{})]:
  if name=='Volume (%)':
   choices=['English','Arabic','German','French','Persian','All languages'];name_select='Sound language'
   p.widgets[name_select]={**p.widgets['CJP joystick'],'id':name_select,'title':name_select,'type':'select','value':'English','options':[dict(label=c,value=c) for c in choices]}
+  p.setup.append(B.Statement([f'dashboard.select({name_select!r}, {choices!r})'],[B.block('dash_create_select',{'NAME':name_select,'TITLE':name_select}),B.block('dash_options',{'NAME':name_select,'OPTIONS':' | '.join(choices)})]))
+ if name=='Play selected audio':
+  choices=[label for label,_,_ in recordings];name_select='Audio recording'
+  p.widgets[name_select]={**p.widgets['CJP joystick'],'id':name_select,'title':name_select,'type':'select','value':choices[0],'options':[dict(label=c,value=c) for c in choices]}
   p.setup.append(B.Statement([f'dashboard.select({name_select!r}, {choices!r})'],[B.block('dash_create_select',{'NAME':name_select,'TITLE':name_select}),B.block('dash_options',{'NAME':name_select,'OPTIONS':' | '.join(choices)})]))
  p.widget(name,kind,**args)
 # The CJP's own devices have dashboard controls alongside the chain gadgets.
@@ -62,13 +80,15 @@ next_pixel=seq(B.assign('matrix_y',row),B.assign('matrix_x',B.op(V('matrix_next'
 continuous=seq(cond(eq(V('matrix_active'),False),seq(clear,B.assign('matrix_next',0))),cond(B.op(V('matrix_next'),'<',64),next_pixel,seq(clear,B.assign('matrix_next',0))),B.assign('matrix_active',True))
 manual=seq(cond(V('matrix_active'),clear),B.assign('matrix_active',False),B.assign('matrix_next',0),cond(V('matrix_apply'),seq(clear,B.assign('pattern',B.dash_read('Matrix pattern')),cond(eq(V('pattern'),1),corners),cond(eq(V('pattern'),2),diagonal))),cond(V('matrix_hello'),hardware('cn_led_matrix_display_text',"matrix.text('HELLO', speed='medium')",{'text':'HELLO','speed':"'medium'"})),cond(V('matrix_clear'),clear))
 p.loop.append(cond(B.dash_read('Matrix continuous test','toggle'),continuous,manual))
-p.loop += [B.assign('volume',B.dash_read('Volume (%)')),cond(B.Expr('(volume != last_volume)',B.block('logic_compare',{'OP':'NEQ'},A=V('volume').node,B=V('last_volume').node)),seq(df('volume',volume=V('volume')),B.assign('last_volume',V('volume'))))]
+p.loop += [B.assign('volume',B.dash_read('Volume (%)')),cond(B.Expr('(volume != last_volume)',B.block('logic_compare',{'OP':'NEQ'},A=V('volume').node,B=V('last_volume').node)),seq(cond(eq(V('volume'),0),B.assign('output_volume',0),B.assign('output_volume',B.op(40,'+',B.op(.6,'*',V('volume'))))),df('volume',volume=V('output_volume')),B.assign('last_volume',V('volume'))))]
 language_read=B.Expr("await dashboard.value('Sound language')",B.block('dash_select_value',{'NAME':'Sound language'}))
 hello_steps=[B.assign('hello_language',language_read)]
 for language in ['English','Arabic','German','French','Persian']:
  play=df('persian',True,phrase='سلام') if language=='Persian' else df('phrase',True,phrase='Hello',language=language)
  hello_steps.append(cond(B.op(eq(V('hello_language'),language),'or',eq(V('hello_language'),'All languages')),play))
 p.loop.append(tapped('Play Hello',seq(*hello_steps)))
+selected=B.Expr("await dashboard.value('Audio recording')",B.block('dash_select_value',{'NAME':'Audio recording'}))
+p.loop.append(tapped('Play selected audio',seq(B.assign('selected_audio',selected),*(cond(eq(V('selected_audio'),label),df('track',folder=folder,track=track,mode='standard')) for label,folder,track in recordings))))
 for name,action in [('Pause sound','pause'),('Resume sound','resume'),('Stop sound','stop')]:p.loop.append(tapped(name,df('control',action=action)))
 # One RGB control: fill all LEDs, then hold each primary color for two seconds.
 def rgb_fill(color):

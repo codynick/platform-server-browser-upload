@@ -225,7 +225,7 @@
   },
   "cross-displays": {
     "title": "Real and pretend readings → opposite displays",
-    "help": "Connect CJP, real temperature sensor, and standalone seven-segment display. Adds a simulated ultrasonic sensor and seven-segment display. Real temperature appears on the simulated display; simulated distance on the real display.",
+    "help": "Connect CJP, real temperature sensor, and either or both standalone displays (7-segment and LED Matrix). Simulated distance is sent to both physical displays; LED Matrix scrolls the rounded distance in cm and coalesces changes to allow scrolling. Real temperature appears on the simulated 7-segment display. Missing output devices cannot report presence.",
     "simulation": [
       "ultrasonic",
       "seven"
@@ -653,7 +653,7 @@
   "test-bench-cjp": {
     "title": "CJP Production Test Bench",
     "hardware": true,
-    "help": "Requires: CJP, temperature, ultrasonic, Air Temp/Hum, motion, light, Soil Moisture ID104, standalone seven-segment, LED matrix and Sound Player with matching SD card. Open Dashboard. Monitor sensors and test the outputs. Matrix continuous test lights one new pixel per loop, clears after all 64 and repeats; switch off to return to manual matrix controls. Test RGB LEDs briefly pauses polling for the red, green and blue sequence. Zero is the missing-sensor fallback and can also be a valid reading. Legacy sensor presence and unacknowledged outputs must be verified physically. Stop leaves display outputs in their last state. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP, temperature, ultrasonic, Air Temp/Hum, motion, light, Soil Moisture ID104, standalone seven-segment, LED matrix and Sound Player with matching SD card. Open Dashboard. Monitor sensors and test the outputs. Matrix continuous test lights one new pixel per loop, clears after all 64 and repeats; switch off to return to manual matrix controls. Test RGB LEDs briefly pauses polling for the red, green and blue sequence. Zero is the missing-sensor fallback and can also be a valid reading. Legacy sensor presence and unacknowledged outputs must be verified physically. Stop leaves display outputs in their last state. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. Select Audio recording and Play selected audio for additional recordings without interrupting polling. Volume 0 is silent; positive slider values map to 40-100 percent.",
     "simulation": [],
     "stage": false,
     "dashboard": true,

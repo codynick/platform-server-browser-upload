@@ -1,3 +1,9 @@
+### 3.21.1-ai.76 — Opposite displays and Sound Player test bench
+
+- Send simulated distance to both physical displays, with paced LED Matrix scrolling and unchanged simulated temperature display.
+- Add 99 selected audio recordings to the bench dropdown and non-blocking playback. Volume 0 is silent; positive values map to 40–100%.
+- Preserve existing APIs and firmware. Mocked software regression tests passed; physical hardware and VPS deployment validation remain pending.
+
 ### 3.21.1-ai.75 — Trim Bar photo refinement
 
 - Removed background, cable tips and simulator border. LEDs illuminate red, orange and green. Enabled buzzer sound after user interaction.

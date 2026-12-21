@@ -38,7 +38,7 @@ class CjpHardware {
  case 'cn_rgb_matrix_clear':await send('CN@@RGBCLR@@');for(let i=0;i<16;i++)this.t.preview(i,'#000000');return;
  case 'cn_led_matrix_clear':return send('CN@@LCLR@@');
  case 'cn_led_matrix_on':case 'cn_led_matrix_off':case 'cn_led_matrix_set_pixel':{const x=this.integer(a.x,0,7,'X'),y=this.integer(a.y,0,7,'Y'),s=type.endsWith('_on')?1:type.endsWith('_off')?0:this.integer(a.state==='True'?1:a.state==='False'?0:a.state,0,1,'Pixel state');return send(`CN@@LPX@@${x}${y}${s}`);}
- case 'cn_led_matrix_display_text':{const text=String(a.text),speed=this.integer(({slow:0,medium:1,fast:2})[a.speed]??a.speed,0,2,'Speed');if(!/^[\x20-\x7e]{0,49}$/.test(text))throw Error('Matrix text must be at most 49 printable ASCII characters');return this.queue(async()=>{signal?.throwIfAborted();await this.io(()=>this.t.raw(`CN@@LTXT@@${speed}${String(text.length).padStart(2,'0')}${text}`),signal);await this.wait(100,signal);});}
+ case 'cn_led_matrix_display_value':case 'cn_led_matrix_display_text':{const text=String(a.text),speed=this.integer(({slow:0,medium:1,fast:2})[a.speed]??a.speed,0,2,'Speed');if(!/^[\x20-\x7e]{0,49}$/.test(text))throw Error('Matrix text must be at most 49 printable ASCII characters');return this.queue(async()=>{signal?.throwIfAborted();await this.io(()=>this.t.raw(`CN@@LTXT@@${speed}${String(text.length).padStart(2,'0')}${text}`),signal);await this.wait(100,signal);});}
  case 'cn_seven_segment_display_value':{
  if(typeof a.value!=='string')return this.call('cn_seven_segment_display',a,signal);
  const i=this.device(a.device,'seven');if(![0,2].includes(i))throw Error('Display device must be 0 or 2');
