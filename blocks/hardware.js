@@ -1,26 +1,47 @@
 'use strict';
 class CjpHardware {
  constructor(transport){this.t=transport;this.tail=Promise.resolve();this.requestRetries=new WeakMap();this.defaultRetries=new Map();}
- timing(key){return typeof window!=="undefined"?(window.CodyHardwareTiming?.get(key)??60):60;}
+ timing(key){return typeof window!=="undefined"?(window.CodyHardwareTiming?.get(key)??5):5;}
  queue(fn){const p=this.tail.then(fn);this.tail=p.catch(()=>{});return p;}
  unavailable(message){return Object.assign(Error(message),{code:'GADGET_UNAVAILABLE'});}
  async io(fn,signal){signal?.throwIfAborted();if(this.t.connected===false)throw this.unavailable('CJP disconnected');try{return await fn();}catch(e){signal?.throwIfAborted();throw this.unavailable(e.message);}}
  async send(text,signal,settleMs=this.timing('command_ms')){return this.queue(async()=>{signal?.throwIfAborted();await this.io(()=>this.t.send(text),signal);signal?.throwIfAborted();if(settleMs)await this.wait(settleMs,signal);});}
  wait(ms,signal){if(typeof window!=='undefined'&&window.CodyScheduler)return window.CodyScheduler.wait(ms,signal);return new Promise((resolve,reject)=>{signal?.throwIfAborted();const finish=()=>{signal?.removeEventListener('abort',abort);resolve();};const timer=setTimeout(finish,ms);const abort=()=>{clearTimeout(timer);signal?.removeEventListener('abort',abort);reject(signal.reason||Error('Stopped'));};signal?.addEventListener('abort',abort,{once:true});});}
  async request(text,prefix,signal){return this.queue(async()=>{
+  const onboardJoystick = prefix === 'CN@@JOY@@05';
+  try {
+   return await this.requestOnce(text,prefix,signal,onboardJoystick);
+  } catch (error) {
+   if (!onboardJoystick || !error.replyTimeout || !this.t.connected) throw error;
+   // Keep the single retry in the queue so another command cannot interleave.
+   return this.requestOnce(text,prefix,signal,true);
+  }
+ });}
+ async requestOnce(text,prefix,signal,onboardJoystick){
   signal?.throwIfAborted();let retries=signal?this.requestRetries.get(signal):this.defaultRetries;if(!retries){retries=new Map();this.requestRetries.set(signal,retries);}if((retries.get(prefix)||0)>Date.now())throw this.unavailable('No gadget reply; retry pending');let finish,timer,settled=false;
   const reply=new Promise((resolve,reject)=>{
    const onLine=e=>{if(e.detail.startsWith(prefix))finish(null,e.detail);};
    const onDisconnect=()=>finish(this.unavailable('CJP disconnected'));
    const onAbort=()=>finish(signal.reason||Error('Stopped'));
-   finish=(error,line)=>{if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener('cjp-line',onLine);window.removeEventListener('cjp-disconnected',onDisconnect);signal?.removeEventListener('abort',onAbort);if(error?.code==='GADGET_UNAVAILABLE')retries.set(prefix,Date.now()+5000);else if(!error)retries.delete(prefix);error?reject(error):resolve(line);};
+   finish=(error,line)=>{if(settled)return;settled=true;clearTimeout(timer);window.removeEventListener('cjp-line',onLine);window.removeEventListener('cjp-disconnected',onDisconnect);signal?.removeEventListener('abort',onAbort);if(!onboardJoystick && error?.code==='GADGET_UNAVAILABLE')retries.set(prefix,Date.now()+5000);else if(!error)retries.delete(prefix);error?reject(error):resolve(line);};
    window.addEventListener('cjp-line',onLine);window.addEventListener('cjp-disconnected',onDisconnect);signal?.addEventListener('abort',onAbort,{once:true});
-   timer=setTimeout(()=>finish(this.unavailable('No gadget reply')),2500);
   });
-  // Attach the rejection handler before starting serial IO.
-  const sending=this.io(()=>this.t.send(text),signal).catch(e=>finish(e));
-  const line=await reply;await sending;await this.wait(this.timing('read_ms'),signal);signal?.throwIfAborted();return line.slice(prefix.length).replace(/_+$/,'');
- });}
+  const startTimeout=()=>{
+   if(settled)return;
+   timer=setTimeout(()=>{
+    const error=this.unavailable('No gadget reply');
+    error.replyTimeout=true;
+    finish(error);
+   },onboardJoystick ? 100 : 2500);
+  };
+  // Start the short reply window after transmission, avoiding overlapping writes.
+  if(!onboardJoystick)startTimeout();
+  const sending=this.io(()=>this.t.send(text),signal).then(()=>{
+   if(onboardJoystick)startTimeout();
+  },error=>finish(error));
+  const line=await reply;
+  await sending;await this.wait(this.timing('read_ms'),signal);signal?.throwIfAborted();return line.slice(prefix.length).replace(/_+$/,'');
+ }
  number(v,min,max,label){v=Number(v);if(!Number.isFinite(v)||v<min||v>max)throw Error(`${label} must be ${min}–${max}`);return v;}
  integer(v,min,max,label){v=this.number(v,min,max,label);if(!Number.isInteger(v))throw Error(label+' must be an integer');return v;}
  device(v,kind){const map={CJP:5,STANDALONE:0,ULTRASEG:kind==='seven'?2:1};return map[v]??Number(v);}
@@ -34,7 +55,7 @@ class CjpHardware {
  const channel=(value,name)=>Math.round(this.number(value,0,100,name+' percent')*255/100).toString(16).padStart(2,'0');
  const color=('#'+channel(a.red,'Red')+channel(a.green,'Green')+channel(a.blue,'Blue')).toUpperCase();
  return this.call('cn_rgb_matrix_set',{led:a.led,color},signal);}
- case 'cn_rgb_matrix_set':case 'cn_rgb_matrix_set_xy':{const i=type.endsWith('_xy')?[[0,1,2,3],[7,6,5,4],[8,9,10,11],[15,14,13,12]][this.integer(a.y,0,3,'Y')][this.integer(a.x,0,3,'X')]:this.integer(a.led,0,15,'LED');const color=String(a.color).toUpperCase();if(!/^#[0-9A-F]{6}$/.test(color))throw Error('Color must be #RRGGBB');await this.send('CN@@RGB@@'+String(i).padStart(2,'0')+color,signal,0);this.t.preview(i,color);return;}
+ case 'cn_rgb_matrix_set':case 'cn_rgb_matrix_set_xy':{const i=type.endsWith('_xy')?[[0,1,2,3],[7,6,5,4],[8,9,10,11],[15,14,13,12]][this.integer(a.y,0,3,'Y')][this.integer(a.x,0,3,'X')]:this.integer(a.led,0,15,'LED');const color=String(a.color).toUpperCase();if(!/^#[0-9A-F]{6}$/.test(color))throw Error('Color must be #RRGGBB');await this.send('CN@@RGB@@'+String(i).padStart(2,'0')+color,signal);this.t.preview(i,color);return;}
  case 'cn_rgb_matrix_clear':await send('CN@@RGBCLR@@');for(let i=0;i<16;i++)this.t.preview(i,'#000000');return;
  case 'cn_led_matrix_clear':return send('CN@@LCLR@@');
  case 'cn_led_matrix_on':case 'cn_led_matrix_off':case 'cn_led_matrix_set_pixel':{const x=this.integer(a.x,0,7,'X'),y=this.integer(a.y,0,7,'Y'),s=type.endsWith('_on')?1:type.endsWith('_off')?0:this.integer(a.state==='True'?1:a.state==='False'?0:a.state,0,1,'Pixel state');return send(`CN@@LPX@@${x}${y}${s}`);}

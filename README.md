@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.76
+# CodyNick Portal 3.21.1-ai.77
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -249,11 +249,12 @@ The fixed-callback CAS flow retains its explicit identity confirmation step at
 
 As superadmin, open `/admin/superadmin.html` and use **Hardware timing**.
 Set **Command delay** and **Read delay** to integer values from 0 to 200 ms,
-then click **Save timing**. **Reset to 60 ms** saves both original defaults.
+then click **Save timing**. **Reset to 5 ms** restores both defaults.
 Settings apply platform-wide to Blocks and Python; open editors refresh within
 five seconds. Values saved by the earlier local timing patch are preserved.
-Test lower values with physical hardware. These controls do not change joystick
-polling or the Blocks runtime loop pause.
+Command delay applies to
+individual RGB LEDs. Read delay follows each successful joystick reply.
+Each direction check still polls separately. The main Blocks loop pauses 50 ms.
 
 ## Superadmin sign-in
 
@@ -379,6 +380,12 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.77 - CJP joystick recovery and RGB timing
+
+- Individual RGB writes use the superadmin command delay. Successful joystick reads use the read delay. Both default to 5 ms in Blocks and Python. Standard upgrades migrate untouched 60 ms defaults and preserve saved timings.
+- Onboard joystick 05 retries once after a 100 ms reply timeout. The next poll can run immediately after two misses. Standalone gadgets retain their existing timeout and backoff.
+- The user confirmed responsive joystick-to-LED operation on a physical CJP with both delays at 5 ms. Automated tests cover missed replies and recovery.
 
 ### 3.21.1-ai.76 — Opposite displays and Sound Player test bench
 

@@ -19,7 +19,7 @@ const project=await archive.decode(fs.readFileSync(path.join(root,'examples/test
 ctx.CodyAccountEditor={};ctx.CodyProjectArchive=archive;ctx.CodySpriteModel=require('../blocks/sprite-model.js');
 vm.runInContext(fs.readFileSync(path.join(root,'project-files.js'),'utf8'),ctx);ctx.CodyProjectFiles.validate(project);
 const B=ctx.Blockly,S=ctx.CodyLiveStore,hw=new ctx.CjpHardware(ctx.CJP),router=new ctx.LiveRouter(hw,S);
-const rgbTimeline=[];hw.wait=async(ms,signal)=>{signal?.throwIfAborted();if(ms===60&&sent.at(-1)?.startsWith('CN@@RGB@@'))throw Error('RGB writes must not have a per-LED delay');if(ms===2000)rgbTimeline.push('wait 2000');};
+const rgbTimeline=[];hw.wait=async(ms,signal)=>{signal?.throwIfAborted();if(ms===2000)rgbTimeline.push('wait 2000');};
 let loops=0,mode='valid',joyOverride=null,busyPolls=0;const warnings=[];ctx.CJP.log=s=>warnings.push(s);
 ctx.CJP.send=async frame=>{
  sent.push(frame);if(frame.startsWith('CN@@RGB@@')||frame.startsWith('CN@@RGBCLR@@'))rgbTimeline.push(frame);let reply;

@@ -1,3 +1,9 @@
+### 3.21.1-ai.77 - CJP joystick recovery and RGB timing
+
+- Individual RGB writes use the superadmin command delay. Successful joystick reads use the read delay. Both default to 5 ms in Blocks and Python. Standard upgrades migrate untouched 60 ms defaults and preserve saved timings.
+- Onboard joystick 05 retries once after a 100 ms reply timeout. The next poll can run immediately after two misses. Standalone gadgets retain their existing timeout and backoff.
+- The user confirmed responsive joystick-to-LED operation on a physical CJP with both delays at 5 ms. Automated tests cover missed replies and recovery.
+
 ### 3.21.1-ai.76 — Opposite displays and Sound Player test bench
 
 - Send simulated distance to both physical displays, with paced LED Matrix scrolling and unchanged simulated temperature display.

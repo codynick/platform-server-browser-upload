@@ -495,7 +495,10 @@ auth=Authentication(app,database,authenticated,identity,admin_user,ORIGIN,COOKIE
 def hardware_timing_values():
     with database() as db:
         db.execute('CREATE TABLE IF NOT EXISTS hardware_timing(id INTEGER PRIMARY KEY CHECK(id=1),command_ms INTEGER NOT NULL,read_ms INTEGER NOT NULL,revision INTEGER NOT NULL)')
-        db.execute('INSERT OR IGNORE INTO hardware_timing VALUES(1,60,60,1)')
+        db.execute('INSERT OR IGNORE INTO hardware_timing VALUES(1,5,5,1)')
+        # Every admin save increments revision, including an explicit save of 60/60.
+        db.execute('UPDATE hardware_timing SET command_ms=5,read_ms=5,revision=2 '
+                   'WHERE id=1 AND revision=1 AND command_ms=60 AND read_ms=60')
         return dict(db.execute('SELECT command_ms,read_ms,revision FROM hardware_timing WHERE id=1').fetchone())
 
 @app.get('/api/platform/hardware-timing')
