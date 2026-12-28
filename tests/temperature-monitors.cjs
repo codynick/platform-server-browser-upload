@@ -21,7 +21,9 @@ for(const f of ['hardware.js','runtime.js','block-specs.js','editor-interactions
  const library=fs.readFileSync(path.join(root,'sensor-examples.js'),'utf8');
  const filters=library.match(/ const group=.*;\r?\n const matches=.*;/)[0];
  const matches=vm.runInNewContext('(()=>{'+filters+'return matches;})()');
- for(const [i,id] of ids.entries()){assert(matches('Demo',catalog[id]));assert(matches('Sensors',catalog[id]));assert.equal(matches('Hardware',catalog[id]),i!==0);}
+ for(const [i,id] of ids.entries()){assert(matches('Demo',catalog[id]));assert(matches('Sensors',catalog[id]));assert.equal(matches('Hardware',catalog[id]),true);}
+ assert.equal(catalog[ids[1]].mergedInto,ids[0]);
+ assert.deepEqual(ids.filter(id=>!catalog[id].mergedInto),[ids[0],ids[2]]);
  assert.equal(catalog['demo-temperature-hw-sim'].title,'Temperature sensor: HW and SIM');
 
  const archive=require(path.join(root,'project-archive.js'));

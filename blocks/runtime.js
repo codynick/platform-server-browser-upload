@@ -43,7 +43,12 @@ class BlockRuntime {
  }
  preflight(workspace){
   const blocks=this.executable(workspace);
-  const dynamic=blocks.some(b=>b.type==='cn_set_default_target');
+  // Only an unconditional first setter can be resolved before execution.
+  const setters=blocks.filter(b=>b.type==='cn_set_default_target');
+  const start=workspace.getTopBlocks(true).find(b=>b.isEnabled()&&b.type==='cn_event_start');
+  const fixed=setters.length===1 && start?.getInputTargetBlock('DO')===setters[0];
+  const dynamic=setters.length>0 && !fixed;
+  const startupTarget=fixed?this.field(setters[0],'DESTINATION'):'HARDWARE';
   const operations=[];
   this.explicitHardware=false;
   this.hasDefault=false;
@@ -54,7 +59,7 @@ class BlockRuntime {
     this.hasDefault=true;
     if(dynamic)continue;
    }else if(target==='HARDWARE')this.explicitHardware=true;
-   const initial=this.targetFor(b,'HARDWARE');
+   const initial=this.targetFor(b,startupTarget);
    const device=this.field(b,'device');
    try{this.hw.check?.(b.type,{device},initial);}
    catch(e){throw Error(b.type+' ['+b.id+']: '+e.message);}

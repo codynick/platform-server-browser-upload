@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.80
+# CodyNick Portal 3.21.1-ai.81
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -9,14 +9,13 @@ Add General > My Blocks > Make a Block for reusable command stacks with Number, 
 See [My Blocks guide](blocks/MY_BLOCKS.md).
 
 DFPlayer now supports prerecorded phrases, numbers, emotions, playback controls
-and real-audio simulation. Four new paired examples are under Demo. Hardware
+and real-audio simulation. Four switchable examples are under Demo. Hardware
 requires bundled CodyPi 1.19.11. See blocks/examples/DFPLAYER_EXAMPLES.md.
 
 Air Temp/Hum also provides temperature and humidity blocks, with mist spray and
 heater simulation assets. Hardware requires bundled CodyPi firmware 1.19.11.
 
-The five earlier welcome projects are also available in Examples > Demo, each with Simulation and
-Hardware versions and matching Blocks/Python. See blocks/examples/WELCOME_DEMOS.md.
+The five earlier welcome projects are also available in Examples > Demo, each with a switchable target and matching Blocks/Python. See blocks/examples/WELCOME_DEMOS.md.
 
 This release includes a Light Sensor intensity block for Hardware and Simulation.
 The simulator uses the supplied gadget photo and draggable hand lights: moving
@@ -118,7 +117,7 @@ using them. Simulation's heading and status toolbar are hidden only in split vie
 
 ## Temperature Monitor examples
 
-Under **Examples > Demo**, the three Temperature Monitors appear together in this order:
+Under **Examples > Demo**, Temperature Monitor starts in Simulation and can switch to Hardware. Mixed has its own card. All three direct links still work.
 
 - [Simulation](https://ide.codynick.com/blocks/?example=demo-temperature-monitor-sim): simulated temperature sensor to simulated seven-segment; no hardware.
 - [Hardware](https://ide.codynick.com/blocks/?example=demo-temperature-monitor-hw): real sensor to real standalone seven-segment; requires CJP and both gadgets.
@@ -126,8 +125,7 @@ Under **Examples > Demo**, the three Temperature Monitors appear together in thi
 
 Each contains matching Blocks and Python, rounds readings to one decimal place,
 and pauses 0.2 seconds per loop. Dashboard contains exactly one temperature-history
-graph showing the latest 200 samples of the displayed reading. All appear under Sensors; Hardware and Mixed
-also appear under Hardware. The advanced **Temperature sensor: HW and SIM**
+graph showing the latest 200 samples of the displayed reading. Both cards appear under Sensors and Hardware. The advanced **Temperature sensor: HW and SIM**
 example remains available separately.
 
 ## Included in this release
@@ -386,6 +384,12 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.81 - Switchable example targets
+
+- All 40 single-target gadget programs start with one Set default target to block. Change the first import in the independent Python program to select hardware or simulation.
+- Twelve equivalent pairs share Simulation-first cards. Existing example links retain their initial target. The library now lists 52 examples, including all nine mixed-target examples.
+- Before Run, Blocks checks the startup target so Simulation can run disconnected and Hardware checks for required gadgets.
 
 ### 3.21.1-ai.80 - Upgrade storage protection and compact toolbar
 

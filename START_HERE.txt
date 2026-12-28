@@ -1,3 +1,9 @@
+### 3.21.1-ai.81 - Switchable example targets
+
+- All 40 single-target gadget programs start with one Set default target to block. Change the first import in the independent Python program to select hardware or simulation.
+- Twelve equivalent pairs share Simulation-first cards. Existing example links retain their initial target. The library now lists 52 examples, including all nine mixed-target examples.
+- Before Run, Blocks checks the startup target so Simulation can run disconnected and Hardware checks for required gadgets.
+
 ### 3.21.1-ai.80 - Upgrade storage protection and compact toolbar
 
 - Upgrade directly from ai.78. The standard AI installer includes the compact toolbar from the ai.79 trial. Use the chevron or Ctrl+Shift+H to toggle it and move the mouse to the top edge for temporary access.

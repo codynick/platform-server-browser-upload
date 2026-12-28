@@ -1,5 +1,7 @@
 # Complete example projects
 
+In single-target examples, change the first **Set default target to** block to switch all Default gadgets. In Python, change the first import between `from codynick import simulation as target` and `from codynick import hardware as target`. Mixed examples keep their explicit targets.
+
 Every Examples item is a .codynick ZIP containing both Blocks and Python source,
 Design names, dashboard/widgets/layout, a clean simulation scene and sprite setup.
 Loading from either editor preserves the selected language and leaves execution
