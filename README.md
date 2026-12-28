@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.77
+# CodyNick Portal 3.21.1-ai.78
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -380,6 +380,12 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.78 - Runtime target switching and Trim Bar input dropdown
+
+- Under General > Target, use Set default target to switch between Hardware and Simulation during a run, including inside loops, conditions and custom blocks. Each run starts with Hardware. New gadget blocks follow Default. Explicit targets in existing projects take precedence.
+- For Trim Bar segment, select OFF or ON or insert a variable or reporter. The input accepts OFF/ON, false/true and 0/1. Variables stay oval and Boolean reporters stay hexagonal. Removing the reporter restores the dropdown.
+- Existing segment selections load in the editor and shared project viewer. Generated browser Python follows runtime target changes.
 
 ### 3.21.1-ai.77 - CJP joystick recovery and RGB timing
 

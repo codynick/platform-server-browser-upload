@@ -12,7 +12,7 @@ for(const f of ['hardware.js','runtime.js','block-specs.js','editor-interactions
 
 (async()=>{
 const B=ctx.Blockly,ws=ctx.codyWorkspace;ws.clear();
-const block=ws.newBlock('cn_light_read');assert.equal(block.outputConnection.getCheck()[0],'Number');assert.equal(block.getFieldValue('TARGET'),'HARDWARE');assert.deepEqual(Array.from(block.getField('TARGET').getOptions(),o=>o[1]),['HARDWARE','SIMULATION']);
+const block=ws.newBlock('cn_light_read');assert.equal(block.outputConnection.getCheck()[0],'Number');assert.equal(block.getFieldValue('TARGET'),'DEFAULT');assert.deepEqual(Array.from(block.getField('TARGET').getOptions(),o=>o[1]),['DEFAULT','HARDWARE','SIMULATION']);
 block.setFieldValue('SIMULATION','TARGET');ctx.CodyAccountEditor.load(B.serialization.workspaces.save(ws));assert.equal(ws.getAllBlocks(false)[0].getFieldValue('TARGET'),'SIMULATION');
 let reply='0';ctx.CJP.send=async message=>{sent.push(message);queueMicrotask(()=>ctx.dispatchEvent(new CustomEvent('cjp-line',{detail:'CN@@LIGHT@@'+reply.padEnd(9,'_')})));};
 const hw=new ctx.CjpHardware(ctx.CJP),signal=new AbortController().signal;

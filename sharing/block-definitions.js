@@ -2,8 +2,16 @@
 // Convert legacy inline number fields to replaceable numeric shadows on JSON import.
 (() => {
  const B=window.Blockly,slots={"cn_rgb_matrix_set": ["led"], "cn_rgb_matrix_set_xy": ["x", "y"], "cn_led_matrix_set_pixel": ["x", "y"], "cn_led_matrix_on": ["x", "y"], "cn_led_matrix_off": ["x", "y"], "cn_sound_play": ["duration_ms"], "cn_sound_play_until_done": ["duration_ms"], "cn_seven_segment_display": ["value"]},defaults={"cn_led_matrix_set_pixel": {"x": 0.0, "y": 0.0}, "cn_led_matrix_on": {"x": 0.0, "y": 0.0}, "cn_led_matrix_off": {"x": 0.0, "y": 0.0}, "cn_rgb_matrix_set": {"led": 0.0}, "cn_rgb_matrix_set_xy": {"x": 0.0, "y": 0.0}, "cn_sound_play": {"duration_ms": 500.0}, "cn_sound_play_until_done": {"duration_ms": 500.0}, "cn_seven_segment_display": {"value": 123.0}};
+ const dropdowns=new Map(window.HARDWARE_SPECS.map(spec=>[spec.type,spec.args?.filter(arg=>arg.dropdown)]));
  function migrate(value){
   if(!value||typeof value!=='object')return;
+  for(const arg of dropdowns.get(value.type)||[]){
+   const inputs=value.inputs||={};
+   const input=inputs[arg.name]||={};
+   const choice=String(value.fields?.[arg.name]??arg.default).replace(/^'|'$/g,'');
+   input.shadow||={type:arg.dropdown,fields:{VALUE:choice}};
+   if(value.fields)delete value.fields[arg.name];
+  }
   if(value.type==='cn_seven_segment_display_value'){
    value.inputs=value.inputs||{};
    const old=value.inputs.value,hasField=value.fields&&Object.hasOwn(value.fields,'value');
@@ -78,7 +86,7 @@ function buildDynamicBlockJson(spec) {
     }
   }
 
-  if(spec.type!=='cn_log')args0.push({type:'field_dropdown',name:'TARGET',options:[['Hardware','HARDWARE'],['Simulation','SIMULATION']]});
+  if(spec.type!=='cn_log')args0.push({type:'field_dropdown',name:'TARGET',options:[['Default','DEFAULT'],['Hardware','HARDWARE'],['Simulation','SIMULATION']]});
   const json = {
     type: spec.type,
     message0: spec.label+(spec.type==='cn_log'?'':' target %'+args0.length),
@@ -124,11 +132,19 @@ function defineEventBlocks() {
 }
 
 
+B.defineBlocksWithJsonArray([{
+  type:'cn_on_off', message0:'%1', output:'String', colour:'#0f766e',
+  args0:[{type:'field_dropdown',name:'VALUE',options:[['OFF','OFF'],['ON','ON']]}]
+}]);
 B.defineBlocksWithJsonArray(specs.map(buildDynamicBlockJson));
 DashboardBlocks.definitions();
 window.CodySpriteBlocks?.definitions();
 defineEventBlocks();
 B.defineBlocksWithJsonArray([
+{type:'cn_set_default_target',message0:'Set default target to %1',
+ args0:[{type:'field_dropdown',name:'DESTINATION',options:[['Hardware','HARDWARE'],['Simulation','SIMULATION']]}],
+ previousStatement:null,nextStatement:null,colour:'#3566b8',
+ tooltip:'Changes Default for subsequent blocks in this run. Each run starts with Hardware.'},
 {type:'cn_wait',message0:'wait %1 seconds',args0:[{type:'input_value',name:'SECONDS',check:'Number'}],previousStatement:null,nextStatement:null,colour:'#ffab19'},
 {type:'cn_forever',message0:'forever %1',args0:[{type:'input_statement',name:'DO'}],previousStatement:null,colour:'#ffab19'},
 {type:'cn_timer_value',message0:'timer (seconds)',output:'Number',colour:'#00838f'},

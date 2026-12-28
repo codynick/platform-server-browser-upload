@@ -16,7 +16,7 @@ const rt=new ctx.BlockRuntime(new ctx.LiveRouter(new ctx.CjpHardware(ctx.CJP),ct
 let toolbox;ws.updateToolbox=t=>toolbox=t;els.hardwareToolboxTab.onclick();const palette=toolbox.contents.find(c=>c.name==='RGB LED').contents;
 for(const type of types){
  ws.clear();let b=B.serialization.blocks.append(palette.find(s=>s.type===type),ws);
- assert.equal(b.getFieldValue('TARGET'),'HARDWARE');assert.deepEqual(Array.from(b.getField('TARGET').getOptions(),o=>o[1]),['HARDWARE','SIMULATION']);
+ assert.equal(b.getFieldValue('TARGET'),'DEFAULT');assert.deepEqual(Array.from(b.getField('TARGET').getOptions(),o=>o[1]),['DEFAULT','HARDWARE','SIMULATION']);
  for(const arg of ctx.HARDWARE_SPECS.find(s=>s.type===type).args){
   assert.equal(b.getInputTargetBlock(arg.name).getFieldValue('NUM'),Number(arg.default));
   assert.equal(b.getInput(arg.name).connection.getCheck()[0],'Number');
