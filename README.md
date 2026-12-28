@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.78
+# CodyNick Portal 3.21.1-ai.80
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -67,6 +67,12 @@ After one successful update with this installer, future standard AI updates are:
 ```bash
 upgrade-codynick
 ```
+
+### Standard upgrade storage and retention
+
+The installer requires at least 2 GiB free on /root and /var before downloading dependencies. Before deployment it estimates the space needed for staging, backups and database work, with a 1 GiB reserve on each affected filesystem. It stops if space is insufficient. Cleanup happens after successful deployment, so a full server needs space freed before retrying.
+
+For the current domain the installer keeps the five most recent complete backups of each type in /root, ordered by backup directory modification time. Older full backups are removed. Older CAS snapshots remain indefinitely under `/root/codynick-cas-snapshots/<domain>/<original-backup-name>/` with their database path when available. These snapshots contain private account and project data. They support database recovery only. Use a retained full backup for complete rollback.
 
 The command requests sudo when needed and reuses the existing setup process,
 saved domain, backups and configuration. To install only the shortcut on an
@@ -380,6 +386,16 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.80 - Upgrade storage protection and compact toolbar
+
+- Upgrade directly from ai.78. The standard AI installer includes the compact toolbar from the ai.79 trial. Use the chevron or Ctrl+Shift+H to toggle it and move the mouse to the top edge for temporary access.
+- Check available space before downloads and deployment. After successful service checks, keep the five newest full Portal and five newest full CAS backups per domain. Preserve older CAS database snapshots separately and report remaining space.
+
+### 3.21.1-ai.79 - Compact editor toolbar (local trial)
+
+- Use the chevron beside Blocks and Python or Ctrl+Shift+H to hide or restore the top toolbar. The browser remembers the preference.
+- Compact mode keeps USB and Run/Stop accessible. Move the mouse to the top edge to reveal the toolbar temporarily without shifting the workspace.
 
 ### 3.21.1-ai.78 - Runtime target switching and Trim Bar input dropdown
 

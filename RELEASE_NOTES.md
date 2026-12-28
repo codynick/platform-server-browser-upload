@@ -1,3 +1,13 @@
+### 3.21.1-ai.80 - Upgrade storage protection and compact toolbar
+
+- Upgrade directly from ai.78. The standard AI installer includes the compact toolbar from the ai.79 trial. Use the chevron or Ctrl+Shift+H to toggle it and move the mouse to the top edge for temporary access.
+- Check available space before downloads and deployment. After successful service checks, keep the five newest full Portal and five newest full CAS backups per domain. Preserve older CAS database snapshots separately and report remaining space.
+
+### 3.21.1-ai.79 - Compact editor toolbar (local trial)
+
+- Use the chevron beside Blocks and Python or Ctrl+Shift+H to hide or restore the top toolbar. The browser remembers the preference.
+- Compact mode keeps USB and Run/Stop accessible. Move the mouse to the top edge to reveal the toolbar temporarily without shifting the workspace.
+
 ### 3.21.1-ai.78 - Runtime target switching and Trim Bar input dropdown
 
 - Under General > Target, use Set default target to switch between Hardware and Simulation during a run, including inside loops, conditions and custom blocks. Each run starts with Hardware. New gadget blocks follow Default. Explicit targets in existing projects take precedence.
