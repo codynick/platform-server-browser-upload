@@ -1,3 +1,19 @@
+### 3.21.1-ai.90 - Two cooling fans with Air Temp/Hum
+
+- Open Examples > Relay for Hardware and Simulation projects in Blocks and Python.
+- Port 1 runs at 28 °C or higher. Port 2 runs at 30 °C or higher. Each turns off below its threshold.
+- Green indicates zero fans, yellow one and red two. Stop leaves the last command active.
+
+### 3.21.1-ai.89 - Automatic simulation setup and Relay examples
+
+- Run in Blocks adds required simulation gadgets, keeps their positions and removes unused gadgets. The new layout persists after Stop.
+- Hardware-only runs leave the simulator alone. Added a Relay category and two temperature examples.
+
+### 3.21.1-ai.88 - Relay ID81 in the simulator
+
+- Add Relay to the stage to see a bulb for each port. Red, yellow and green LEDs respond independently.
+- Read either commanded port state in Blocks or browser Python.
+
 ### 3.21.1-ai.87 - Dual Relay ID81 and independent LEDs
 
 Use CodyPi 1.19.15 and dual ID81 firmware v2.1.0. Turn Relay selects Port 1

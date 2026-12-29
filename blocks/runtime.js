@@ -35,6 +35,10 @@ class BlockRuntime {
  }
  async gadget(b){
   const target=this.targetFor(b);
+  if(target==='SIMULATION'&&this.pendingScene?.length&&this.hw.prepareScene){
+   this.hw.prepareScene(this.pendingScene);
+   this.pendingScene=[];
+  }
   if(this.field(b,'TARGET')==='DEFAULT')this.hw.check?.(b.type,{device:this.field(b,'device')},target);
   const v=await this.hw.call(b.type,await this.args(b),this.signal,target);if(this.specs.get(b.type).output)this.sources.add(target==='SIMULATION'?'Simulation':'Hardware');return v;}
  executable(workspace){if(!window.CodyMyBlocks){const result=[];const visit=b=>{for(;b;b=b.getNextBlock()){if(!b.isEnabled())continue;result.push(b);for(const input of b.inputList||[]){const child=input.connection?.targetBlock();if(child)visit(child);}}};for(const root of workspace.getTopBlocks(true))if(root.isEnabled()&&['cn_event_start','cn_event_loop'].includes(root.type)){result.push(root);visit(root.getInputTargetBlock('DO'));}return result;}const prepared=window.CodyMyBlocks.executable(workspace);this.procDefs=prepared.defs;return prepared.blocks;}
@@ -57,6 +61,7 @@ class BlockRuntime {
   const dynamic=setters.length>0 && !fixed;
   const startupTarget=fixed?this.field(setters[0],'DESTINATION'):'HARDWARE';
   const operations=[];
+  const potential=[];
   this.explicitHardware=false;
   this.hasDefault=false;
   for(const b of blocks){
@@ -64,13 +69,23 @@ class BlockRuntime {
    const target=this.targetFor(b,'DEFAULT');
    if(target==='DEFAULT'){
     this.hasDefault=true;
-    if(dynamic)continue;
+    if(dynamic){
+     // Conditional target changes are resolved when the first simulated call runs.
+     if(setters.some(s=>this.field(s,'DESTINATION')==='SIMULATION'))potential.push({type:b.type,args:{device:this.field(b,'device')}});
+     continue;
+    }
    }else if(target==='HARDWARE')this.explicitHardware=true;
    const initial=this.targetFor(b,startupTarget);
    const device=this.field(b,'device');
-   try{this.hw.check?.(b.type,{device},initial);}
+   try{if(initial!=='SIMULATION'||!this.hw.prepareScene)this.hw.check?.(b.type,{device},initial);}
    catch(e){throw Error(b.type+' ['+b.id+']: '+e.message);}
    operations.push({type:b.type,target:initial,args:{device:String(device||'STANDALONE').replace(/^'|'$/g,'')}});
+  }
+  this.pendingScene=potential;
+  const simulated=operations.filter(op=>op.target==='SIMULATION');
+  if(simulated.length&&this.hw.prepareScene){
+   this.hw.prepareScene([...simulated,...potential]);
+   this.pendingScene=[];
   }
   return operations;
  }

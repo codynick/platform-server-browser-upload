@@ -36,5 +36,5 @@
  }
  search.oninput=render;
  $('menuExamples').onclick=()=>{selected=select.value;render();dialog.showModal();search.focus();};
- fetch('python-examples.json?v=3.21.1-ai.81').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=Object.fromEntries(Object.entries(data).filter(([,entry])=>!entry.mergedInto));render();}).catch(e=>{results.textContent=e.message;});
+ fetch('python-examples.json?v=3.21.1-ai.90').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=Object.fromEntries(Object.entries(data).filter(([,entry])=>!entry.mergedInto));render();}).catch(e=>{results.textContent=e.message;});
 })();

@@ -724,5 +724,32 @@
     "dashboard": true,
     "category": "Hardware",
     "archive": "examples/trimbar-id101-simulation.codynick"
+  },
+  "demo-relay-fan-sim": {
+    "title": "Two Cooling Fans - Air Temp/Hum - Simulation",
+    "hardware": false,
+    "simulation": [
+      "air",
+      "relay"
+    ],
+    "stage": false,
+    "dashboard": false,
+    "archive": "examples/demo-relay-fan-sim.codynick",
+    "demo": true,
+    "demoOrder": 90,
+    "category": "Relay",
+    "help": "Run and change the Air Temp/Hum reading from 26 to 28 to 30, then back to 29 and 27 °C. Watch the two relay bulbs. Port 1 runs at 28 °C and above. Port 2 joins at 30 °C. Lower the air temperature below 30 °C to turn off Port 2 and below 28 °C to turn off both. Green means no fans, yellow means one and red means two. Stop holds the last command."
+  },
+  "demo-relay-fan-hw": {
+    "title": "Two Cooling Fans - Air Temp/Hum - Hardware",
+    "hardware": true,
+    "simulation": [],
+    "stage": false,
+    "dashboard": false,
+    "archive": "examples/demo-relay-fan-hw.codynick",
+    "demo": true,
+    "demoOrder": 91,
+    "category": "Relay",
+    "help": "Connect CodyJoy Pro, Air Temp/Hum and the dual Relay ID81 v2.1.0. Check the output commands with loads disconnected first. Port 1 runs at 28 °C and above. Port 2 joins at 30 °C. Lower the air temperature below 30 °C to turn off Port 2 and below 28 °C to turn off both. Green means no fans, yellow means one and red means two. Stop holds the last command."
   }
 }

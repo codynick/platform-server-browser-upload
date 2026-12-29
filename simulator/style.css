@@ -48,3 +48,23 @@ body{display:flex;flex-direction:column}header.tool-page-header{flex-shrink:0}ma
 .handle .gadget-title{font-size:12px;color:#202a28;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.handle .drag-grip{margin-left:auto;flex-shrink:0;font-size:19px;color:#61746b}
 .gadget-remove{flex:0 0 26px;width:26px;height:26px;padding:0;margin-left:2px;border:0;background:#fff2ef;color:#a83329;font-size:20px;line-height:1;cursor:pointer}.gadget-remove:hover:enabled{background:#fcded8}
 #zoomLevel{font-size:11px;color:#52675b;min-width:35px;text-align:center}.view-help{font-size:17px;color:#61746b;cursor:help}
+
+/* Relay ID81. The image frame follows the board in the supplied 590 x 539 photo. */
+.relay-face,.relay-icon{position:relative;overflow:hidden;isolation:isolate;display:block}
+.relay-face{width:244px;height:328px;border-radius:23px;box-shadow:0 4px 9px #14264030}
+.relay-icon{width:34px;height:46px;border-radius:4px;margin:0 10px;flex:none}
+.relay-face>img,.relay-icon>img{position:absolute;max-width:none!important;width:295%!important;height:auto!important;object-fit:fill!important;left:-74%;top:-12%;pointer-events:none}
+.relay-face [data-output]{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.relay-lens{top:5.3%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 33% 28%,#ffffff80 4%,transparent 26%),var(--lens);box-shadow:inset 0 -2px 4px #0008,0 1px 2px #0004}
+.relay-lens[data-output="Red LED"]{left:24%;--lens:#72161b;--lit:#ff3030}
+.relay-lens[data-output="Yellow LED"]{left:48%;--lens:#806321;--lit:#ffda17}
+.relay-lens[data-output="Green LED"]{left:72%;--lens:#0d5336;--lit:#19fa75}
+.relay-lens.lit{background:radial-gradient(circle at 40% 35%,white,var(--lit) 45%);box-shadow:0 0 6px 3px var(--lit),0 0 18px 5px var(--lit)}
+.relay-port{top:65%;display:grid;justify-items:center;gap:5px}
+.relay-port[data-output="Port 1"]{left:30%}
+.relay-port[data-output="Port 2"]{left:70%}
+.relay-port svg{width:66px;height:78px;filter:drop-shadow(0 3px 3px #2225)}
+.relay-glass{fill:#ccd4db;stroke:#637181;stroke-width:2}
+.relay-port.lit svg{filter:drop-shadow(0 0 12px #ffbd13)}
+.relay-port.lit .relay-glass{fill:#fff8ad;stroke:#e39605}
+.relay-port span{font:700 14px system-ui;color:#303e4c}

@@ -4,6 +4,45 @@ class LiveRouter {
  wait(ms,signal){return this.hardware.wait(ms,signal);}
  device(v,kind){if(typeof v==='string')v=v.replace(/^'|'$/g,'');return this.hardware.device(v,kind);}
  required(type,a,strict=true){if(type==='cn_log')return null;if(type.startsWith('cn_trim_'))return 'trimbar';if(type.startsWith('cn_relay_'))return 'relay';if(type.startsWith('cn_df_'))return 'dfplayer';if(type.startsWith('cn_rgb_')||type.startsWith('cn_sound_'))return 'cjp';if(type.startsWith('cn_led_'))return 'matrix';if(type.startsWith('cn_joystick_')){const id=this.device(a.device,'joy');if(strict&&![0,5].includes(id))throw Error('Simulation supports joystick 0 (Standalone) or 5 (CJP).');return id===5?'cjp':'joystick';}if(type.startsWith('cn_seven_'))return this.device(a.device,'seven')===2?'ultraseg':'seven';return {cn_air_temperature:'air',cn_air_humidity:'air',cn_light_read:'light',cn_temperature_read:'temperature',cn_soil_read:'soil',cn_motion_detect:'motion',cn_rfid_readuid:'rfid',cn_ultrasonic_read:this.device(a.device,'ultra')===1?'ultraseg':'ultrasonic'}[type];}
+ prepareScene(operations){
+  if(!operations.some(op=>op.type!=='cn_log'&&op.type!=='cn_hardware_status'))return;
+  const needed=new Set(['cjp']);
+  for(const {type,args} of operations){
+   if(type==='cn_log'||type==='cn_hardware_status')continue;
+   const kind=this.required(type,args||{});
+   if(!kind)throw Error('No simulator implementation for '+type);
+   needed.add(kind);
+  }
+  const existing=this.store.read().scene.gadgets;
+  if(needed.size===Object.keys(existing).length&&[...needed].every(k=>existing[k]))return;
+  this.store.update(s=>{
+   const scene=s.scene,previous=scene.gadgets;
+   const gadgets={};
+   for(const kind of needed)if(previous[kind])gadgets[kind]=previous[kind];
+   // Place new boards beside the retained ones, without moving their controls.
+   const size=kind=>kind==='cjp'?[390,480]:kind==='relay'?[280,400]:[350,440];
+   for(const kind of needed){
+    if(gadgets[kind])continue;
+    let position;
+    const [width,height]=size(kind);
+    let best=Infinity;
+    for(let y=40;y+height<=1500&&best>0;y+=80){
+     for(let x=40;x+width<=1400;x+=80){
+      let overlap=0;
+      for(const [other,pos] of Object.entries(gadgets)){
+       const [w,h]=size(other);
+       overlap+=Math.max(0,Math.min(x+width,pos.x+w)-Math.max(x,pos.x))*Math.max(0,Math.min(y+height,pos.y+h)-Math.max(y,pos.y));
+      }
+      if(overlap<best){best=overlap;position={x,y};}
+      if(!best)break;
+     }
+    }
+    gadgets[kind]=position;
+   }
+   if(!gadgets.relay||!previous.relay)scene.relay=0;
+   scene.gadgets=gadgets;
+  });
+ }
  check(type,a,target){if(type==='cn_log'||type==='cn_hardware_status')return;if(target==='HARDWARE'){if(!this.t.connected)throw Error('CJP disconnected. Connect CJP before running hardware code.');return;}if(target!=='SIMULATION')throw Error('Unknown block target: '+target);const gadget=this.required(type,a);if(!gadget)throw Error('No simulator implementation for '+type);if(!this.store.read().scene.gadgets[gadget])throw Error('Add '+gadget+' to the simulation space before Run.');}
  runState(signal){if(!signal)return this.fallbackRun;let state=this.runs.get(signal);if(!state){state={warned:new Set(),states:new Map()};this.runs.set(signal,state);}return state;}
  status(device,signal){if(!this.t.connected)return 'CJP disconnected';if(device==='cjp')return 'Connected';return this.runState(signal).states.get(device)?.message||'Not tested';}
@@ -50,10 +89,25 @@ class LiveRouter {
  }
  }
  async callInner(type,a,signal,target='HARDWARE'){
- signal?.throwIfAborted();if(type.startsWith('cn_relay_')&&target!=='HARDWARE')throw Error('Relay is available on Hardware only.');this.check(type,a,target);if(type.startsWith('cn_df_'))return window.CodyDFPlayer.call(type,a,signal,target,this);
+ signal?.throwIfAborted();this.check(type,a,target);if(type.startsWith('cn_df_'))return window.CodyDFPlayer.call(type,a,signal,target,this);
  if(type==='cn_log'||target==='HARDWARE')return this.hardware.call(type,a,signal);
  // Reuse the firmware-frame validation path, but decode commands into simulation
  // state instead of touching serial. Sensor reads return the simulator's values.
+ if(type.startsWith('cn_relay_')){
+  const led=type==='cn_relay_led';
+  const port=Number(a.port??1);
+  const color=['red','yellow','green'].indexOf(a.color);
+  if(led&&color<0)throw Error('Choose red, yellow or green');
+  if(!led&&port!==1&&port!==2)throw Error('Choose relay Port 1 or 2');
+  const bit=1<<(led?2+color:port-1);
+  if(type==='cn_relay_state')return Boolean(this.store.read().scene.relay&bit);
+  if(![0,1,true,false].includes(a.state))return;
+  this.store.update(s=>{
+   if(!s.scene.gadgets.relay)throw Error('Add Relay to the simulation space before Run.');
+   s.scene.relay=a.state?s.scene.relay|bit:s.scene.relay&~bit;
+  });
+  return;
+ }
  if(type.startsWith('cn_trim_')){
  const state=this.store.read().scene.trimbar;
  if(type==='cn_trim_raw')return state.raw;

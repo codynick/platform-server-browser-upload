@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.87
+# CodyNick Portal 3.21.1-ai.90
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -384,6 +384,22 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.90 - Two cooling fans with Air Temp/Hum
+
+- Open Examples > Relay for Hardware and Simulation projects in Blocks and Python.
+- Port 1 runs at 28 °C or higher. Port 2 runs at 30 °C or higher. Each turns off below its threshold.
+- Green indicates zero fans, yellow one and red two. Stop leaves the last command active.
+
+### 3.21.1-ai.89 - Automatic simulation setup and Relay examples
+
+- Run in Blocks adds required simulation gadgets, keeps their positions and removes unused gadgets. The new layout persists after Stop.
+- Hardware-only runs leave the simulator alone. Added a Relay category and two temperature examples.
+
+### 3.21.1-ai.88 - Relay ID81 in the simulator
+
+- Add Relay to the stage to see a bulb for each port. Red, yellow and green LEDs respond independently.
+- Read either commanded port state in Blocks or browser Python.
 
 ### 3.21.1-ai.87 - Dual Relay ID81 and independent LEDs
 

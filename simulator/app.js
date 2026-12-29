@@ -8,7 +8,21 @@ mainPanelUrl.search = '';
 mainPanelUrl.hash = '';
 $('mainPanel').hidden=window.self!==window.top;
 $('mainPanel').href = mainPanelUrl.href;$('mainPanel').target='_top';
+const relayFace=`<div class="relay-face">
+ <img src="/simulator/relay-id81.png" alt="Dual relay ID81">
+ <i class="relay-lens" data-output="Red LED"></i>
+ <i class="relay-lens" data-output="Yellow LED"></i>
+ <i class="relay-lens" data-output="Green LED"></i>
+ ${[1,2].map(port=>`<div class="relay-port" data-output="Port ${port}">
+ <svg viewBox="0 0 64 76" aria-hidden="true">
+  <path class="relay-glass" d="M21 49C21 42 9 38 9 25a23 23 0 0 1 46 0c0 13-12 17-12 24Z"/>
+  <path d="M28 49 23 26l9 6 9-6-5 23" fill="none" stroke="#866332" stroke-width="2.5"/>
+  <path fill="#485361" d="M21 49h22v16l-7 7h-8l-7-7Z"/>
+  <path d="M21 54h22M21 60h22M24 66h16" stroke="#cbd5de" stroke-width="3"/>
+ </svg><span>Port ${port}</span></div>`).join('')}
+</div>`;
 const newGadgets={
+  relay:{title:'Relay',body:relayFace},
  trimbar:{title:"Trim Bar",body:"<div style=\"width:245px;display:grid;gap:4px\"><div style=\"position:relative;aspect-ratio:3/4;overflow:hidden\"><img alt=\"Trim Bar\" src=\"/simulator/trimbar-cutout.png?v=ai.75\" style=\"display:block;width:100%;height:100%;object-fit:fill\"><div id=\"trimLEDs\" style=\"position:absolute;inset:0;pointer-events:none\"><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 41.989%,61.050% 41.298%,61.418% 44.199%,48.803% 44.268%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 40.055%,61.050% 39.019%,61.418% 40.746%,48.803% 41.713%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 37.707%,61.050% 36.740%,61.418% 38.467%,48.803% 39.503%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 35.428%,61.050% 34.461%,61.418% 36.188%,48.803% 37.224%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 33.149%,61.050% 32.182%,61.418% 33.909%,48.803% 34.945%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 30.870%,61.050% 29.903%,61.418% 31.630%,48.803% 32.666%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 28.591%,61.050% 27.624%,61.418% 29.351%,48.803% 30.387%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 26.312%,61.050% 25.345%,61.418% 27.072%,48.803% 28.108%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 24.033%,61.050% 23.066%,61.418% 24.793%,48.803% 25.829%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 21.202%,61.050% 21.202%,61.418% 22.652%,48.803% 23.550%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span></div><div id=\"trimKnobFace\" style=\"position:absolute;left:43.9%;top:56.9%;width:22.1%;height:16.6%;border-radius:50%;background:url(/simulator/trimbar-cutout.png?v=ai.75) 56.36% 68.15% / 452.49% 602.41%;cursor:grab;touch-action:none\" role=\"slider\" tabindex=\"0\" aria-label=\"Trim Bar knob\" aria-valuemin=\"0\" aria-valuemax=\"1023\" aria-valuenow=\"512\"></div></div><output id=\"trimValue\">512</output><output id=\"trimBuzzer\">Buzzer OFF</output></div>"},
   dfplayer:{title:'Sound Player (DFPlayer)',body:"<div class=\"photo-device df-device\"><img src=\"/simulator/dfplayer/player.png?v=3.21.1-ai.83-r2\" alt=\"Sound Player\" draggable=\"false\"><strong id=\"dfTitle\">No recording selected</strong><p id=\"dfStatus\" role=\"status\">Stopped</p><progress id=\"dfProgress\" max=\"100\" value=\"0\" aria-label=\"Playback progress\"></progress><div class=\"df-controls\"><label>Volume (%) <input id=\"dfVolume\" type=\"number\" min=\"0\" max=\"100\" value=\"50\"></label><label><input id=\"dfMuted\" type=\"checkbox\"> Mute</label></div><p id=\"dfError\" role=\"alert\"></p></div>"},
   air:{title:'Air Temp/Hum',body:"<div class=\"photo-device air-device\"><img src=\"/simulator/air-th-probe.png?v=3.21.1-ai.28\" alt=\"Air Temp/Hum probe\"><div class=\"sensor-controls\"><label for=\"airTemperatureValue\">Air temperature (\u00b0C)</label><input id=\"airTemperatureValue\" type=\"number\" min=\"-55\" max=\"125\" step=\"0.1\" value=\"22\"><meter id=\"airTemperatureMeter\" min=\"-55\" max=\"125\" value=\"22\" aria-label=\"Measured air temperature\"></meter><label for=\"airHumidityValue\">Air humidity (%)</label><input id=\"airHumidityValue\" type=\"number\" min=\"0\" max=\"100\" step=\"0.1\" value=\"50\"><progress id=\"airHumidityMeter\" max=\"100\" value=\"50\" aria-label=\"Measured air humidity\"></progress></div></div>"},
@@ -31,6 +45,13 @@ if(!document.querySelector('[data-add="light"]')){
 if(!document.querySelector('[data-add="air"]')){const button=document.createElement('button');button.className='tool';button.dataset.add='air';button.innerHTML='<img src="/simulator/air-th-probe.png?v=3.21.1-ai.28" width="64" height="50" alt=""><span>Air Temp/Hum</span><b aria-hidden="true">+</b>';document.querySelector('#gadgetPicker .toolbox')?.append(button);}
 if(!document.querySelector('[data-add="dfplayer"]')){const b=document.createElement('button');b.className='tool';b.dataset.add='dfplayer';b.innerHTML='<img width="56" height="48" style="object-fit:contain" src="/simulator/dfplayer/player.png?v=3.21.1-ai.83-r2" alt=""><span>Sound Player</span><b aria-hidden="true">+</b>';document.querySelector('#gadgetPicker .toolbox')?.append(b);}
 if(!document.querySelector('[data-add="trimbar"]')){const b=document.createElement('button');b.className='tool';b.dataset.add='trimbar';b.innerHTML='<img width="64" height="48" src="/simulator/trimbar-cutout.png?v=ai.75" alt=""><span>Trim Bar</span>';document.querySelector('#gadgetPicker .toolbox')?.append(b);}
+if(!document.querySelector('[data-add="relay"]')){
+ const button=document.createElement('button');
+ button.className='tool';
+ button.dataset.add='relay';
+ button.innerHTML='<span class="relay-icon"><img src="/simulator/relay-id81.png" alt=""></span><span>Relay</span>';
+ document.querySelector('#gadgetPicker .toolbox').append(button);
+}
 const trimbarStyle=document.createElement('style');
 trimbarStyle.textContent='#gadget-trimbar.stage-item,#gadget-trimbar.stage-item.selected{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}#gadget-trimbar .gadget-header{background:transparent!important;border:0!important;box-shadow:none!important}';
 document.head.append(trimbarStyle);
@@ -151,7 +172,7 @@ function releaseInputs(){input('');if(scene?.gadgets.joystick)input('','joystick
 window.addEventListener('blur',releaseInputs);
 document.addEventListener('visibilitychange', () => {if (document.hidden)releaseInputs();});
 const labels={cjp:'CodyJoy Pro',seven:'Seven-segment',temperature:'Temperature sensor',matrix:'LED matrix',...Object.fromEntries(Object.entries(newGadgets).map(([key,value])=>[key,value.title]))};
-const defaults={trimbar:{x:460,y:100},dfplayer:{x:440,y:60},air:{x:800,y:400},light:{x:1040,y:480},motion:{x:400,y:640},rfid:{x:700,y:640},ultraseg:{x:700,y:40},seven:{x:440,y:40},temperature:{x:440,y:360},matrix:{x:760,y:360},joystick:{x:40,y:640},ultrasonic:{x:400,y:720},soil:{x:740,y:720},wifi:{x:1050,y:760}};
+const defaults={relay:{x:456,y:64},trimbar:{x:460,y:100},dfplayer:{x:440,y:60},air:{x:800,y:400},light:{x:1040,y:480},motion:{x:400,y:640},rfid:{x:700,y:640},ultraseg:{x:700,y:40},seven:{x:440,y:40},temperature:{x:440,y:360},matrix:{x:760,y:360},joystick:{x:40,y:640},ultrasonic:{x:400,y:720},soil:{x:740,y:720},wifi:{x:1050,y:760}};
 let scene=null, selected='cjp', dragging=null, pending=0, pythonConnected=false, z=1, temperatureTimer, stageZoom=1, initialFit=false;
 let camera={scale:1,x:0,y:0},panning=null,viewTouched=false;
 const viewport=$('stageViewport'),V=window.CodySimulatorViewport;
@@ -174,7 +195,17 @@ function select(kind) {
   for(const item of document.querySelectorAll('.stage-item')) item.classList.toggle('selected',item.dataset.kind===kind);
 }
 function renderScene(value) {
+  const changed=scene&&Object.keys(scene.gadgets).sort().join(',')!==Object.keys(value.gadgets).sort().join(',');
   scene=structuredClone(value);
+ const outputs=value.relay??0;
+ document.querySelectorAll('#gadget-relay [data-output]').forEach(node=>{
+  const bit=['Port 1','Port 2','Red LED','Yellow LED','Green LED'].indexOf(node.dataset.output);
+  const on=Boolean(outputs&(1<<bit));
+  node.classList.toggle('lit',on);
+  const label=node.dataset.output+(on?' ON':' OFF');
+  node.title=label;
+  node.setAttribute('aria-label',label);
+ });
  const trim=value.trimbar||{raw:512,mask:0,buzzer:false};
  $('trimKnobFace').style.transform='rotate('+((trim.raw-512)*270/1023)+'deg)';$('trimKnobFace').setAttribute('aria-valuenow',trim.raw);
  $('trimValue').textContent=trim.raw;
@@ -187,6 +218,7 @@ function renderScene(value) {
   }
   for(const button of document.querySelectorAll('[data-add]')) button.disabled=pythonConnected||!!scene.gadgets[button.dataset.add];
   if(!scene.gadgets[selected]) select('cjp');
+  if(changed&&viewport.clientWidth>0&&!dragging)fitStage();
   if(![$('temperatureValue'),$('temperatureSlider')].includes(document.activeElement)) {
     $('temperatureValue').value=scene.temperature; $('temperatureSlider').value=scene.temperature;
   }
@@ -235,7 +267,7 @@ $('stage').ondrop=event=>{
   const kind=event.dataTransfer.getData('text/plain'), rect=$('stage').getBoundingClientRect();
   if(defaults[kind]) addGadget(kind,{x:(event.clientX-rect.left)/stageZoom,y:(event.clientY-rect.top)/stageZoom});
 };
-async function removeGadget(kind){if(kind==='cjp'||pythonConnected||window.CodyLiveStore.simState().connected||!scene)return;delete scene.gadgets[kind];renderScene(scene);await saveScene();}
+async function removeGadget(kind){if(kind==='cjp'||pythonConnected||window.CodyLiveStore.simState().connected||!scene)return;delete scene.gadgets[kind];if(kind==='relay')scene.relay=0;renderScene(scene);await saveScene();}
 for(const cross of document.querySelectorAll('[data-remove]')){cross.onpointerdown=event=>event.stopPropagation();cross.onclick=event=>{event.stopPropagation();removeGadget(cross.dataset.remove);};}
 for(const item of document.querySelectorAll('.stage-item')) {
   const handle=item.querySelector('.handle');
