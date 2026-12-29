@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.83
+# CodyNick Portal 3.21.1-ai.87
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -385,6 +385,14 @@ Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choos
 
 ## Revision history
 
+### 3.21.1-ai.87 - Dual Relay ID81 and independent LEDs
+
+Use CodyPi 1.19.15 and dual ID81 firmware v2.1.0. Turn Relay selects Port 1
+or Port 2. Turn LED controls red, yellow and green independently. Both menus
+accept 0/1 or false/true. Other connected values leave the output unchanged.
+Removing a connected block restores the previous ON/OFF selection.
+Outputs hold their commands after Stop or disconnect until changed or reset.
+
 ### 3.21.1-ai.83 - Simulator gadget dragging and Sound Player
 
 - Drag gadgets by their image or header. Controls remain interactive.
@@ -441,7 +449,7 @@ Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choos
 - Added simulated Trim Bar knob, ten LEDs and buzzer indication, plus a dashboard test example. Trim Bar commands use HIGH polarity.
 
 
-### 3.21.1-ai.72 — Trim Bar missing device handling
+### 3.21.1-ai.72 â€” Trim Bar missing device handling
 
 - Trim Bar ID101 warns once per run and continues when a gadget request fails. The dashboard marks unavailable readings and skips history samples until readings resume.
 
@@ -510,15 +518,14 @@ Redesign CodyNick theme controls with capsule buttons, distinct execution and co
 
 Superadmin can switch the platform between Default and CodyNick themes in Accounts. Persist and audit the shared setting, enforce superadmin and CSRF checks, and refresh open pages within 30 seconds. Preserve existing Default styling and functional block, syntax, sensor and gadget colors. Local automated validation only; no server deployment or physical device validation.
 
+
 ### 3.21.1-ai.50 — LDAP SNI fix
 
 Send the configured LDAP hostname as TLS SNI for real LDAP binds, matching the successful TLS connectivity check. Preserve CA and hostname validation, 15-second connection timeouts, kflag enforcement and authentication defaults. Add SNI regression coverage. Promote the locally tested SNI patch to the repository and scoped server updater with user authorization. User diagnostics confirmed successful binds and kflag checks, but intermittent TLS timeouts remain specific to the original VPS/network path; a new VPS passed connectivity tests. This update does not fix that network condition.
 
-
 ### 3.21.1-ai.49 — LDAP TLS handshake timeout
 
 Allow 15 seconds for LDAP TCP/TLS connection and LDAP responses instead of the previous four/six-second limits; allow ten seconds for LDAP searches. Preserve certificate and hostname validation, status enforcement, and authentication defaults. Add timeout regression coverage. Local automated validation; live Kherad login remains pending.
-
 
 ### 3.21.1-ai.48 — Authentication defaults and LDAP status
 
@@ -532,6 +539,33 @@ Display "User access denied." when LDAP account status rejects a correctly authe
 
 Add a superadmin-configurable LDAP status check with attribute kflag and allowed value 0. Enforce a single matching value in lookup and direct-bind login before provisioning or issuing a session; deny missing or unreadable status. Default off to preserve existing settings. Local/CAS login and existing sessions remain unchanged. Local automated verification only; live platform deployment remains pending.
 
+### 3.21.1-ai.45 — Simplified compact test bench dashboard
+
+Remove Bench notes, every result card and the operator checklist controls/instructions from the CJP test bench. Reduce ordinary card widths from four to three grid columns (top RGB/joystick cards from six to three) and value text from 32 to 24 pixels; retain graph width, height, text size and history. Keep live sensor readings, graphs, test buttons, one joystick card, startup missing-gadget warning and CJP disconnect enforcement. Update matching Python/Blocks and saved layout. Existing commands and firmware remain unchanged. Local patch supports ai.38 through ai.44; physical CJP validation remains pending.
+
+### 3.21.1-ai.44 — CJP connection enforcement and updated bench tests
+
+Require CJP connectivity for hardware programs and stop with an error on disconnect; restore normal USB/Run button states. Add one startup popup listing confirmed unavailable gadgets using existing read commands, while retaining zero defaults for individual gadget failures. Rename 7seg Display controls, test decimal positions with 888.8, 88.88 and 8.888, and add Show 7SEG. Replace raw Sound Player track selectors with a language selector and Play Hello for English, Arabic, German, French, Persian or All languages. Retain RGB test/off and one joystick card. Existing command set and CodyPi 1.19.11 firmware stay unchanged. Local patch supports ai.38 through ai.43; physical CJP and live server validation remain pending.
+
+### 3.21.1-ai.43 — RGB completion off and one joystick card
+
+Turn all CJP RGB LEDs off after the red/green/blue test using the existing clear command. Show one live CJP joystick status card beside the RGB test button as the second dashboard card; remove joystick click/count cards and its separate checklist result. Joystick text shows directions, combinations, center click and neutral through the existing states reporter. Update matching Python/Blocks and saved layout; retain existing commands, firmware and RGB pacing fix. Local patch supports ai.38 through ai.42. Software uses mocked hardware; physical CJP validation remains pending.
+
+### 3.21.1-ai.42 — Remove per-LED RGB pacing delay
+
+Preserve the existing RGB command set and CodyPi 1.19.11 firmware. Remove the browser-added 60 ms delay after individual RGB writes so the Test RGB LEDs button sends each color as a rapid sequence of existing commands. Retain the two-second red, green and blue holds, the single top button and other test bench behavior. No new protocol commands or firmware update. The per-LED protocol still cannot perform an atomic whole-array change. Local patch supports ai.38 through ai.41; physical CJP validation remains pending.
+
+### 3.21.1-ai.41 — One-button RGB LED test
+
+Place Test RGB LEDs alone at the top of the test bench dashboard. One press fills all sixteen LEDs with full red, holds two seconds, then full green for two seconds and full blue for two seconds. Leave blue at completion. Remove RGB sliders, per-LED/fill/clear controls, color guide and RGB checklist card; keep the other eleven checks. Update matching Python/Blocks, saved layout and cumulative local patch for ai.38 through ai.40. Physical CJP validation remains pending.
+
+### 3.21.1-ai.40 — CJP onboard tests and simpler test bench
+
+Remove device-availability status cards from the CJP test bench dashboard. Add individual/all-LED RGB controls with eight color codes, live CJP joystick directions/center click and click count, and a C4 buzzer test with adjustable duration. Extend matching Python/Blocks and the operator checklist to twelve checks. Keep missing-gadget defaults and warnings. Supply a cumulative local patch for ai.38/ai.39 with checksums, backup and rollback. Physical CJP validation and live server installation remain pending.
+
+### 3.21.1-ai.39 — CJP production test bench and missing-gadget defaults
+
+Add Examples > Test Benches > CJP Production Test Bench with matching Python/Blocks, saved dashboard, soil moisture and all requested devices, plus a nine-device operator checklist. Shared browser hardware routing returns zero (False for Boolean sensors) for unavailable sensors, continues on missing outputs/disconnects, warns once per gadget per run and retries sensor timeouts with backoff. Preserve Stop and programming errors. Report legacy presence as unverified. Targeted local ai.38 patch includes checksums, backup and rollback; account services and CodyPi 1.19.11 remain unchanged. Automated software validation uses mocked hardware; physical CJP validation and live server installation remain pending. See [test bench setup](TEST_BENCH_PATCH.md).
 
 ### 3.21.1-ai.38 — LDAP username provisioning
 

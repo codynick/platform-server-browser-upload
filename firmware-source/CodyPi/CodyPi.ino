@@ -19,7 +19,7 @@
 #include <I2A_WiFi_IoT_v2.h>
 
 // ---------- Version ----------
-const char CODYPI_VERSION[] = "1.19.13"; //2000ms delay commented in setup()::check Joystick functionality
+const char CODYPI_VERSION[] = "1.19.15"; //2000ms delay commented in setup()::check Joystick functionality
 
 // ---------- Config ----------
 const uint8_t PKT_LEN   = 20; // 4 bytes header + 16 bytes payload
@@ -220,21 +220,30 @@ void handleSerialPackets() {
           continue;
         }
 
-        // Relay ID81: 0/OFF, 1/ON, R/read commanded state. Never energize in setup.
+        // ID81 v2.1.0: relay ports 0..3, LEDs 8..13, R reads both ports.
         if (memcmp(rxBuf, "CN@@RELAY@@", 11) == 0) {
 #if defined(WIRE_HAS_TIMEOUT)
-          Wire.setWireTimeout(25000UL, true); Wire.clearWireTimeoutFlag();
+          Wire.setWireTimeout(25000UL, true);
+          Wire.clearWireTimeoutFlag();
 #endif
-          const char command=rxBuf[11];
-          bool valid=command=='0'||command=='1'||command=='R';
-          if(valid && command!='R') {
-            Wire.beginTransmission((uint8_t)81); Wire.write((uint8_t)(command-'0'));
-            valid=Wire.endTransmission()==0;
+          const char command = rxBuf[11];
+          int value = -1;
+          if (command >= '0' && command <= '3') value = command - '0';
+          if (command == '8' || command == '9') value = command - '0';
+          if (command >= 'A' && command <= 'D') value = command - 'A' + 10;
+          bool valid = command == 'R';
+          if (value >= 0) {
+            Wire.beginTransmission((uint8_t)81);
+            Wire.write((uint8_t)value);
+            valid = Wire.endTransmission() == 0;
           }
-          int state=-1;
-          if(valid && Wire.requestFrom((uint8_t)81,(uint8_t)1)==1 && Wire.available())state=Wire.read();
-          valid=valid && (state==0||state==1) && (command=='R'||state==command-'0');
-          writeFixedTextResponse("CN@@RELAY@@",11,valid?(state?"1":"0"):"ERR",9);
+          // The board reports relay bits only. LED writes have I2C acknowledgement.
+          char reply[2] = {0, 0};
+          if (valid && Wire.requestFrom((uint8_t)81, (uint8_t)1) == 1 && Wire.available()) {
+            const int state = Wire.read();
+            if (state >= 0 && state <= 3) reply[0] = '0' + state;
+          }
+          writeFixedTextResponse("CN@@RELAY@@", 11, reply[0] ? reply : "ERR", 9);
           continue;
         }
 

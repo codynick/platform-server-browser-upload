@@ -136,19 +136,33 @@ class _Relay:
     def __init__(self, target):
         self.target = target
 
-    async def set(self, state):
-        if state not in ('ON', 'OFF'):
-            raise ValueError('Relay state must be ON or OFF')
-        return await _call(self.target, 'cn_relay_set', state=state)
+    async def set(self, state, port=1):
+        if type(state) not in (int, float, bool) or state not in (0, 1):
+            return
+        self._check_port(port)
+        return await _call(self.target, 'cn_relay_set', state=state, port=port)
 
-    async def on(self):
-        return await self.set('ON')
+    @staticmethod
+    def _check_port(port):
+        if isinstance(port, bool) or port not in (1, 2, '1', '2'):
+            raise ValueError('Choose relay Port 1 or 2')
 
-    async def off(self):
-        return await self.set('OFF')
+    async def on(self, port=1):
+        return await self.set(1, port)
 
-    async def is_on(self):
-        return await _call(self.target, 'cn_relay_state')
+    async def off(self, port=1):
+        return await self.set(0, port)
+
+    async def is_on(self, port=1):
+        self._check_port(port)
+        return await _call(self.target, 'cn_relay_state', port=port)
+
+    async def led(self, color, state):
+        if not isinstance(color, str) or color.lower() not in ('red', 'yellow', 'green'):
+            raise ValueError('Choose red, yellow or green')
+        if type(state) not in (int, float, bool) or state not in (0, 1):
+            return
+        return await _call(self.target, 'cn_relay_led', color=color.lower(), state=state)
 
 
 class _TrimBar:

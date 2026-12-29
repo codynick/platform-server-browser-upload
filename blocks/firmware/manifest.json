@@ -1,6 +1,6 @@
 {
-  "version": "1.19.13",
+  "version": "1.19.15",
   "board": "arduino-uno",
-  "file": "CodyPi.899f3108e8d2dcaa27df1697720ec53f5a90ef7cb58c6066c9ec341d0ec9bb3d.hex",
-  "sha256": "899f3108e8d2dcaa27df1697720ec53f5a90ef7cb58c6066c9ec341d0ec9bb3d"
+  "file": "CodyPi.56d52f56ea5856e838d8f20a92603f1b020bd6fa1137a798ec5073700de6f5cf.hex",
+  "sha256": "56d52f56ea5856e838d8f20a92603f1b020bd6fa1137a798ec5073700de6f5cf"
 }

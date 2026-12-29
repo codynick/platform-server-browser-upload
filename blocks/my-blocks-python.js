@@ -16,6 +16,7 @@
    if(!b||!b.isEnabled())return '0';const f=n=>b.getFieldValue(n),v=(n,d)=>input(b,n,owner,d);
    switch(b.type){
     case 'cn_proc_param':{const p=b.cnParam_;if(p.proc!==owner||!params.get(owner)?.has(p.arg))throw Error('Use parameter '+p.name+' inside its own definition.');return params.get(owner).get(p.arg);}
+    case 'cn_relay_switch':return f('VALUE')==='ON'?'1':'0';
     case 'cn_on_off':return quote(f('VALUE'));
     case 'cn_scalar_value':return quote(window.CodyEditorInputs.parseScalar(f('VALUE')));
     case 'math_number':return String(Number(f('NUM')));

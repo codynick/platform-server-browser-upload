@@ -11,7 +11,14 @@ class BlockRuntime {
   if(['OFF','FALSE','0'].includes(state))return 'OFF';
   throw Error('Trim Bar state must be ON/OFF, true/false or 1/0.');
  }
- async args(b){const a={};for(const arg of this.specs.get(b.type).args||[]){if(arg.dropdown==='cn_on_off'){
+ async args(b){const a={};for(const arg of this.specs.get(b.type).args||[]){if(arg.dropdown==='cn_relay_switch'){
+   const child=b.getInputTargetBlock(arg.name);
+   if(child&&!child.isEnabled())a[arg.name]=null;
+   else if(!child&&!b.getInput(arg.name)&&b.id!=='python-block')a[arg.name]=this.field(b,arg.name)==="'ON'"?1:0;
+   else a[arg.name]=await this.input(b,arg.name,null);
+   continue;
+  }
+  if(arg.dropdown==='cn_on_off'){
    const legacy=this.field(b,arg.name)??arg.default;
    a[arg.name]=this.onOff(await this.input(b,arg.name,legacy));
    continue;
@@ -70,6 +77,7 @@ class BlockRuntime {
  variable(b){return this.field(b,'VAR');}
  async value(b){await this.tick();if(!b||!b.isEnabled())return 0;const f=n=>this.field(b,n),v=(n,d)=>this.input(b,n,d);if(b.type.startsWith('ai_')){this.sources.add('AI');return window.CodyAIBlocks.execute(b,this);}if(b.type.startsWith('stage_')){this.sources.add('Sprites');return window.CodySpriteBlocks.execute(b,this);}if(this.specs.has(b.type))return this.gadget(b);if(b.type==='dash_browse_selected'){this.sources.add('Dashboard');return !!window.CodyAIWorkbench?.browseSelected?.(f('NAME'));}if(['dash_text_value','dash_select_value'].includes(b.type)){this.sources.add('Dashboard');return this.hw.store.dashboard('dash_read',{NAME:f('NAME')});}if(['dash_button_pressed','dash_button_clicked','dash_toggle_value','dash_slider_value'].includes(b.type)){this.sources.add('Dashboard');return this.hw.store.dashboard(b.type,{NAME:f('NAME')});}switch(b.type){
  case 'cn_proc_param':{const p=b.cnParam_,frame=this.procFrames?.at(-1),entry=frame?.id===p.proc?frame.values.get(p.arg):null;if(!entry)throw Error('Parameter '+p.name+' is outside its custom block call.');for(const source of entry.sources)this.sources.add(source);return entry.value;}
+ case 'cn_relay_switch':return f('VALUE')==='ON'?1:0;
  case 'cn_on_off':return f('VALUE');
  case 'cn_scalar_value':return window.CodyEditorInputs.parseScalar(f('VALUE'));
  case 'math_number':return Number(f('NUM'));
@@ -106,9 +114,9 @@ class BlockRuntime {
  async run(workspace){if(this.controller)throw Error('Program already running');this.controller=new AbortController();this.signal=this.controller.signal;this.vars.clear();this.variableSources.clear();this.procFrames=[];this.sources.clear();this.timer=performance.now();try{const operations=this.preflight(workspace);
  this.setDefaultTarget('HARDWARE');
  await this.hw.startupCheck?.(operations,this.signal);
- const roots=workspace.getTopBlocks(true).filter(b=>b.isEnabled());const starts=roots.filter(b=>b.type==='cn_event_start'),loops=roots.filter(b=>b.type==='cn_event_loop');if(!starts.length&&!loops.length)throw Error('Place your blocks inside a start or loop block.');for(const b of this.executable(workspace)){const supported=this.specs.has(b.type)||BlockRuntime.types.includes(b.type);if(!supported)throw Error('Unsupported block: '+b.type);}for(const b of starts)await this.chain(b.getInputTargetBlock('DO'));while(loops.length){for(const b of loops)await this.chain(b.getInputTargetBlock('DO'));await this.hw.wait(50,this.signal);}}finally{this.controller=null;this.report('block',null);}}
+ const roots=workspace.getTopBlocks(true).filter(b=>b.isEnabled());const starts=roots.filter(b=>b.type==='cn_event_start'),loops=roots.filter(b=>b.type==='cn_event_loop');if(!starts.length&&!loops.length)throw Error('Place your blocks inside a start or loop block.');for(const b of this.executable(workspace)){const supported=this.specs.has(b.type)||BlockRuntime.types.includes(b.type);if(!supported)throw Error('Unsupported block: '+b.type);}for(const b of starts)await this.chain(b.getInputTargetBlock('DO'));while(loops.length){for(const b of loops)await this.chain(b.getInputTargetBlock('DO'));await this.hw.wait(50,this.signal);}}finally{this.controller.abort();this.controller=null;this.report('block',null);}}
 }
-BlockRuntime.types=['cn_set_default_target','cn_on_off','cn_event_start','cn_event_loop','cn_wait','cn_forever','cn_timer_value','cn_timer_reset','math_number','text','logic_boolean','logic_null','logic_negate','logic_operation','logic_compare','math_arithmetic','math_single','math_round','math_random_int','variables_get','math_change','text_join','variables_set','text_print','controls_if','controls_repeat_ext','controls_whileUntil','controls_flow_statements','dash_clear','dash_create','dash_create_info','dash_create_gauge','dash_create_graph','dash_set','dash_info_set','dash_gauge_set','dash_append','dash_history','dash_range','dash_appearance','dash_font'];
+BlockRuntime.types=['cn_relay_switch','cn_set_default_target','cn_on_off','cn_event_start','cn_event_loop','cn_wait','cn_forever','cn_timer_value','cn_timer_reset','math_number','text','logic_boolean','logic_null','logic_negate','logic_operation','logic_compare','math_arithmetic','math_single','math_round','math_random_int','variables_get','math_change','text_join','variables_set','text_print','controls_if','controls_repeat_ext','controls_whileUntil','controls_flow_statements','dash_clear','dash_create','dash_create_info','dash_create_gauge','dash_create_graph','dash_set','dash_info_set','dash_gauge_set','dash_append','dash_history','dash_range','dash_appearance','dash_font'];
 if(typeof module!=='undefined')module.exports=BlockRuntime;else window.BlockRuntime=BlockRuntime;
 
 BlockRuntime.types.push('dash_create_button','dash_create_switch','dash_create_slider','dash_create_led','dash_button_pressed','dash_button_clicked','dash_toggle_value','dash_slider_value','dash_toggle_set','dash_slider_set','dash_led_set');

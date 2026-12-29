@@ -141,6 +141,24 @@ B.defineBlocksWithJsonArray([{
   type:'cn_on_off', message0:'%1', output:'String', colour:'#0f766e',
   args0:[{type:'field_dropdown',name:'VALUE',options:[['OFF','OFF'],['ON','ON']]}]
 }]);
+// Keep a replaceable shadow so Blockly remembers the last menu selection.
+B.Blocks.cn_relay_switch={
+ init(){
+  this.setOutput(true,['Number','Boolean']);
+  this.setOutputShape(3); // Zelos square input
+  this.setColour('#d97706');
+  const menu=new B.FieldDropdown([['OFF','OFF'],['ON','ON']]);
+  // Use the same field border as the neighbouring port and colour menus.
+  menu.shouldAddBorderRect_=()=>true;
+  this.appendDummyInput().appendField(menu,'VALUE');
+  if(this.getSvgRoot){
+   this.getSvgRoot().classList.add('cnRelayMenu');
+  }
+ }
+};
+const relayStyle=document.createElement('style');
+relayStyle.textContent='.cnRelayMenu.blocklyShadow > .blocklyPath{fill:transparent;stroke:none}';
+document.head?.appendChild(relayStyle);
 B.defineBlocksWithJsonArray(specs.map(buildDynamicBlockJson));
 DashboardBlocks.definitions();
 window.CodySpriteBlocks?.definitions();

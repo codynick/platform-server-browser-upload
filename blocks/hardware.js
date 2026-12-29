@@ -74,16 +74,24 @@ class CjpHardware {
  case 'cn_light_read':{const prefix='CN@@LIGHT@@';const raw=await read(prefix,prefix);
  if(raw==='ERR'||raw==='-1'||raw==='-1.0')throw this.unavailable('Light sensor is unavailable. Check its connection.');
  const value=Number(raw);if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw)||!Number.isFinite(value)||value<0||value>100)throw this.unavailable('Invalid light intensity reading');return value;}
- case 'cn_relay_set':case 'cn_relay_state':{
- const prefix='CN@@RELAY@@';
- let command='R';
- if(type==='cn_relay_set'){
-  if(!['ON','OFF'].includes(a.state))throw Error('Relay state must be ON or OFF');
-  command=a.state==='ON'?'1':'0';
- }
- const raw=await read(prefix+command,prefix);
- if(!['0','1'].includes(raw)||(type==='cn_relay_set'&&raw!==command))throw this.unavailable('Relay ID81 did not confirm the commanded state. Check gadget and CodyPi firmware.');
- return type==='cn_relay_state'?raw==='1':undefined;
+ case 'cn_relay_set':case 'cn_relay_state':case 'cn_relay_led':{
+  const prefix='CN@@RELAY@@';
+  const isLed=type==='cn_relay_led',isRead=type==='cn_relay_state';
+  const port=Number(a.port??1);
+  if(!isLed&&port!==1&&port!==2)throw Error('Choose relay Port 1 or 2');
+  const color=['red','yellow','green'].indexOf(a.color);
+  if(isLed&&color<0)throw Error('Choose red, yellow or green');
+  if(!isRead&&![0,1,true,false].includes(a.state))return;
+  const on=a.state===1||a.state===true;
+  // The CJP frame reserves one ASCII character for the command.
+  const command=isRead?'R':isLed?'89ABCD'[2*color+Number(on)]:String(2*(port-1)+Number(on));
+  const raw=await read(prefix+command,prefix);
+  if(!/^[0-3]$/.test(raw))throw this.unavailable('Check Relay ID81 v2.1.0 and CodyPi 1.19.15 or later.');
+  if(isLed)return;
+  const active=Boolean(Number(raw)&(1<<(port-1)));
+  if(isRead)return active;
+  if(active!==on)throw this.unavailable('Relay ID81 did not confirm Port '+port);
+  return;
  }
  case 'cn_trim_raw':case 'cn_trim_percent':case 'cn_trim_level':case 'cn_trim_segment':case 'cn_trim_buzzer':{
  const prefix='CN@@TRIM@@';let command='R',scale;
