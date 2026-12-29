@@ -10,7 +10,7 @@ $('mainPanel').hidden=window.self!==window.top;
 $('mainPanel').href = mainPanelUrl.href;$('mainPanel').target='_top';
 const newGadgets={
  trimbar:{title:"Trim Bar",body:"<div style=\"width:245px;display:grid;gap:4px\"><div style=\"position:relative;aspect-ratio:3/4;overflow:hidden\"><img alt=\"Trim Bar\" src=\"/simulator/trimbar-cutout.png?v=ai.75\" style=\"display:block;width:100%;height:100%;object-fit:fill\"><div id=\"trimLEDs\" style=\"position:absolute;inset:0;pointer-events:none\"><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 41.989%,61.050% 41.298%,61.418% 44.199%,48.803% 44.268%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 40.055%,61.050% 39.019%,61.418% 40.746%,48.803% 41.713%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 37.707%,61.050% 36.740%,61.418% 38.467%,48.803% 39.503%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 35.428%,61.050% 34.461%,61.418% 36.188%,48.803% 37.224%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 33.149%,61.050% 32.182%,61.418% 33.909%,48.803% 34.945%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 30.870%,61.050% 29.903%,61.418% 31.630%,48.803% 32.666%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 28.591%,61.050% 27.624%,61.418% 29.351%,48.803% 30.387%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 26.312%,61.050% 25.345%,61.418% 27.072%,48.803% 28.108%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 24.033%,61.050% 23.066%,61.418% 24.793%,48.803% 25.829%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 21.202%,61.050% 21.202%,61.418% 22.652%,48.803% 23.550%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span></div><div id=\"trimKnobFace\" style=\"position:absolute;left:43.9%;top:56.9%;width:22.1%;height:16.6%;border-radius:50%;background:url(/simulator/trimbar-cutout.png?v=ai.75) 56.36% 68.15% / 452.49% 602.41%;cursor:grab;touch-action:none\" role=\"slider\" tabindex=\"0\" aria-label=\"Trim Bar knob\" aria-valuemin=\"0\" aria-valuemax=\"1023\" aria-valuenow=\"512\"></div></div><output id=\"trimValue\">512</output><output id=\"trimBuzzer\">Buzzer OFF</output></div>"},
-  dfplayer:{title:'Sound Player (DFPlayer)',body:"<div class=\"photo-device df-device\"><svg viewBox=\"290 350 650 490\" role=\"img\" aria-label=\"Sound Player\"><image href=\"/simulator/dfplayer/player.png?v=3.21.1-ai.29\" width=\"1181\" height=\"1181\"/></svg><strong id=\"dfTitle\">No recording selected</strong><p id=\"dfStatus\" role=\"status\">Stopped</p><progress id=\"dfProgress\" max=\"100\" value=\"0\" aria-label=\"Playback progress\"></progress><label>Volume (%) <input id=\"dfVolume\" type=\"number\" min=\"0\" max=\"100\" value=\"50\"></label><label><input id=\"dfMuted\" type=\"checkbox\"> Mute</label><p id=\"dfError\" role=\"alert\"></p></div>"},
+  dfplayer:{title:'Sound Player (DFPlayer)',body:"<div class=\"photo-device df-device\"><img src=\"/simulator/dfplayer/player.png?v=3.21.1-ai.83-r2\" alt=\"Sound Player\" draggable=\"false\"><strong id=\"dfTitle\">No recording selected</strong><p id=\"dfStatus\" role=\"status\">Stopped</p><progress id=\"dfProgress\" max=\"100\" value=\"0\" aria-label=\"Playback progress\"></progress><div class=\"df-controls\"><label>Volume (%) <input id=\"dfVolume\" type=\"number\" min=\"0\" max=\"100\" value=\"50\"></label><label><input id=\"dfMuted\" type=\"checkbox\"> Mute</label></div><p id=\"dfError\" role=\"alert\"></p></div>"},
   air:{title:'Air Temp/Hum',body:"<div class=\"photo-device air-device\"><img src=\"/simulator/air-th-probe.png?v=3.21.1-ai.28\" alt=\"Air Temp/Hum probe\"><div class=\"sensor-controls\"><label for=\"airTemperatureValue\">Air temperature (\u00b0C)</label><input id=\"airTemperatureValue\" type=\"number\" min=\"-55\" max=\"125\" step=\"0.1\" value=\"22\"><meter id=\"airTemperatureMeter\" min=\"-55\" max=\"125\" value=\"22\" aria-label=\"Measured air temperature\"></meter><label for=\"airHumidityValue\">Air humidity (%)</label><input id=\"airHumidityValue\" type=\"number\" min=\"0\" max=\"100\" step=\"0.1\" value=\"50\"><progress id=\"airHumidityMeter\" max=\"100\" value=\"50\" aria-label=\"Measured air humidity\"></progress></div></div>"},
   light:{title:'Light sensor',body:"<div class=\"photo-device light-device\"><svg class=\"light-sensor-photo\" viewBox=\"95 255 899 435\" aria-label=\"CodyNick Light Sensor\"><image href=\"/simulator/light-sensor-photo.png?v=3.21.1-ai.26\" width=\"1181\" height=\"1181\"/></svg><div class=\"sensor-controls\"><label for=\"lightValue\">Light intensity (%)</label><input id=\"lightValue\" type=\"number\" min=\"0\" max=\"100\" step=\"0.1\" value=\"50\"><progress id=\"lightMeter\" max=\"100\" value=\"50\" aria-label=\"Measured light intensity\"></progress></div></div>"},
 
@@ -29,7 +29,7 @@ if(!document.querySelector('[data-add="light"]')){
  document.querySelector('#gadgetPicker .toolbox')?.append(button);
 }
 if(!document.querySelector('[data-add="air"]')){const button=document.createElement('button');button.className='tool';button.dataset.add='air';button.innerHTML='<img src="/simulator/air-th-probe.png?v=3.21.1-ai.28" width="64" height="50" alt=""><span>Air Temp/Hum</span><b aria-hidden="true">+</b>';document.querySelector('#gadgetPicker .toolbox')?.append(button);}
-if(!document.querySelector('[data-add="dfplayer"]')){const b=document.createElement('button');b.className='tool';b.dataset.add='dfplayer';b.innerHTML='<svg width="64" height="48" viewBox="290 350 650 490"><image href="/simulator/dfplayer/player.png?v=3.21.1-ai.29" width="1181" height="1181"/></svg><span>Sound Player</span><b aria-hidden="true">+</b>';document.querySelector('#gadgetPicker .toolbox')?.append(b);}
+if(!document.querySelector('[data-add="dfplayer"]')){const b=document.createElement('button');b.className='tool';b.dataset.add='dfplayer';b.innerHTML='<img width="56" height="48" style="object-fit:contain" src="/simulator/dfplayer/player.png?v=3.21.1-ai.83-r2" alt=""><span>Sound Player</span><b aria-hidden="true">+</b>';document.querySelector('#gadgetPicker .toolbox')?.append(b);}
 if(!document.querySelector('[data-add="trimbar"]')){const b=document.createElement('button');b.className='tool';b.dataset.add='trimbar';b.innerHTML='<img width="64" height="48" src="/simulator/trimbar-cutout.png?v=ai.75" alt=""><span>Trim Bar</span>';document.querySelector('#gadgetPicker .toolbox')?.append(b);}
 const trimbarStyle=document.createElement('style');
 trimbarStyle.textContent='#gadget-trimbar.stage-item,#gadget-trimbar.stage-item.selected{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}#gadget-trimbar .gadget-header{background:transparent!important;border:0!important;box-shadow:none!important}';
@@ -239,17 +239,32 @@ async function removeGadget(kind){if(kind==='cjp'||pythonConnected||window.CodyL
 for(const cross of document.querySelectorAll('[data-remove]')){cross.onpointerdown=event=>event.stopPropagation();cross.onclick=event=>{event.stopPropagation();removeGadget(cross.dataset.remove);};}
 for(const item of document.querySelectorAll('.stage-item')) {
   const handle=item.querySelector('.handle');
-  item.onpointerdown=()=>{select(item.dataset.kind);item.style.zIndex=++z;};
-  handle.onpointerdown=event=>{
-    if(!scene) return;event.preventDefault();handle.setPointerCapture(event.pointerId);
+  const controls='button,input,select,textarea,label,a,[role="slider"],[role="button"],[contenteditable],[data-state]';
+  for(const body of item.children){
+    if(body.classList.contains('gadget-header'))continue;
+    body.style.touchAction='none';
+    body.style.cursor='grab';
+    for(const img of body.querySelectorAll('img'))img.draggable=false;
+  }
+  item.onpointerdown=event=>{
+    if(event.button!==0||dragging)return;
     const kind=item.dataset.kind;
-    dragging={kind,x:event.clientX,y:event.clientY,position:{...scene.gadgets[kind]}};
+    select(kind);item.style.zIndex=++z;
+    const target=event.target;
+    if(!handle.contains(target)&&(target.closest(controls)||target===item))return;
+    if(!scene?.gadgets[kind])return;
+    event.preventDefault();
+    handle.setPointerCapture(event.pointerId);
+    dragging={kind,id:event.pointerId,x:event.clientX,y:event.clientY,position:{...scene.gadgets[kind]}};
   };
   handle.onpointermove=event=>{
-    if(!dragging||dragging.kind!==item.dataset.kind) return;
+    if(!dragging||dragging.kind!==item.dataset.kind||event.pointerId!==dragging.id)return;
     place(dragging.kind,dragging.position.x+(event.clientX-dragging.x)/stageZoom,dragging.position.y+(event.clientY-dragging.y)/stageZoom);
   };
-  handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=()=>{if(dragging){dragging=null;saveScene();}};
+  handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=event=>{
+    if(dragging?.kind!==item.dataset.kind||event.pointerId!==dragging.id)return;
+    dragging=null;saveScene();
+  };
   handle.onkeydown=event=>{
     const delta={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[event.key];
     if(delta&&scene){event.preventDefault();const p=scene.gadgets[item.dataset.kind];place(item.dataset.kind,p.x+delta[0],p.y+delta[1]);saveScene();}
@@ -371,4 +386,4 @@ if(!document.getElementById('lightWorldScript')){const script=document.createEle
 if(!document.getElementById("airWorldStyles")){const e=document.createElement("link");e.id="airWorldStyles";e.rel="stylesheet";e.href="/simulator/air-world.css?v=3.21.1-ai.28";document.head.append(e);}
 if(!document.getElementById("airWorldScript")){const e=document.createElement("script");e.id="airWorldScript";e.src="/simulator/air-world.js?v=3.21.1-ai.28";document.head.append(e);}
 
-if(!document.getElementById("dfPlayerUI")){const e=document.createElement("script");e.id="dfPlayerUI";e.src="/simulator/dfplayer/ui.js?v=3.21.1-ai.29";document.head.append(e);}
+if(!document.getElementById("dfPlayerUI")){const e=document.createElement("script");e.id="dfPlayerUI";e.src="/simulator/dfplayer/ui.js?v=3.21.1-ai.83-r2";document.head.append(e);}

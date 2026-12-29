@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.82
+# CodyNick Portal 3.21.1-ai.83
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -384,6 +384,12 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.83 - Simulator gadget dragging and Sound Player
+
+- Drag gadgets by their image or header. Controls remain interactive.
+- Show the lime-green Sound Player in the gadget list and on the stage.
+- Remove panel borders, keep the progress bar within the panel and group Volume and Mute on one row.
 
 ### 3.21.1-ai.82 - Duplicate placement and category scrolling
 

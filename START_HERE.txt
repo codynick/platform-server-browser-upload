@@ -1,3 +1,9 @@
+### 3.21.1-ai.83 - Simulator gadget dragging and Sound Player
+
+- Drag gadgets by their image or header. Controls remain interactive.
+- Show the lime-green Sound Player in the gadget list and on the stage.
+- Remove panel borders, keep the progress bar within the panel and group Volume and Mute on one row.
+
 ### 3.21.1-ai.82 - Duplicate placement and category scrolling
 
 - Keep duplicates under the pointer when Blockly scrolls the workspace during placement.
