@@ -1,3 +1,9 @@
+### 3.21.1-ai.82 - Duplicate placement and category scrolling
+
+- Keep duplicates under the pointer when Blockly scrolls the workspace during placement.
+- Keep category blocks at their original size while scrolling.
+- Scroll vertically in the workspace, use Shift + wheel for horizontal movement and Ctrl + wheel to zoom at the pointer.
+
 ### 3.21.1-ai.81 - Switchable example targets
 
 - All 40 single-target gadget programs start with one Set default target to block. Change the first import in the independent Python program to select hardware or simulation.

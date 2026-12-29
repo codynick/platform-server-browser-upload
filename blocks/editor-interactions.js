@@ -22,6 +22,41 @@
  let active=null,lastPointer=null;
  const coordinate=(x,y)=>new B.utils.Coordinate(x,y);
  const eventAt=(point,type='pointermove')=>new PointerEvent(type,{clientX:point.x,clientY:point.y,pointerId:1,pointerType:'mouse',button:0,buttons:0,bubbles:true});
+ // Blockly reflows each category using the main workspace zoom by default.
+ function configureWheel(){
+  const workspace=window.codyWorkspace;
+  const flyout=workspace?.getFlyout?.();
+  if(!flyout)return;
+  // Blockly handles Shift for horizontal panning and Ctrl for pointer zoom when both options are enabled.
+  workspace.options.moveOptions.wheel=true;
+  const scale=workspace.options.zoomOptions.startScale;
+  flyout.getFlyoutScale=()=>scale;
+  flyout.reflow();
+  const svg=flyout.getWorkspace().getParentSvg();
+  workspace.getInjectionDiv().addEventListener('wheel',event=>{
+   const rect=svg.getBoundingClientRect();
+   if(!rect.width||event.clientX<rect.left||event.clientX>=rect.right||
+      event.clientY<rect.top||event.clientY>=rect.bottom)return;
+   // Gaps between blocks can hit the main canvas instead of the flyout.
+   flyout.wheel_(event);
+  },{capture:true,passive:false});
+ }
+ if(document.readyState==='complete')configureWheel();
+ else window.addEventListener('load',configureWheel,{once:true});
+ function followPointer(session,event){
+  // Focus may scroll the canvas after the drag starts. Recompute the
+  // displacement from the original workspace position on every update.
+  const {workspace,origin,dragger}=session;
+  const target=pointerTarget(workspace,event.clientX,event.clientY);
+  dragger.onDrag(event,coordinate((target.x-origin.x)*workspace.scale,(target.y-origin.y)*workspace.scale));
+ }
+ function pointerTarget(workspace,x,y){
+  return B.utils.svgMath.screenToWsCoordinates(workspace,coordinate(x-10,y-8));
+ }
+ function onViewportChange(event){
+  if(active?.dragger&&lastPointer&&event.type===B.Events.VIEWPORT_CHANGE)
+   followPointer(active,eventAt(lastPointer));
+ }
  function removeListeners(){
   document.removeEventListener('pointerdown',onPlace,true);
   document.removeEventListener('keydown',onKey,true);
@@ -30,14 +65,14 @@
  }
  function finish(cancel,event){
   const session=active;if(!session)return;
-  active=null;removeListeners();
+  active=null;removeListeners();session.workspace.removeChangeListener(onViewportChange);
   try{
    if(cancel){
     B.Events.disable();
     try{if(session.dragger){session.copy.revertDrag();session.dragger.onDragEnd();}session.copy.dispose(false);}finally{B.Events.enable();}
    }else{
     B.Events.fire(session.createEvent);
-    session.dragger.onDrag(event,coordinate(event.clientX-session.origin.x,event.clientY-session.origin.y));
+    followPointer(session,event);
     session.dragger.onDragEnd(event);
    }
   }finally{B.Events.setGroup(session.previousGroup);}
@@ -58,7 +93,7 @@
  document.addEventListener('pointermove',event=>{
   lastPointer={x:event.clientX,y:event.clientY};
   if(!active?.dragger)return;
-  active.dragger.onDrag(event,coordinate(event.clientX-active.origin.x,event.clientY-active.origin.y));
+  followPointer(active,event);
  },true);
  async function duplicate(block,event){
   if(active)finish(true);
@@ -81,11 +116,12 @@
    await copy.queueRender();
    if(active!==session)return;
    const cursor=lastPointer||point;
-   const target=B.utils.svgMath.screenToWsCoordinates(workspace,coordinate(cursor.x+12,cursor.y+12));
+   const target=pointerTarget(workspace,cursor.x,cursor.y);
    const position=copy.getRelativeToSurfaceXY();
    B.Events.disable();
    try{copy.moveBy(target.x-position.x,target.y-position.y);}finally{B.Events.enable();}
-   session.origin=cursor;
+   session.origin=copy.getRelativeToSurfaceXY();
+   workspace.addChangeListener(onViewportChange);
    session.createEvent=new B.Events.BlockCreate(copy);
    const Dragger=B.registry.getClassFromOptions(B.registry.Type.BLOCK_DRAGGER,workspace.options,true);
    session.dragger=new Dragger(copy,workspace);session.dragger.onDragStart(eventAt(cursor));
