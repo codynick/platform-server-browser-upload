@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.90
+# CodyNick Portal 3.21.1-ai.92
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -384,6 +384,18 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.92 - Community project covers
+
+- Publish with a 16:9 preview. Automatic combines up to three project views or uses a code preview. Choose Simulation, Dashboard, Sprites, Blocks or Python to override it.
+- Upload a JPEG, PNG or WebP up to 5 MB. The center crop is stored with the publication. Review the image and avoid private information.
+- Existing projects get automatic previews from public snapshots as cards enter view. Republish to save a cover.
+
+### 3.21.1-ai.91 - Interactive simulator gadgets
+
+- Move the standalone joystick knob or use arrow keys. Tap it for Click. Toggle motion at the PIR dome and present or remove an RFID card with an editable eight-digit hexadecimal UID.
+- Show UltraSeg output on its four-digit display and indicate Wi-Fi and cloud connection status.
+- Compact borderless controls for these five gadgets and the temperature, soil moisture and ultrasonic sensors.
 
 ### 3.21.1-ai.90 - Two cooling fans with Air Temp/Hum
 

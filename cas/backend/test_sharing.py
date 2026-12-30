@@ -32,6 +32,21 @@ class SharingTests(unittest.TestCase):
         self.assertEqual(response.status_code,201,response.json)
         return response.json
 
+    def test_cover_validation_and_legacy_gallery(self):
+        self.data.update(visibility='public', public_confirmed=True)
+        for cover in ({'mode':'unknown'}, {'mode':'upload','keep':True},
+                      {'mode':'upload','image':'bm90IGFuIGltYWdl'},
+                      {'mode':'blocks','image':'A'*150004}):
+            response=self.call('post','/api/shares',headers=self.headers,json=dict(self.data,cover=cover))
+            self.assertEqual(response.status_code,400)
+        share=self.publish()
+        self.assertEqual(share['cover_mode'],'auto')
+        gallery=self.call('get','/api/gallery').json
+        self.assertEqual(gallery['total'],1)
+        self.assertFalse(gallery['projects'][0]['has_cover'])
+        self.assertNotIn('cover',gallery['projects'][0])
+        self.assertEqual(self.call('get','/api/shared/'+share['token']+'/cover').status_code,404)
+
     def test_guest_csrf_and_owner_isolation(self):
         guest=m.app.test_client()
         self.assertEqual(guest.post('/api/shares',base_url=m.ORIGIN,json=self.data).status_code,401)

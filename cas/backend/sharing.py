@@ -96,6 +96,10 @@ def register_sharing(app, database, authenticated, access_for, origin):
         columns = {row['name'] for row in db.execute('PRAGMA table_info(published_shares)')}
         if 'visibility' not in columns:
             db.execute("ALTER TABLE published_shares ADD COLUMN visibility TEXT NOT NULL DEFAULT 'unlisted' CHECK(visibility IN ('unlisted','public'))")
+        if 'cover' not in columns:
+            db.execute('ALTER TABLE published_shares ADD COLUMN cover BLOB')
+        if 'cover_mode' not in columns:
+            db.execute("ALTER TABLE published_shares ADD COLUMN cover_mode TEXT NOT NULL DEFAULT 'auto'")
         if 'search_text' not in columns:
             db.execute("ALTER TABLE published_shares ADD COLUMN search_text TEXT NOT NULL DEFAULT ''")
         db.execute('CREATE INDEX IF NOT EXISTS published_shares_gallery ON published_shares(visibility,updated DESC,id)')
@@ -108,8 +112,60 @@ def register_sharing(app, database, authenticated, access_for, origin):
                     text='\n'.join((row['title'],row['description'],name)).casefold()
                     db.execute('UPDATE published_shares SET display_name=?,search_text=? WHERE id=?',(name,text,row['id']))
 
+    def read_cover(data, allow_keep=False):
+        # The browser flattens the image into a single lossy WebP frame, without metadata.
+        import base64, binascii
+        item = data.get('cover')
+        if item is None:
+            return 'auto', None
+        if not isinstance(item, dict):
+            abort(400)
+        mode = item.get('mode')
+        if mode not in ('auto','simulation','dashboard','sprites','blocks','python','upload'):
+            abort(400)
+        if item.get('keep') is True and allow_keep and mode == 'upload':
+            return mode, None
+        text = item.get('image')
+        if not isinstance(text, str) or len(text) > 150000:
+            abort(400)
+        try:
+            raw = base64.b64decode(text, validate=True)
+        except (ValueError, binascii.Error):
+            abort(400)
+        def number(start, size):
+            return int.from_bytes(raw[start:start+size], 'little')
+        # Chrome can wrap the frame in VP8X with a color profile. Strip the profile.
+        if raw[:4] == b'RIFF' and raw[8:16] == b'WEBPVP8X' and number(4,4)+8 == len(raw):
+            if number(16,4) != 10 or raw[20:24] != bytes([32,0,0,0]) or raw[30:34] != b'ICCP':
+                abort(400)
+            offset = 38 + number(34,4) + number(34,4)%2
+            if offset >= len(raw): abort(400)
+            raw = b'RIFF' + (4+len(raw)-offset).to_bytes(4,'little') + b'WEBP' + raw[offset:]
+        size = number(16,4)
+        if (len(raw) < 40 or raw[:4] != b'RIFF' or number(4,4)+8 != len(raw)
+                or raw[8:16] != b'WEBPVP8 ' or 20+size+(size%2) != len(raw)
+                or raw[20]&1 or raw[23:26] != bytes.fromhex('9d012a')
+                or number(26,2) != 640 or number(28,2) != 360):
+            abort(400)
+        return mode, raw
+
+    @app.get('/api/shared/<token>/cover')
+    def cover_image(token):
+        if not re.fullmatch(r'[A-Za-z0-9_-]{43}', token):
+            abort(404)
+        with database() as db:
+            row = db.execute('SELECT cover FROM published_shares WHERE token=?',(token,)).fetchone()
+        if not row or not row['cover']:
+            abort(404)
+        response = app.response_class(row['cover'], mimetype='image/webp')
+        response.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
+        response.headers['X-Robots-Tag'] = 'noindex, noarchive'
+        return response
+
+
+
     def metadata(row):
-        return {k: row[k] for k in ('id', 'token', 'title', 'description', 'display_name', 'selection', 'visibility', 'revision', 'created', 'updated')}
+        return {k: row[k] for k in ('id', 'token', 'title', 'description', 'display_name', 'selection', 'visibility', 'revision', 'created', 'updated', 'cover_mode')}
 
     def visibility(data, publishing=True):
         value = data.get('visibility', 'unlisted')
@@ -166,7 +222,7 @@ def register_sharing(app, database, authenticated, access_for, origin):
             total = db.execute('SELECT count(*) FROM published_shares WHERE '+condition, params).fetchone()[0]
             pages = max(1, (total+size-1)//size)
             page = min(page, pages)
-            rows = db.execute('SELECT token,title,description,display_name,selection,revision,created,updated FROM published_shares WHERE '+condition+' ORDER BY '+ordering+' LIMIT ? OFFSET ?',
+            rows = db.execute('SELECT token,title,description,display_name,selection,revision,created,updated,cover IS NOT NULL AS has_cover FROM published_shares WHERE '+condition+' ORDER BY '+ordering+' LIMIT ? OFFSET ?',
                               [*params, size, (page-1)*size]).fetchall()
         response = jsonify(projects=[dict(row) for row in rows], page=page, page_size=size, total=total, pages=pages)
         response.headers['Cross-Origin-Resource-Policy'] = 'same-origin'
@@ -184,14 +240,15 @@ def register_sharing(app, database, authenticated, access_for, origin):
     def publish_share():
         user = authenticated(True)
         data, body = payload(user)
+        mode, cover = read_cover(data)
         now = int(time.time())
         sid, token = secrets.token_urlsafe(18), secrets.token_urlsafe(32)
         with database() as db:
             db.execute('BEGIN IMMEDIATE')
             if db.execute('SELECT count(*) FROM published_shares WHERE owner=?', (user['user_id'],)).fetchone()[0] >= 50:
                 return jsonify(error='You can publish up to 50 projects. Unpublish an older project first.'), 409
-            db.execute('INSERT INTO published_shares(id,token,owner,title,description,display_name,selection,body,revision,created,updated,visibility,search_text) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                       (sid, token, user['user_id'], data['title'], data['description'], data['display_name'], data['selection'], body, 1, now, now, data['visibility'], search_text(data)))
+            db.execute('INSERT INTO published_shares(id,token,owner,title,description,display_name,selection,body,revision,created,updated,visibility,search_text,cover_mode,cover) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                       (sid, token, user['user_id'], data['title'], data['description'], data['display_name'], data['selection'], body, 1, now, now, data['visibility'], search_text(data), mode, cover))
             row = db.execute('SELECT * FROM published_shares WHERE id=?', (sid,)).fetchone()
         return jsonify(metadata(row)), 201
 
@@ -200,9 +257,15 @@ def register_sharing(app, database, authenticated, access_for, origin):
         user = authenticated(True)
         data, body = payload(user)
         if type(data.get('revision')) is not int: abort(400)
+        mode, cover = read_cover(data, allow_keep=True)
         with database() as db:
-            row = db.execute('UPDATE published_shares SET title=?,description=?,display_name=?,selection=?,body=?,visibility=?,search_text=?,revision=revision+1,updated=? WHERE id=? AND owner=? AND revision=? RETURNING *',
-                             (data['title'], data['description'], data['display_name'], data['selection'], body, data['visibility'], search_text(data), int(time.time()), sid, user['user_id'], data['revision'])).fetchone()
+            db.execute('BEGIN IMMEDIATE')
+            if mode == 'upload' and cover is None:
+                previous = db.execute("SELECT cover FROM published_shares WHERE id=? AND owner=? AND cover_mode='upload'",(sid,user['user_id'])).fetchone()
+                if not previous or not previous['cover']: abort(400)
+                cover = previous['cover']
+            row = db.execute('UPDATE published_shares SET cover_mode=?,cover=?,title=?,description=?,display_name=?,selection=?,body=?,visibility=?,search_text=?,revision=revision+1,updated=? WHERE id=? AND owner=? AND revision=? RETURNING *',
+                             (mode, cover, data['title'], data['description'], data['display_name'], data['selection'], body, data['visibility'], search_text(data), int(time.time()), sid, user['user_id'], data['revision'])).fetchone()
             if not row:
                 if not db.execute('SELECT id FROM published_shares WHERE id=? AND owner=?', (sid, user['user_id'])).fetchone(): abort(404)
                 abort(409)

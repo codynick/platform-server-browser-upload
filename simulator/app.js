@@ -28,13 +28,13 @@ const newGadgets={
   air:{title:'Air Temp/Hum',body:"<div class=\"photo-device air-device\"><img src=\"/simulator/air-th-probe.png?v=3.21.1-ai.28\" alt=\"Air Temp/Hum probe\"><div class=\"sensor-controls\"><label for=\"airTemperatureValue\">Air temperature (\u00b0C)</label><input id=\"airTemperatureValue\" type=\"number\" min=\"-55\" max=\"125\" step=\"0.1\" value=\"22\"><meter id=\"airTemperatureMeter\" min=\"-55\" max=\"125\" value=\"22\" aria-label=\"Measured air temperature\"></meter><label for=\"airHumidityValue\">Air humidity (%)</label><input id=\"airHumidityValue\" type=\"number\" min=\"0\" max=\"100\" step=\"0.1\" value=\"50\"><progress id=\"airHumidityMeter\" max=\"100\" value=\"50\" aria-label=\"Measured air humidity\"></progress></div></div>"},
   light:{title:'Light sensor',body:"<div class=\"photo-device light-device\"><svg class=\"light-sensor-photo\" viewBox=\"95 255 899 435\" aria-label=\"CodyNick Light Sensor\"><image href=\"/simulator/light-sensor-photo.png?v=3.21.1-ai.26\" width=\"1181\" height=\"1181\"/></svg><div class=\"sensor-controls\"><label for=\"lightValue\">Light intensity (%)</label><input id=\"lightValue\" type=\"number\" min=\"0\" max=\"100\" step=\"0.1\" value=\"50\"><progress id=\"lightMeter\" max=\"100\" value=\"50\" aria-label=\"Measured light intensity\"></progress></div></div>"},
 
-  motion:{title:'PIR motion sensor',body:'<div class="sensor-controls"><label><input id="motionValue" type="checkbox"> Motion detected</label></div>'},
-  rfid:{title:'RFID reader',body:'<div class="sensor-controls"><label>UID (8 hex characters)<input id="rfidValue" maxlength="8" value="00000000"></label></div>'},
-  ultraseg:{title:'UltraSeg',body:'<div class="sensor-controls"><label>Distance (cm)<input id="ultraDistanceValue" type="number" min="2" max="400" step="0.1" value="50"></label><p>Display: <strong id="ultraSegmentValue">Blank</strong></p></div>'},
-  joystick:{title:'Stand-Alone joystick',body:'<div class="photo-device"><img class="joystick-photo" src="/simulator/joystick.png" alt="Stand-Alone joystick"><div class="standalone-stick"></div><output id="standaloneState">Neutral</output></div>'},
+  motion:{title:'PIR motion sensor',body:'<div class="photo-device"><div class="face-art art-motion"><button id="motionDome" aria-label="Toggle motion" title="Toggle motion"></button></div><div class="face-row"><label><input id="motionValue" type="checkbox"> Motion detected</label><output id="motionText"></output></div></div>'},
+  rfid:{title:'RFID reader',body:'<div class="photo-device"><div class="face-art art-rfid"><span id="virtualCard"></span></div><div class="face-row"><label>UID <input id="rfidValue" maxlength="8" value="12AB34CD" spellcheck="false" aria-label="UID, eight hexadecimal digits"></label><button id="rfidPresent">Present card</button></div><div class="hint84" id="cardState" role="status">No card</div></div>'},
+  ultraseg:{title:'UltraSeg',body:'<div class="photo-device"><div class="face-art art-ultraseg"><div id="ultraDigits" aria-hidden="true"></div><strong id="ultraSegmentValue">Blank</strong></div><div class="sensor-controls"><label for="ultraDistanceValue">Distance (cm)</label><input id="ultraDistanceValue" type="number" min="2" max="400" step="0.1" value="50"><input type="range" id="ultraRange" min="2" max="400" step="0.1" aria-label="UltraSeg distance" value="50"></div></div>'},
+  joystick:{title:'Stand-Alone joystick',body:'<div class="photo-device"><div class="face-art art-joystick"><button id="joyKnob" aria-label="Joystick, use arrow keys or press Enter" title="Drag or use arrow keys. Tap to click"></button></div><div class="hint84"><output id="standaloneState">Neutral</output> · Drag knob or tap to click</div></div>'},
   ultrasonic:{title:'Ultrasonic sensor',body:'<div class="photo-device"><img src="/simulator/ultrasonic.png" alt="Stand-Alone ultrasonic sensor"><div class="sensor-controls"><label for="distanceValue">Distance (cm)</label><input id="distanceValue" type="number" min="2" max="400" step="0.1" value="50"><input id="distanceSlider" type="range" min="2" max="400" step="0.1" value="50" aria-label="Simulated distance"></div></div>'},
   soil:{title:'Soil-moisture sensor',body:'<div class="photo-device"><img class="soil-photo" src="/simulator/soil.png" alt="Soil-moisture sensor"><div class="sensor-controls"><label for="soilValue">Soil moisture (%)</label><input id="soilValue" type="number" min="0" max="100" step="1" value="50"><input id="soilSlider" type="range" min="0" max="100" step="1" value="50" aria-label="Simulated soil reading"></div></div>'},
-  wifi:{title:'Wi-Fi / IoT',body:'<div class="photo-device wifi-device"><img src="/simulator/wifi.png" alt="Wi-Fi and IoT gadget"><p class="sim-label">SIMULATED NETWORK</p><div class="network-controls"><label><input id="wifiLink" type="checkbox" checked> Wi-Fi available</label><label><input id="cloudLink" type="checkbox" checked> Cloud available</label></div><dl class="wifi-status"><dt>Wi-Fi</dt><dd id="wifiState">Disconnected</dd><dt>IoT</dt><dd id="iotState">Disconnected</dd><dt>SSID</dt><dd id="wifiSSID">Not configured</dd></dl><div class="cloud-editor"><label>Type<select id="cloudType"><option value="0">Int</option><option value="1">Float</option><option value="2">Bool</option><option value="3">String</option></select></label><label>Index<input id="cloudIndex" type="number" min="0" max="3" value="0"></label><label class="cloud-value">Value<input id="cloudValue" maxlength="40" value="0"></label><button id="cloudApply">Set value</button></div><pre id="cloudValues" aria-label="Simulated cloud variables"></pre></div>'}
+  wifi:{title:'Wi-Fi / IoT',body:'<div class="photo-device wifi-device"><div class="face-art art-wifi" aria-label="Simulated Wi-Fi"></div><div class="network-controls"><label><input id="wifiLink" type="checkbox" checked> Wi-Fi available</label><label><input id="cloudLink" type="checkbox" checked> Cloud available</label></div><dl class="wifi-status"><dt>Wi-Fi</dt><dd id="wifiState">Disconnected</dd><dt>IoT</dt><dd id="iotState">Disconnected</dd><dt>SSID</dt><dd id="wifiSSID">Not configured</dd></dl><div class="cloud-editor"><label>Type<select id="cloudType"><option value="0">Int</option><option value="1">Float</option><option value="2">Bool</option><option value="3">String</option></select></label><label>Index<input id="cloudIndex" type="number" min="0" max="3" value="0"></label><label class="cloud-value">Value<input id="cloudValue" maxlength="40" value="0"></label><button id="cloudApply">Set value</button></div><pre id="cloudValues" aria-label="Simulated cloud variables"></pre></div>'}
 };
 // Older/customized deployed HTML may not yet contain the new picker entry.
 if(!document.querySelector('[data-add="light"]')){
@@ -61,10 +61,10 @@ for(const [kind,data] of Object.entries(newGadgets)) {
   item.innerHTML=`${gadgetHeader(kind,data.title)}${data.body}`;
   $('stage').append(item);
 }
-for(const [state,symbol] of [['UP','\u2191'],['LEFT','\u2190'],['CLICK','\u25cf'],['RIGHT','\u2192'],['DOWN','\u2193']]) {
-  const button=document.createElement('button');button.dataset.state=state;button.dataset.controller='joystick';button.textContent=symbol;button.title='Stand-Alone joystick '+state.toLowerCase();button.setAttribute('aria-label',button.title);
-  document.querySelector('.standalone-stick').append(button);
+for(const id of ['motion','rfid','ultraseg','joystick','wifi','ultrasonic','soil','temperature']){
+  $('gadget-'+id).classList.add('face84');
 }
+
 for(const image of document.images) {
   image.draggable=false;
   let retries=0;
@@ -88,7 +88,7 @@ for (let i=0; i<4; i++) {
   }
   $('sevenDigits').append(digit); digits.push(digit);
 }
-function displayNumber(text,rawText=false) {
+function displayNumber(text,rawText=false,bank=digits) {
   const values=[];
   for (const ch of text) {
     if (!rawText && ch==='.' && values.length) values[values.length-1].dot=true;
@@ -97,8 +97,9 @@ function displayNumber(text,rawText=false) {
   while(values.length<4) values.unshift({char:' ',dot:false});
   values.slice(0,4).forEach((value,index)=>{
     const enabled=(digitMap[rawText?value.char.toUpperCase():value.char] ?? (rawText?'g':''))+(value.dot?'p':'');
-    for(const segment of digits[index].children) segment.classList.toggle('on',enabled.includes(segment.classList[1]));
+    for(const segment of bank[index].children) segment.classList.toggle('on',enabled.includes(segment.classList[1]));
   });
+  if(bank!==digits)return;
   $('sevenDigits').setAttribute('aria-label','Seven-segment display: '+(text || 'blank'));
   $('displayValue').textContent=text || 'Blank';
 }
@@ -168,7 +169,80 @@ for (const button of document.querySelectorAll('[data-state]')) {
   button.onkeydown = e => {if (['Enter',' '].includes(e.key)) {e.preventDefault(); input(button.dataset.state,device);}};
   button.onkeyup = e => {if (['Enter',' '].includes(e.key)) input('',device);};
 }
-function releaseInputs(){input('');if(scene?.gadgets.joystick)input('','joystick');stopTone();}
+// Input controls on the gadget faces use the same simulator commands as the keyboard.
+const knob=$('joyKnob');
+let gesture=null, tapTimer;
+function moveStick(state){
+  clearTimeout(tapTimer);
+  knob.dataset.direction=state;
+  if(standaloneActive!==state)input(state,'joystick');
+}
+function resetStick(){gesture=null;moveStick('');}
+knob.onpointerdown=e=>{
+  if(e.button!==0||gesture)return;
+  e.preventDefault();e.stopPropagation();resetStick();
+  knob.focus({preventScroll:true});knob.setPointerCapture(e.pointerId);
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+};
+knob.onpointermove=e=>{
+  if(gesture?.id!==e.pointerId)return;
+  const x=e.clientX-gesture.x,y=e.clientY-gesture.y;
+  if(Math.hypot(x,y)<Math.max(4,6*stageZoom)){if(gesture.moved)moveStick('');return;}
+  gesture.moved=true;
+  moveStick(Math.abs(x)>Math.abs(y)?(x>0?'RIGHT':'LEFT'):(y>0?'DOWN':'UP'));
+};
+knob.onpointerup=e=>{
+  if(gesture?.id!==e.pointerId)return;
+  const tap=!gesture.moved;gesture=null;
+  if(tap){moveStick('CLICK');tapTimer=setTimeout(resetStick,160);}
+  else resetStick();
+};
+knob.onpointercancel=knob.onlostpointercapture=e=>{if(gesture?.id===e.pointerId)resetStick();};
+const joyKeys={ArrowUp:'UP',ArrowDown:'DOWN',ArrowRight:'RIGHT',ArrowLeft:'LEFT',Enter:'CLICK',' ':'CLICK'};
+knob.onkeydown=e=>{if(joyKeys[e.key]){e.preventDefault();if(!gesture)moveStick(joyKeys[e.key]);}};
+knob.onkeyup=e=>{if(!gesture&&joyKeys[e.key]===standaloneActive)resetStick();};
+knob.onblur=resetStick;
+$('motionDome').onclick=()=>$('motionValue').click();
+$('ultraRange').oninput=e=>{
+  $('ultraDistanceValue').value=e.target.value;
+  $('ultraDistanceValue').onchange();
+};
+const uidField=$('rfidValue');
+let draftUID='12AB34CD';
+function presentCard(){
+  const uid=uidField.value.trim().toUpperCase();
+  if(!/^[0-9A-F]{8}$/.test(uid)||uid==='00000000'){
+    uidField.setCustomValidity('Enter 8 hex digits. 00000000 means no card.');
+    uidField.reportValidity();return;
+  }
+  draftUID=uid;uidField.value=uid;scene.rfid=uid;saveScene();
+}
+uidField.oninput=()=>uidField.setCustomValidity('');
+uidField.onkeydown=e=>{if(e.key==='Enter')presentCard();};
+$('rfidPresent').onclick=()=>{
+  if(scene.rfid!=='00000000'){
+    draftUID=scene.rfid;scene.rfid='00000000';saveScene();
+  }else presentCard();
+};
+function syncCard(){
+  const present=scene.rfid!=='00000000';
+  if(present)draftUID=scene.rfid;
+  if(document.activeElement!==uidField)uidField.value=draftUID;
+  $('rfidPresent').textContent=present?'Remove card':'Present card';
+  $('rfidPresent').setAttribute('aria-pressed',String(present));
+  $('virtualCard').classList.toggle('reading',present);
+  $('cardState').textContent=present?'Reading '+scene.rfid:'No card';
+}
+const ultraDigits=[];
+for (let i=0; i<4; i++) {
+  const digit = document.createElement('div'); digit.className='digit';
+  for (const segment of 'abcdefgp') {
+    const el=document.createElement('i'); el.className='segment '+segment; digit.append(el);
+  }
+  $('ultraDigits').append(digit); ultraDigits.push(digit);
+}
+
+function releaseInputs(){resetStick();input('');if(scene?.gadgets.joystick)input('','joystick');stopTone();}
 window.addEventListener('blur',releaseInputs);
 document.addEventListener('visibilitychange', () => {if (document.hidden)releaseInputs();});
 const labels={cjp:'CodyJoy Pro',seven:'Seven-segment',temperature:'Temperature sensor',matrix:'LED matrix',...Object.fromEntries(Object.entries(newGadgets).map(([key,value])=>[key,value.title]))};
@@ -228,7 +302,7 @@ function renderScene(value) {
     }
   }
   $('lightMeter').value=scene.light;
-  $('motionValue').checked=scene.motion;if(document.activeElement!==$('rfidValue'))$('rfidValue').value=scene.rfid;if(document.activeElement!==$('ultraDistanceValue'))$('ultraDistanceValue').value=scene.ultraDistance;
+  $('motionValue').checked=scene.motion;syncCard();$('motionDome').setAttribute('aria-pressed',String(scene.motion));$('motionText').textContent=scene.motion?'Active':'Idle';$('ultraRange').value=scene.ultraDistance;if(document.activeElement!==$('ultraDistanceValue'))$('ultraDistanceValue').value=scene.ultraDistance;
   $('wifiLink').checked=scene.wifi_link;$('cloudLink').checked=scene.cloud_link;
   select(selected);
 }
@@ -267,7 +341,7 @@ $('stage').ondrop=event=>{
   const kind=event.dataTransfer.getData('text/plain'), rect=$('stage').getBoundingClientRect();
   if(defaults[kind]) addGadget(kind,{x:(event.clientX-rect.left)/stageZoom,y:(event.clientY-rect.top)/stageZoom});
 };
-async function removeGadget(kind){if(kind==='cjp'||pythonConnected||window.CodyLiveStore.simState().connected||!scene)return;delete scene.gadgets[kind];if(kind==='relay')scene.relay=0;renderScene(scene);await saveScene();}
+async function removeGadget(kind){if(kind==='cjp'||pythonConnected||window.CodyLiveStore.simState().connected||!scene)return;if(kind==='joystick')resetStick();delete scene.gadgets[kind];if(kind==='relay')scene.relay=0;renderScene(scene);await saveScene();}
 for(const cross of document.querySelectorAll('[data-remove]')){cross.onpointerdown=event=>event.stopPropagation();cross.onclick=event=>{event.stopPropagation();removeGadget(cross.dataset.remove);};}
 for(const item of document.querySelectorAll('.stage-item')) {
   const handle=item.querySelector('.handle');
@@ -340,7 +414,11 @@ trimKnob.onpointerup=trimKnob.onpointercancel=trimKnob.onlostpointercapture=()=>
 trimKnob.onkeydown=e=>{const steps={ArrowUp:10,ArrowRight:10,ArrowDown:-10,ArrowLeft:-10};if(e.key in steps){e.preventDefault();setTrimRaw(Number(trimKnob.getAttribute('aria-valuenow'))+steps[e.key]);}else if(e.key==='Home'||e.key==='End'){e.preventDefault();setTrimRaw(e.key==='Home'?0:1023);}};
 
 $('motionValue').onchange=()=>{scene.motion=$('motionValue').checked;saveScene();};
-$('rfidValue').onchange=()=>{const uid=$('rfidValue').value.toUpperCase();if(!/^[0-9A-F]{8}$/.test(uid)){showError('RFID UID must contain 8 hex characters');return;}scene.rfid=uid;saveScene();};
+uidField.onchange=()=>{
+  if(uidField.value==='00000000'){scene.rfid='00000000';saveScene();return;}
+  if(scene.rfid!=='00000000')presentCard();
+  else draftUID=uidField.value;
+};
 $('ultraDistanceValue').onchange=()=>{const value=Number($('ultraDistanceValue').value);if(!Number.isFinite(value)||value<2||value>400){showError('Distance must be 2–400 cm');return;}scene.ultraDistance=value;saveScene();};
 const matrixPixels=[];
 for(let i=0;i<64;i++){const el=document.createElement('div');el.className='matrix-pixel';$('matrixPixels').append(el);matrixPixels.push(el);}
@@ -389,6 +467,9 @@ async function poll() {
     $('direction').textContent = state.states.join(' + ') || 'Neutral';
     $('standaloneState').textContent=state.joystick_states.join(' + ')||'Neutral';
     $('wifiState').textContent=state.wifi.wifi===3?'Connected':'Disconnected';$('iotState').textContent=state.wifi.iot===1?'Connected':'Disconnected';
+    $('wifiState').classList.toggle('online84',state.wifi.wifi===3);
+    $('iotState').classList.toggle('online84',state.wifi.iot===1);
+    displayNumber(String(state.ultra_segment??''),!!state.ultra_segment_text,ultraDigits);
     $('wifiSSID').textContent=state.wifi.ssid||'Not configured';
     $('cloudValues').textContent=state.wifi.slots.map(slot=>`${slot.type}[${slot.index}] = ${slot.value}`).join('\n')||'No values';
     displayNumber(state.seven_segment || '',!!state.seven_segment_text);$('ultraSegmentValue').textContent=state.ultra_segment||'Blank';

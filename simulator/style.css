@@ -68,3 +68,55 @@ body{display:flex;flex-direction:column}header.tool-page-header{flex-shrink:0}ma
 .relay-port.lit svg{filter:drop-shadow(0 0 12px #ffbd13)}
 .relay-port.lit .relay-glass{fill:#fff8ad;stroke:#e39605}
 .relay-port span{font:700 14px system-ui;color:#303e4c}
+
+/* Simulator gadget faces */
+.stage-item.face84,.stage-item.face84.selected,.face84 .gadget-header,.face84 .photo-device,.face84 .sensor-device{
+  border:0;background:transparent;box-shadow:none;outline:0}
+.face84{color:#292142;font-size:13px}
+.face84 .photo-device,.face84 .sensor-device{padding:6px 9px;width:296px;box-sizing:border-box}
+.face84 .face-art,.tool .face-art{position:relative;display:block;aspect-ratio:627/360;background-image:url(/simulator/gadgets84.png);background-size:200% 348.3333%;background-repeat:no-repeat}
+.tool .face-art{width:64px;flex:none}
+.art-ultraseg{background-position:0 6.71%}
+.art-motion{background-position:100% 6.71%}
+.art-rfid{background-position:0 49.78%}
+.art-joystick{background-position:100% 49.78%}
+.art-wifi{background-position:0 93.4%}
+.face84 .sensor-controls{margin-top:6px;gap:6px;grid-template-columns:minmax(0,1fr) 76px}
+.face84 input:not([type=range],[type=checkbox]),.face84 select,.face84 button.face-action{min-width:0;box-sizing:border-box;background:#eae5f7;color:#36146e;border:none;padding:6px 8px;border-radius:7px;font:inherit}
+.face84 .sensor-controls input[type=number]{width:76px}
+.face84 input[type=range]{width:100%;min-width:0;grid-column:1/-1;margin:2px 0;accent-color:#5828ae}
+.face84 input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:#5828ae;vertical-align:middle}
+.face84 :is(input,button,select):focus-visible{outline:2px solid #7032c9;outline-offset:2px}
+.face84 .face-row,.face84 .network-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0;flex-wrap:wrap}
+.face84 .face-row label,.face84 .network-controls label{display:flex;align-items:center;gap:5px;font-size:12px}
+.face84 #rfidPresent,.face84 #cloudApply{background:#522098;color:white;border:0;border-radius:7px;font-size:12px;padding:7px 10px;cursor:pointer}
+.face84 #rfidValue{width:98px;font:14px monospace;text-transform:uppercase}
+.face84 .face-art button{position:absolute;margin:0;padding:0;border:0;background:transparent;aspect-ratio:1;cursor:pointer;border-radius:50%;touch-action:none}
+#motionDome{left:44.6%;top:49%;width:10%}
+#motionDome[aria-pressed=true]{box-shadow:0 0 0 3px #7542d8,0 0 16px 7px #b68aff;background:#b287ff88}
+#joyKnob{left:38.2%;top:47.7%;width:14%;cursor:grab;background:url(/simulator/gadgets84.png) 74.24% 53% / 1428.57% auto}
+#joyKnob:active{cursor:grabbing}
+#joyKnob[data-direction=LEFT]{transform:translateX(-24%)}
+#joyKnob[data-direction=RIGHT]{transform:translateX(24%)}
+#joyKnob[data-direction=UP]{transform:translateY(-24%)}
+#joyKnob[data-direction=DOWN]{transform:translateY(24%)}
+#joyKnob[data-direction=CLICK]{transform:scale(.87);box-shadow:0 0 0 3px #b199fe}
+.face84 #standaloneState,.face84 #cardState{margin:0;color:#51248c;font-weight:bold}
+.face84 .hint84{text-align:center;color:#534969;font-size:12px;margin:4px 0}
+#virtualCard{position:absolute;pointer-events:none;top:62%;left:73%;width:26%;aspect-ratio:445/258;background:url(/simulator/gadgets84.png) 88.3% 91.6% / 281.8% auto;border-radius:7%;box-shadow:0 2px 7px #291a4d40;transform:rotate(9deg)}
+#virtualCard.reading{left:30%;top:41%;width:40%;transform:rotate(-6deg)}
+@media(prefers-reduced-motion:no-preference){#virtualCard{transition:all .22s ease}}
+#ultraDigits{position:absolute;left:34%;top:40%;width:34%;height:16%;display:grid;grid-template-columns:repeat(4,1fr);gap:6%}
+#ultraDigits .segment:not(.on){background:#251e22}
+#ultraSegmentValue{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.face84 .wifi-status{grid-template-columns:auto minmax(0,1fr);margin:6px 0;gap:5px 12px}
+.face84 .wifi-status dd{overflow-wrap:anywhere;margin:0}
+.face84 :is(#wifiState,#iotState)::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#a76159;margin-right:6px}
+.face84 :is(#wifiState,#iotState).online84::before{background:#108554;box-shadow:0 0 4px #49d698}
+.face84 .cloud-editor{grid-template-columns:1fr 62px;gap:5px}
+.face84 .cloud-editor label{min-width:0}
+.face84 #cloudValues{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}
+.face84 .ultra-controls{border:0;padding:0;margin:6px 0}
+.face84 .probe-help{margin:4px 0}
+#gadget-ultrasonic .photo-device>img,#gadget-soil .photo-device>img,#gadget-temperature .sensor-device>img{display:block;width:100%;height:136px;object-fit:cover}
+#gadget-soil .photo-device>img{height:168px}
