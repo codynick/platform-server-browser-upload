@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.92
+# CodyNick Portal 3.21.1-ai.94
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -384,6 +384,19 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.94 - Tabler controls and workspace layout
+
+- Tabler uses compact editor commands, larger menu rows, spaced panels, distinct active tabs and consistent buttons, forms and dialogs. Connect, Run and Stop retain separate states.
+- Updated the home page, community and account forms, AI tools, simulator, dashboard and sprite stage. Preserved block categories, syntax colors and live gadget indicators. All appearance changes are scoped to Tabler.
+- Upload codynick-tabler-3.21.1-ai.94.zip to an ai.93 platform host and run `sudo python3 codynick-tabler-3.21.1-ai.94.zip` from that directory. The patch backs up the affected web files under /root. Reload the page after installation. The server keeps its selected theme.
+
+### 3.21.1-ai.93 - Tabler platform theme
+
+- Superadmins can select Tabler in Accounts > Platform theme. The existing selection persists across upgrades. Open pages apply the shared setting on focus or within 30 seconds while visible.
+- Fold the desktop sidebar to icons or open the mobile drawer for platform links. Project menus, workspace tabs, Run and Connect stay in the editor.
+- Navigation adapts Tabler 1.8.8 from tabler-dev.zip (core/scss/layout/_navbar.scss, sidebar variables and core/js/src/sidebar.ts). The MIT license is in assets/tabler-LICENSE.txt.
+- From the upload directory on a 3.21.1-ai.92 platform server, run `sudo python3 codynick-tabler-3.21.1-ai.93.zip`. The installer backs up affected files under /root, restarts codynick-cas and restores the files if the health check fails.
 
 ### 3.21.1-ai.92 - Community project covers
 

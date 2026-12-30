@@ -350,7 +350,7 @@ def save_platform_theme():
     actor=auth.require_super(True)
     data=request.get_json()
     if not isinstance(data,dict) or set(data)!={'theme','revision'}:abort(400)
-    if data['theme'] not in ('default','codynick') or type(data['revision']) is not int:abort(400)
+    if data['theme'] not in ('default','codynick','tabler') or type(data['revision']) is not int:abort(400)
     with database() as db:
         db.execute('BEGIN IMMEDIATE')
         before=dict(db.execute('SELECT theme,revision FROM platform_appearance WHERE id=1').fetchone())

@@ -26,5 +26,8 @@ class ThemeTests(unittest.TestCase):
   with m.database() as db:
    row=db.execute("SELECT * FROM access_audit WHERE target='_platform_theme'").fetchone()
    self.assertEqual(row['actor'],'1');self.assertEqual(json.loads(row['before_json'])['theme'],'default')
-  self.assertEqual(self.save(theme='default',revision=2).json,dict(theme='default',revision=3))
+  self.assertEqual(self.save(theme='tabler',revision=2).json,dict(theme='tabler',revision=3))
+  m.init_access()
+  self.assertEqual(m.app.test_client().get('/api/platform/theme',base_url=m.ORIGIN).json,dict(theme='tabler',revision=3))
+  self.assertEqual(self.save(theme='default',revision=3).json,dict(theme='default',revision=4))
 if __name__=='__main__':unittest.main()
