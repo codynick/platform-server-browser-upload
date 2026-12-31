@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.105
+# CodyNick Portal 3.21.1-ai.106
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -404,6 +404,12 @@ self-assessments. Choosing **I’m a teacher** during setup only
 personalizes the journey.
 
 ## Revision history
+
+### 3.21.1-ai.106 - Simulator gadget sizing and smaller images
+
+- Reduced nine PNG files from 15.11 MB to 3.28 MB combined. Each is under 600 KB.
+- Matched the visible area of gadget bodies across the simulator, with roughly twice the area for CodyJoy Pro. The Ultrasonic sensor uses a sharper 506 KB close-up on the stage and keeps its full photo in the picker.
+- Run `upgrade-codynick` and hard-refresh the editor to load the updated images.
 
 ### 3.21.1-ai.105 - Journey progress and resume
 
