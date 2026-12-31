@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.94
+# CodyNick Portal 3.21.1-ai.97
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -384,6 +384,21 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 Open **Examples > Test Benches > CJP Production Test Bench**, connect CJP, choose Blocks or Python and press Run. Open Dashboard for sensor readings and output tests. See [TEST_BENCH.md](TEST_BENCH.md) for gadget requirements, operation and limitations.
 
 ## Revision history
+
+### 3.21.1-ai.97 - Save As and Load sign-in prompt
+
+- Signed-out users can click Save As and Load to see the same “Please sign in first.” message as Save.
+- On ai.96 run `sudo python3 codynick-save-3.21.1-ai.97.zip` and reload the editor.
+
+### 3.21.1-ai.96 - Signed-out Save prompt
+
+- Toolbar Save and File > Save show “Please sign in first.” for signed-out users.
+- On ai.95 run `sudo python3 codynick-save-3.21.1-ai.96.zip` and reload the editor.
+
+### 3.21.1-ai.95 - Illustrated example cards
+
+- Added 54 illustrated previews using simulator gadget images and sprite assets. The Examples window loads local previews on demand and keeps the text visible if a file is missing.
+- On the ai.94 host, run `sudo python3 codynick-illustrated-examples-3.21.1-ai.95.zip` and reload the editor. The installer backs up changed files under /root.
 
 ### 3.21.1-ai.94 - Tabler controls and workspace layout
 

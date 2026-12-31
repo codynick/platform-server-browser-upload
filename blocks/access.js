@@ -24,7 +24,7 @@
   note.textContent=!checked?'Checking':readonly()?'Read only':'';
   for(const id of ['newProject','menuUpload','importFile','importPythonSource','pythonFile','saveProject','exportPythonSource','saveNamed','menuSave','menuSaveAs','loadNamed']){
    const b=$(id);if(!b)continue;
-   const disallowed=!checked||(!user&&['saveNamed','menuSave','menuSaveAs','loadNamed'].includes(id));
+   const disallowed=!checked;
    b.disabled=disallowed||((running||pending||loading)&&!['saveProject','exportPythonSource'].includes(id));
    b.classList.toggle('access-disabled',disallowed);b.dataset.accessLabel=disallowed?(!user?'Sign in':'Save As'):'';
    if(disallowed)b.title=!user?'Sign in':'Save As';
@@ -72,6 +72,13 @@
  ws.addChangeListener(e=>{if(e.type==='create')flags();});
  document.addEventListener('keydown',e=>{if(readonly()&&e.target.closest('.blocklySvg')&&((e.ctrlKey||e.metaKey)&&['v','x','z'].includes(e.key.toLowerCase())||['Delete','Backspace'].includes(e.key))){e.preventDefault();e.stopImmediatePropagation();}},true);
  // Guard file actions even when another editor refreshes its controls.
- document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const guest=['saveNamed','menuSave','menuSaveAs','loadNamed'];if((!checked||!user)&&guest.includes(b.id)){e.preventDefault();e.stopImmediatePropagation();}},true);
+ document.addEventListener('click',e=>{
+  const button=e.target.closest('button');
+  if(!button||user)return;
+  if(!['saveNamed','menuSave','menuSaveAs','loadNamed'].includes(button.id))return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  if(checked)window.alert('Please sign in first.');
+ },true);
  ui();
 })();
