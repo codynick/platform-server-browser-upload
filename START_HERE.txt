@@ -1,3 +1,49 @@
+### 3.21.1-ai.105 - Journey progress and resume
+
+- Each chapter shows five progress segments. Independent work and assisted work count as done. Skips have a red cross. Practice stays open.
+- Previous and Next cross chapters. A blue ring and pointer highlight the selected stop. Map browsing preserves the resume step. Next asks for self-assessment on unfinished attempts. Repeating a previous project keeps its rating until feedback and returns to the saved stop.
+- Review all 15 stops from the last stop. Saved ai.104 journeys start from the existing recorded step.
+- Run `upgrade-codynick` for the full AI branch update and reload the editor. The standalone ai.104 patch is `codynick-journeys-3.21.1-ai.105.zip`.
+
+### 3.21.1-ai.104 - Examples choices for signed-in users
+
+- Each visit to Examples offers browsing or starting or resuming a journey. My journey returns directly to the saved step.
+- On ai.103 run `sudo python3 codynick-examples-3.21.1-ai.104.zip` and reload the editor.
+
+### 3.21.1-ai.103 - Direct editor sign-in
+
+- Sign-in automatically keeps the guest project in this tab without a confirmation. If the snapshot fails, the editor stays open.
+- On ai.102 run `sudo python3 codynick-examples-3.21.1-ai.103.zip` and reload the editor.
+
+### 3.21.1-ai.102 - Examples heading
+
+- Keep the Examples heading above the guest choices when reopening the window from the catalog.
+- On ai.101 run `sudo python3 codynick-examples-3.21.1-ai.102.zip` and reload the editor.
+
+### 3.21.1-ai.101 - Examples controls and sign-in recovery
+
+- Swapped Load Example and Cancel, emphasized the catalog title and added a header sign-in button and close control.
+- Guest sign-in in the editor uses a one-time same-tab project snapshot for up to 30 minutes. Save after returning to keep a private account copy. Running programs must stop first. Temporary AI inputs are excluded.
+- Run `sudo python3 codynick-examples-3.21.1-ai.101.zip` on ai.100 and reload the editor.
+
+### 3.21.1-ai.100 - Illustrated guest choices
+
+- Guests opening Examples can sign in for a saved journey or browse the full catalog without signing in. The catalog keeps its sign-in shortcut.
+- Run `sudo python3 codynick-guest-3.21.1-ai.100.zip` on ai.99 and reload the editor.
+
+### 3.21.1-ai.99 - Journey access and artwork
+
+- Guests open the example library with a sign-in shortcut. Journeys require an account.
+- Illustrated all setup and change cards, added round chapter artwork, moved Change journey to the header and fitted the journey to the editor window.
+- Run `sudo python3 codynick-journeys-3.21.1-ai.99.zip` on ai.98 and reload the editor.
+
+### 3.21.1-ai.98 - Example journeys
+
+- Examples offers three setup questions, three five-stop chapters, free navigation, repeat visits, skipping and self-assessment. Browse all opens the original catalog.
+- Guests resume in the same browser. Signed-in users save their place and feedback to their account. Save edited designs separately.
+- In Examples > Student journeys, admins can grant Teacher reporting access, select a teacher and assign students by account. Teachers see only assigned students. Removing Teacher clears their assignments.
+- Run `sudo python3 codynick-journeys-3.21.1-ai.98.zip` on ai.97. The installer restarts codynick-cas. Reload the editor.
+
 ### 3.21.1-ai.97 - Save As and Load sign-in prompt
 
 - Signed-out users can click Save As and Load to see the same “Please sign in first.” message as Save.

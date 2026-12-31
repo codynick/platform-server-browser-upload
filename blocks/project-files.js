@@ -88,8 +88,9 @@
  };
  $('loadExample').onclick=()=>loadExample($('example').value);
  let initialLoaded=false;
- window.addEventListener('codynick-account-ready',async()=>{
+ window.addEventListener('codynick-account-ready',async event=>{
   if(initialLoaded)return;initialLoaded=true;
+  if(event.detail?.restored)return;
   if(new URLSearchParams(location.search).has('shared')){if(window.CodySharingImport)await window.CodySharingImport();else window.addEventListener('codynick-sharing-import-ready',()=>void window.CodySharingImport(),{once:true});return;}
   const requested=new URLSearchParams(location.search).get('example');
   if(!requested){
@@ -103,5 +104,12 @@
   }
   try{const response=await fetch('python-examples.json');if(!response.ok)throw Error('Cannot load examples');const catalog=await response.json();const id=requested;if(!catalog[id])throw Error('Unknown example');await loadExample(id,false);}catch(e){say(e.message);}
  });
- window.CodyProjectFiles={capture,validate,stopped,loadProject,loadExample,read:CodyProjectArchive.decode,download};
+ function signInSnapshot(){
+  stopped();
+  const project=capture();
+  project.editor.publication=null;
+  validate(project);
+  return project;
+ }
+ window.CodyProjectFiles={signInSnapshot,capture,validate,stopped,loadProject,loadExample,read:CodyProjectArchive.decode,download};
 })();

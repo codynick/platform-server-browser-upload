@@ -42,6 +42,40 @@
   }path.textContent='Examples › '+category+' · '+count+' results';if(!count)results.textContent='No matching examples.';
  }
  search.oninput=render;
- $('menuExamples').onclick=()=>{selected=select.value;render();dialog.showModal();search.focus();};
- fetch('python-examples.json?v=3.21.1-ai.95').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=Object.fromEntries(Object.entries(data).filter(([,entry])=>!entry.mergedInto));render();}).catch(e=>{results.textContent=e.message;});
+ const back=document.createElement('button');
+ back.type='button';back.className='jreturn';back.textContent='← My journey';
+ const header=document.createElement('div');
+ header.className='catalog-header';
+ const close=document.createElement('button');
+ close.type='button';close.textContent='×';close.setAttribute('aria-label','Close examples');
+ close.onclick=()=>dialog.close();
+ const title=$('examplesTitle');
+ title.after(header);
+ header.append(back,close);
+ const cancel=$('closeExamples'),load=$('loadExample');
+ cancel.before(load);
+ load.classList.add('example-primary');
+ cancel.classList.add('example-cancel');
+ function browse(guest=false){
+  back.textContent=guest?'Sign in for journeys →':'← My journey';
+  back.onclick=guest?()=>{dialog.close();$('accountButton').click();}:()=>showJourney(true);
+  heading.textContent=originalHeading;
+  header.prepend(title);
+  dialog.classList.remove('guided');
+  selected=select.value;render();search.focus();
+ }
+ const journey=window.createJourney(dialog,browse);
+ const heading=$('examplesTitle');
+ const originalHeading=heading.textContent;
+ function showJourney(direct=false){
+  heading.textContent='Examples';
+  journey.root.before(title);
+  dialog.classList.add('guided');
+  if(!dialog.open)dialog.showModal();
+  journey.open(catalog,direct);
+ }
+ back.onclick=showJourney;
+ $('menuExamples').onclick=()=>showJourney();
+ dialog.addEventListener('resume-journey',()=>showJourney(true));
+ fetch('python-examples.json?v=3.21.1-ai.95').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=Object.fromEntries(Object.entries(data).filter(([,entry])=>!entry.mergedInto));render();if(dialog.open&&dialog.classList.contains("guided"))showJourney();}).catch(e=>{results.textContent=e.message;});
 })();

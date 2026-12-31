@@ -1,5 +1,5 @@
 """CodyNick CAS account API. Run behind Apache on loopback only."""
-import hashlib, json, os, secrets, sqlite3, time
+import re, hashlib, json, os, secrets, sqlite3, time
 from contextlib import contextmanager
 from urllib.parse import urlencode, urlsplit
 import requests
@@ -47,6 +47,9 @@ def init_db():
     with database() as db:
         db.executescript('''
         PRAGMA journal_mode=WAL;
+        CREATE TABLE IF NOT EXISTS journeys(uid TEXT PRIMARY KEY,body TEXT,revision INTEGER,updated INTEGER);
+        CREATE TABLE IF NOT EXISTS journey_teachers(uid TEXT PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS journey_roster(teacher TEXT,student TEXT,PRIMARY KEY(teacher,student));
         CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, name TEXT, email TEXT);
         CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id TEXT,csrf TEXT,expires INTEGER);
         CREATE TABLE IF NOT EXISTS logins(state TEXT PRIMARY KEY,browser TEXT,expires INTEGER);
@@ -521,3 +524,104 @@ def save_hardware_timing():
         after=dict(db.execute('SELECT command_ms,read_ms,revision FROM hardware_timing WHERE id=1').fetchone())
         db.execute('INSERT INTO access_audit(actor,target,at,before_json,after_json) VALUES(?,?,?,?,?)',(actor['user_id'],'_hardware_timing',int(time.time()),json.dumps(before),json.dumps(after)))
     return jsonify(**after)
+
+# Journey records belong to the authenticated learner. Teacher is a reporting
+# permission only, independent of account administration and run limits.
+@app.route('/api/journey', methods=['GET','PUT'])
+def journey():
+    actor = authenticated(request.method == 'PUT')
+    uid = actor['user_id']
+    with database() as db:
+        if request.method == 'PUT':
+            if not request.content_length or request.content_length > 16384:
+                abort(413)
+            data = request.get_json()
+            if not isinstance(data, dict):
+                abort(400)
+            state = data.get('state')
+            revision = data.get('revision')
+            if type(revision) is not int or not isinstance(state, dict):
+                abort(400)
+            required = {'answers','current','scores','expanded'}
+            if not required <= set(state) <= required | {'pending','returnTo'}:
+                abort(400)
+            pending = state.get('pending', [])
+            if not isinstance(pending,list) or len(pending)>100:
+                abort(400)
+            ids = pending + ([state['returnTo']] if state.get('returnTo') is not None else [])
+            if any(not isinstance(k,str) or not re.fullmatch('[a-z0-9-]{1,90}',k) for k in ids):
+                abort(400)
+            answers = state['answers']
+            scores = state['scores']
+            if not isinstance(answers,list) or len(answers)!=3 or any(type(n) is not int or n not in range(4) for n in answers):
+                abort(400)
+            if not isinstance(scores,dict) or len(scores)>100 or type(state['expanded']) is not bool:
+                abort(400)
+            if any(not isinstance(k,str) or not re.fullmatch('[a-z0-9-]{1,90}',k) for k in [state['current'],*scores]):
+                abort(400)
+            if any(type(v) is not int or v not in range(1,5) for v in scores.values()):
+                abort(400)
+            db.execute('BEGIN IMMEDIATE')
+            current = db.execute('SELECT revision FROM journeys WHERE uid=?',(uid,)).fetchone()
+            if revision != (current[0] if current else 0):
+                abort(409)
+            db.execute('INSERT OR REPLACE INTO journeys VALUES(?,?,?,?)',
+                       (uid,json.dumps(state),revision+1,int(time.time())))
+            return jsonify(revision=revision+1)
+        row = db.execute('SELECT body,revision FROM journeys WHERE uid=?',(uid,)).fetchone()
+        teacher = db.execute('SELECT 1 FROM journey_teachers WHERE uid=?',(uid,)).fetchone()
+        return jsonify(state=json.loads(row[0]) if row else None, revision=row[1] if row else 0,
+                       teacher=bool(teacher), admin=access_for(uid)['role']=='admin')
+
+
+@app.get('/api/journey/class')
+def journey_class():
+    uid = authenticated()['user_id']
+    admin = access_for(uid)['role']=='admin'
+    with database() as db:
+        if admin:
+            term = request.args.get('q','')[:150]
+            rows = db.execute('''SELECT u.id,u.name,j.body,j.updated FROM users u
+                LEFT JOIN journeys j ON j.uid=u.id
+                WHERE instr(lower(u.id),lower(?)) OR instr(lower(u.name),lower(?))
+                ORDER BY u.name,u.id LIMIT 100''',(term,term)).fetchall()
+            teachers = [r[0] for r in db.execute('SELECT uid FROM journey_teachers')]
+            assignments = [list(r) for r in db.execute('SELECT teacher,student FROM journey_roster')]
+        else:
+            if not db.execute('SELECT 1 FROM journey_teachers WHERE uid=?',(uid,)).fetchone():
+                abort(403)
+            rows = db.execute('''SELECT u.id,u.name,j.body,j.updated FROM journey_roster r
+                JOIN users u ON u.id=r.student LEFT JOIN journeys j ON j.uid=u.id
+                WHERE r.teacher=? ORDER BY u.name,u.id''',(uid,)).fetchall()
+            teachers, assignments = [], []
+        return jsonify(teachers=teachers, assignments=assignments,
+                       students=[dict(id=r[0],name=r[1],state=json.loads(r[2]) if r[2] else None,
+                                      updated=r[3]) for r in rows])
+
+
+@app.put('/api/journey/assignment')
+def journey_assignment():
+    admin_user(True)
+    data = request.get_json()
+    if not isinstance(data,dict) or type(data.get('enabled')) is not bool:
+        abort(400)
+    teacher = data.get('teacher')
+    student = data.get('student')
+    with database() as db:
+        db.execute('BEGIN IMMEDIATE')
+        for uid in [teacher] + ([student] if 'student' in data else []):
+            if not isinstance(uid,str) or not db.execute('SELECT 1 FROM users WHERE id=?',(uid,)).fetchone():
+                abort(400)
+        if 'student' in data:
+            if student==teacher or not db.execute('SELECT 1 FROM journey_teachers WHERE uid=?',(teacher,)).fetchone():
+                abort(400)
+            if data['enabled']:
+                db.execute('INSERT OR IGNORE INTO journey_roster VALUES(?,?)',(teacher,student))
+            else:
+                db.execute('DELETE FROM journey_roster WHERE teacher=? AND student=?',(teacher,student))
+        elif data['enabled']:
+            db.execute('INSERT OR IGNORE INTO journey_teachers VALUES(?)',(teacher,))
+        else:
+            db.execute('DELETE FROM journey_teachers WHERE uid=?',(teacher,))
+            db.execute('DELETE FROM journey_roster WHERE teacher=?',(teacher,))
+    return jsonify(ok=True)

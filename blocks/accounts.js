@@ -16,7 +16,51 @@
  const passwordLink=document.createElement('a');passwordLink.href='/auth/password';passwordLink.textContent='Change local password';passwordLink.setAttribute('role','menuitem');
  menu.append(subscription,status,admin,passwordLink,out);account.append(sign,menu);if(toolbar)toolbar.append(account);
  function closeMenu(focus=false){menu.hidden=true;sign.setAttribute('aria-expanded','false');if(focus)sign.focus();}
- sign.onclick=()=>{if(!user){if(confirm('Sign in? Unsaved changes will close.'))location.href='/auth/login';return;}menu.hidden=!menu.hidden;sign.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)subscription.focus();};
+ // Only a guest's explicit sign-in in this editor tab may carry a draft.
+ const draftKey='codynick-signin-draft-v1';
+ function signIn(){
+  if(!editor){
+   if(confirm('Sign in? Unsaved changes will close.'))location.href='/auth/login';
+   return;
+  }
+  try{
+   const project=window.CodyProjectFiles.signInSnapshot();
+   sessionStorage.setItem(draftKey,JSON.stringify({time:Date.now(),project}));
+  }catch(e){
+   alert('Sign-in paused. '+e.message+' Please download your project first.');
+   return;
+  }
+  location.href='/auth/login';
+ }
+ async function resumeDraft(){
+  if(!editor)return;
+  let raw;
+  try{
+   raw=sessionStorage.getItem(draftKey);
+   if(!raw)return;
+   sessionStorage.removeItem(draftKey);
+   const {time,project}=JSON.parse(raw);
+   if(!Number.isFinite(time)||Date.now()-time>30*60*1000||Date.now()<time)return;
+   if(document.readyState!=='complete')await new Promise(resolve=>window.addEventListener('load',resolve,{once:true}));
+   const marker=localStorage.getItem('codynick-active-account');
+   if(marker!==(user?.user_id||'__guest__'))return;
+   await window.CodyProjectFiles.loadProject(project);
+   say(user?'Project restored. Save to keep a copy in your account.':'Project restored.');
+   return true;
+  }catch(error){
+   if(raw){
+    const link=document.createElement('a');
+    try{
+     const bytes=await CodyProjectArchive.encode(JSON.parse(raw).project);
+     link.href=URL.createObjectURL(new Blob([bytes],{type:'application/zip'}));
+     link.download='Recovered-project.codynick';link.click();
+     setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+     alert('The editor could not restore your project. A recovery download was requested.');
+    }catch{alert('Could not restore the project. '+error.message);}
+   }
+  }
+ }
+ sign.onclick=()=>{if(!user){signIn();return;}menu.hidden=!menu.hidden;sign.setAttribute('aria-expanded',String(!menu.hidden));if(!menu.hidden)subscription.focus();};
  subscription.onclick=()=>{status.hidden=!status.hidden;subscription.setAttribute('aria-expanded',String(!status.hidden));};
  document.addEventListener('click',e=>{if(!account.contains(e.target))closeMenu();});
  account.addEventListener('keydown',e=>{
@@ -69,9 +113,12 @@
    const previous=localStorage.getItem('codynick-active-account');
    accountChanged(marker,previous!==marker);
    if(previous!==marker)localStorage.setItem('codynick-active-account',marker);
+   const firstCheck=!checked;
    user=data.user;csrf=data.csrf;checked=true;window.CodyAccess?.setIdentity(user,data.access,csrf);
    if(reloading)return;
-   document.body.style.visibility='visible';showAccount(data.access);window.dispatchEvent(new CustomEvent('codynick-account-ready'));
+   const restored=firstCheck&&await resumeDraft();
+   if(started!==generation&&observed!==marker)return;
+   document.body.style.visibility='visible';showAccount(data.access);window.dispatchEvent(new CustomEvent('codynick-account-ready',{detail:{restored}}));
   }catch(e){sign.disabled=true;out.disabled=true;sign.title='Account service unavailable. Reload to retry.';csrf=null;}finally{checking=false;if(refreshPending){refreshPending=false;void check();}}
  }
  out.onclick=async()=>{closeMenu();if(busy||!confirm('Sign out? Unsaved changes will close.'))return;busy=true;try{const result=await api('/auth/logout','POST');accountChanged('__guest__',true);localStorage.setItem('codynick-active-account','__guest__');location.href=result.logout_url;}catch(e){say(e.message);}finally{busy=false;}};
@@ -130,6 +177,9 @@
   const marker=localStorage.getItem('codynick-active-account');
   accountChanged(marker,false);
   if(checking)refreshPending=true;else void check();
+ });
+ if(editor)window.addEventListener('pageshow',event=>{
+  if(event.persisted){try{sessionStorage.removeItem(draftKey);}catch{}void check();}
  });
  await check();setInterval(()=>{if(!document.hidden)return check();},15000);window.addEventListener('focus',check);
 })();

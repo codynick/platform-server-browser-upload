@@ -30,6 +30,20 @@ class Tests(unittest.TestCase):
   client.set_cookie(m.COOKIE,token,domain='ide.codynick.com',secure=True)
   return {'Origin':m.ORIGIN,'X-CSRF-Token':csrf}
  def call(self,method,path,**kwargs):return getattr(self.client,method)(path,base_url=m.ORIGIN,**kwargs)
+ def test_journey_resume_and_revision_conflict(self):
+  headers=self.user(self.client,'journey-student')
+  path='/api/journey'
+  old=dict(answers=[0,0,0],current='zone-09',scores={'zone-04':1},expanded=True)
+  def save(state,revision):
+   return self.call('put',path,headers=headers,json=dict(state=state,revision=revision))
+  self.assertEqual(save(old,0).status_code,200)
+  redo=dict(old,current='zone-04',returnTo='zone-09',pending=['zone-04'])
+  self.assertEqual(save(redo,1).status_code,200)
+  self.assertEqual(save(old,1).status_code,409)
+  self.assertEqual(save(dict(redo,pending='zone-04'),2).status_code,400)
+  self.assertEqual(self.call('get',path).json['state'],redo)
+  with m.database() as db:
+   db.execute('DELETE FROM journeys WHERE uid=?',('journey-student',))
  def test_first_admin_reservation_requires_verified_cas_sign_in(self):
   import importlib.util
   from pathlib import Path
@@ -267,7 +281,7 @@ class Tests(unittest.TestCase):
   page=self.call('get','/auth/confirm')
   self.assertEqual(page.headers['Referrer-Policy'],'same-origin')
   self.assertIn(b'<style nonce="',page.data)
-  nonce=re.search(r'<style nonce="([^" ها]+)"',page.text).group(1)
+  nonce=re.search(r'<style nonce="([^" Ù‡Ø§]+)"',page.text).group(1)
   self.assertIn("style-src 'nonce-"+nonce+"'",page.headers['Content-Security-Policy'])
   self.assertEqual(self.call('get','/api/me').headers['Referrer-Policy'],'no-referrer')
  def test_null_origin_rejected_with_retry_page(self):
