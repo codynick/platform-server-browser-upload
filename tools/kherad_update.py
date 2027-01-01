@@ -12,7 +12,7 @@ import tempfile
 from contextlib import closing
 
 REPO = Path(__file__).resolve().parents[1]
-VERSION = '3.21.1-kherad.4'
+VERSION = '3.21.1-kherad.5'
 SECTIONS = ('admin', 'blocks', 'simulator', 'dashboard', 'sharing')
 PAGES = ('index.html', 'landing.css', 'VERSION', 'README.md', 'RELEASE_NOTES.md',
          'START_HERE.txt', 'PROJECT_FORMAT.md', 'TEST_BENCH.md', 'AI_IMAGE_DETECTION.md')
@@ -185,8 +185,8 @@ class Site:
             if (source / 'VERSION').read_text().strip() != VERSION:
                 raise ValueError('Wrong release')
             current = (self.web / 'VERSION').read_text().strip()
-            if current not in ('3.21.1-kherad.3', VERSION):
-                raise ValueError('Expected Kherad.3 or Kherad.4. No configuration changes made.')
+            if current not in ('3.21.1-kherad.3', '3.21.1-kherad.4', VERSION):
+                raise ValueError('Expected Kherad.3, Kherad.4 or Kherad.5. No configuration changes made.')
             for name in ('ldap_auth.py', 'local_auth.py', 'example_packages.py', 'requirements.txt'):
                 if (source / 'cas/backend' / name).read_text(encoding='utf8') != (self.backend / name).read_text(encoding='utf8'):
                     raise ValueError(f'Installed {name} differs. Inspect locally before upgrading.')

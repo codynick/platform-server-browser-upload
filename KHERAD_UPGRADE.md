@@ -1,6 +1,6 @@
-# Kherad.4 upgrade and recovery
+# Kherad.5 upgrade and recovery
 
-This release targets an existing 3.21.1-kherad.3 installation or a repeat of .4.
+This release targets an existing 3.21.1-kherad.3 or .4 installation or a repeat of .5.
 It leaves Apache, external TLS, LDAP code, the Python environment, service unit
 and CAS configuration in place. The account service is restarted, so allow
 a maintenance window. No LDAP probe, bind or credential reset is part of setup.

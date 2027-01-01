@@ -1,3 +1,7 @@
+### 3.21.1-kherad.5 - Share example links
+
+- Copy a link from a catalog card or the selected journey project. Links open the original example in the editor on the current site. A checkmark and message confirm copying, with manual copying available when clipboard access is unavailable.
+
 ### 3.21.1-kherad.4 - Seasonal journeys and protected Kherad upgrades
 
 - Integrated ai.51 through ai.112, including three themes, 105 catalog entries, four-season journeys and reports, hardware timing, simulator and firmware updates, Community covers and editor navigation.

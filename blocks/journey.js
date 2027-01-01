@@ -375,7 +375,9 @@ window.createJourney = function(dialog, browse) {
    const row=node('div','','jpanel');
    const task=node('div');
    const challenge=aliases[id]?.[1]||catalog[id].help.split(/(?<=[.!?])\s/).slice(0,2).join(' ');
-   task.append(node('h3',title(id)),node('p',challenge));
+   const heading=node('h3',title(id));
+   heading.append(window.createExampleShareButton(id,title(id)));
+   task.append(heading,node('p',challenge));
    if(!student){
     const previous=button('← Previous',()=>select(steps[index-1]));
     previous.disabled=index===0;

@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-kherad.4
+# CodyNick Portal 3.21.1-kherad.5
 
 For an existing installation use [Kherad upgrade and rollback](KHERAD_UPGRADE.md). Do not rerun authentication provisioning.
 
@@ -261,6 +261,10 @@ See [DFPlayer examples and mapping](blocks/examples/DFPLAYER_EXAMPLES.md) for th
 emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
+
+### 3.21.1-kherad.5 - Share example links
+
+- Copy a link from a catalog card or the selected journey project. Links open the original example in the editor on the current site. A checkmark and message confirm copying, with manual copying available when clipboard access is unavailable.
 
 ### 3.21.1-kherad.4 - Seasonal journeys and protected Kherad upgrades
 

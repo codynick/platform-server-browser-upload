@@ -38,7 +38,10 @@
    preview.decoding='async';
    preview.onerror=()=>preview.remove();
    preview.src=e.preview||'example-previews/'+encodeURIComponent(id)+'.webp';
-   card.append(preview,title,help,tags);card.onclick=()=>{selected=id;if(![...select.options].some(o=>o.value===id)){const o=new Option(e.title,id);select.append(o);}select.value=id;render();$('loadExample').focus();};card.ondblclick=()=>$('loadExample').click();results.append(card);
+   card.append(preview,title,help,tags);card.onclick=()=>{selected=id;if(![...select.options].some(o=>o.value===id)){const o=new Option(e.title,id);select.append(o);}select.value=id;render();$('loadExample').focus();};card.ondblclick=()=>$('loadExample').click();const tile=document.createElement('div');
+   tile.className='example-tile';
+   tile.append(card,window.createExampleShareButton(id,e.title));
+   results.append(tile);
   }path.textContent='Examples › '+category+' · '+count+' results';if(!count)results.textContent='No matching examples.';
  }
  search.oninput=render;
