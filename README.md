@@ -1,19 +1,22 @@
-# CodyNick Portal 3.21.1-kherad.3
+# CodyNick Portal 3.21.1-kherad.4
+
+For an existing installation use [Kherad upgrade and rollback](KHERAD_UPGRADE.md). Do not rerun authentication provisioning.
+
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
-Use only Soil Moisture I2C ID104 (0x68), with CodyPi 1.19.11. Missing, timed-out or invalid soil gadget readings return zero without stopping the program. Keep existing Blocks/Python APIs and soil simulation. Retain all earlier cumulative features. Physical CJP/gadget validation remains pending.
+Use only Soil Moisture I2C ID104 (0x68), with CodyPi 1.19.15. Missing, timed-out or invalid soil gadget readings return zero without stopping the program. Keep existing Blocks/Python APIs and soil simulation. Retain all earlier cumulative features. Physical CJP/gadget validation remains pending.
 
-Add General > My Blocks > Make a Block for reusable command stacks with Number, Text and Boolean inputs. Custom blocks support nested calls, local parameters, rename/edit/reorder, duplication, native undo/redo, project save/load and published viewer rendering. Generate async browser Python and transfer it explicitly to the Python editor. Hardware/Simulation targets remain on the blocks inside the definition. Stop interrupts calls and loops; recursion is limited to 32 frames. Retain all prior gadgets, audio and Demo projects. Firmware remains CodyPi 1.19.11.
+Add General > My Blocks > Make a Block for reusable command stacks with Number, Text and Boolean inputs. Custom blocks support nested calls, local parameters, rename/edit/reorder, duplication, native undo/redo, project save/load and published viewer rendering. Generate async browser Python and transfer it explicitly to the Python editor. Hardware/Simulation targets remain on the blocks inside the definition. Stop interrupts calls and loops; recursion is limited to 32 frames. Retain all prior gadgets, audio and Demo projects. Firmware remains CodyPi 1.19.15.
 
 See [My Blocks guide](blocks/MY_BLOCKS.md).
 
 DFPlayer now supports prerecorded phrases, numbers, emotions, playback controls
 and real-audio simulation. Four new paired examples are under Demo. Hardware
-requires bundled CodyPi 1.19.11. See blocks/examples/DFPLAYER_EXAMPLES.md.
+requires bundled CodyPi 1.19.15. See blocks/examples/DFPLAYER_EXAMPLES.md.
 
 Air Temp/Hum also provides temperature and humidity blocks, with mist spray and
-heater simulation assets. Hardware requires bundled CodyPi firmware 1.19.11.
+heater simulation assets. Hardware requires bundled CodyPi firmware 1.19.15.
 
 The five earlier welcome projects are also available in Examples > Demo, each with Simulation and
 Hardware versions and matching Blocks/Python. See blocks/examples/WELCOME_DEMOS.md.
@@ -24,7 +27,7 @@ a light toward the marked sensing point increases the measured percentage.
 Below the photo are the intensity label, numeric box and progress bar.
 All earlier editor, RGB LED, display and branded-block improvements are retained.
 
-CodyPi 1.19.11 is bundled for Sound Player, Light Sensor and Air Temp/Hum hardware.
+CodyPi 1.19.15 is bundled for Sound Player, Light Sensor and Air Temp/Hum hardware.
 Reconnect the CJP and accept its firmware update. Simulation needs no board.
 
 Cumulative hardware block update: number/variable sockets, RGB LED naming, and
@@ -41,7 +44,7 @@ Repository: [codynick/platform-server-browser-upload](https://github.com/codynic
 For the standard CodyNick installation, see the [main branch](https://github.com/codynick/platform-server-browser-upload/tree/main#readme) for its installation command.
 
 The searchable example library groups projects into Demo, General, Sensors, Hardware, Dashboards,
-Sprites and Combined projects. A fresh editor loads the first catalog example;
+Sprites and Combined projects. A fresh editor opens an empty workspace;
 landing-page cards open their selected example. Every example is an editable
 personal copy containing both programs and complete panel setup, initially stopped.
 See [the project table](blocks/examples/ZONE_EXAMPLES.md) for the fifteen zone examples.
@@ -59,8 +62,8 @@ Ubuntu unattended upgrades are using it. If that wait expires, let the other
 package operation finish and rerun the same command. No separate workaround
 configuration is required.
 
-The updater keeps a separate Kherad checkout at /root/platform-server-browser-upload-kherad,
-installs Git LFS, and downloads the language model before deploying the website.
+The updater keeps a separate Kherad checkout at /root/platform-server-browser-upload-kherad.
+Fresh installations install Git LFS. Existing installations use the installed Git LFS to fetch the model.
 It reuses the saved domain and CAS configuration and creates a website backup.
 Allow disk space for the checkout, LFS cache, deployed files, and backups.
 Close old tabs and hard-refresh /blocks/ after deployment.
@@ -72,28 +75,14 @@ The developer checks and reference results are in tests/ai.
   firmware checking/upload support.
 - Simulation and live dashboards, including momentary/toggle buttons, sliders,
   graphs and red/green LED indicators.
-- One sprite with eleven appearances, motion/sensing/speech, and Open Stage in a
+- One sprite with fifteen appearances, motion/sensing/speech, and Open Stage in a
   separate tab. Keep the originating editor open to run the program.
 - Complete .codynick ZIP projects and account snapshots with both programs and
-  scene configuration; all thirty-two examples restore both editors and initial state.
+  scene configuration; all visible examples restore both editors and initial state.
 
 See [SPRITES.md](SPRITES.md), [DASHBOARD_WIDGETS.md](DASHBOARD_WIDGETS.md),
 [APPEARANCES.md](APPEARANCES.md), [PROJECT_FORMAT.md](PROJECT_FORMAT.md) and
 [VALIDATION.md](VALIDATION.md).
-
-## Alternative: manual ZIP upgrade
-
-Upload codynick-platform-upgrade-3.18.0.zip to /root/ on the existing server and run:
-
-```bash
-sudo unzip -o /root/codynick-platform-upgrade-3.18.0.zip -d /root/ && sudo bash /root/codynick-platform-upgrade-3.18.0/update-local.sh
-```
-
-The ZIP verifies its payload, reuses the saved domain and preserves the account
-backend/settings/database. It prints a website backup location. Roll back the
-latest manual update with `sudo bash /root/codynick-python-rollback.sh`.
-For the GitHub installer, use the exact website and CAS backup/rollback paths
-printed during that installation. No new compilation/backend service is added.
 
 ## Feature visibility
 
@@ -101,9 +90,6 @@ In `/admin/superadmin.html`, use **Features → Show AI tools and examples** and
 **Save feature settings**. AI is shown by default. Uncheck to hide its tools,
 toolbox tab and examples; reload editor tabs after saving. Existing projects and
 direct links still work. Feature settings are separate from LDAP/CAS settings.
-
-To undo this revision, revert its dedicated commit on Kherad and rerun the same
-server setup command. The prior release is `e746a1d` (3.21.1-kherad.1).
 
 ## Server requirements
 
@@ -207,35 +193,8 @@ The fixed-callback CAS flow retains its explicit identity confirmation step at
 
 ## Maintainer publishing procedure
 
-1. Copy the complete cumulative release contents into the root of your local
-   repository. Keep the existing `.git` directory; do not add a nested package
-   folder around the source.
-2. Review, commit, and push the release to `AI` using your own GitHub account.
-3. Close all old CodyNick editor, simulator, and dashboard tabs.
-4. Run the same single-line VPS command shown above.
-5. Open the editor at your domain's `/blocks/` path and press **Ctrl+F5**.
-
-Example commands from your local repository, with `AI` checked out:
-
-```bash
-git status
-git add .
-git commit -m "Upgrade CodyNick Portal"
-git push origin AI
-```
-
-For a README-only change, stage only that file:
-
-```bash
-git add README.md
-git commit -m "Document setup command and working CAS settings"
-git push origin AI
-```
-
-An upgrade preserves existing CAS configuration and private project data. The
-VPS Git checkout must be clean and on `AI`; setup stops instead of overwriting
-uncommitted server-checkout changes. Already-open tabs keep running old scripts
-until closed/reloaded.
+Keep this installation on branch Kherad. Review deployment, authentication and
+feature visibility tests before publishing. See [upgrade and rollback](KHERAD_UPGRADE.md).
 
 ## Server locations and diagnostics
 
@@ -303,6 +262,13 @@ emotion duplicate choices, number ranges and hardware stop limitation.
 
 ## Revision history
 
+### 3.21.1-kherad.4 - Seasonal journeys and protected Kherad upgrades
+
+- Integrated ai.51 through ai.112, including three themes, 105 catalog entries, four-season journeys and reports, hardware timing, simulator and firmware updates, Community covers and editor navigation.
+- Kept the Kherad HTTP origin behind external HTTPS, account role controls and optional AI visibility. Hidden AI projects are replaced in journeys.
+- Existing installations use a Kherad-only application updater with a verified pre-update snapshot. It skips authentication setup, LDAP files, virtual environment changes and Apache configuration. See KHERAD_UPGRADE.md for recovery and limitations.
+- Live server, directory sign-in and physical hardware validation remain pending.
+
 CodyNick 3.21.1-kherad.3 — Admin role toggles
 
 Allow ordinary admins to promote users to admin and demote admins to user using the account panel. Keep the superadmin protected and prevent demoting the last admin. Preserve superadmin-only runtime/cooldown limit changes and authentication/feature settings, CSRF enforcement and role-change auditing. Add regression coverage for promotion, demotion, immediate access changes and protected accounts. Local automated validation only; live server and physical device validation pending. Previous release: 8e68b40 (3.21.1-kherad.2); revert this dedicated commit to roll back.
@@ -318,15 +284,285 @@ CodyNick 3.21.1-kherad.1 — External HTTPS reverse proxy
 Create the Kherad branch from committed AI 3.21.1-ai.50. Serve codynick.kheradedu.ir on origin port 80, with TLS and HTTPS redirects managed by the external reverse proxy. Remove local Certbot and port 443 requirements. Install authentication/API routes on HTTP while retaining HTTPS public URLs and secure cookies. Fetch Kherad for repeat one-command updates using a separate checkout. Preserve accounts, projects, configuration, backups and rollback. Local automated verification only; live server and physical device validation pending.
 
 
+### 3.21.1-ai.112 - Journey navigation
+
+- Added Back to Examples to the journey header so learners can return to the opening choices without closing the dialog or changing their saved progress.
+- Added Change journey to the opening Examples window for signed-in learners with a saved journey.
+
+### 3.21.1-ai.111 - Journey feedback button contrast
+
+- Gave the floating “How did it go?” button a solid purple background and bold white text across editor themes.
+
+### 3.21.1-ai.110 - Open journey projects in the editor
+
+- Click a journey icon to preview the project or double-click to open it in the editor. The Open in editor button provides the same action for touch and keyboard users.
+- Kept the workspace replacement confirmation and existing journey progress rules.
+
+### 3.21.1-ai.109 - Four-season journeys
+
+- Added Spring, Summer, Autumn and Winter tabs with five projects each, seasonal landscapes, progress indicators and completion badges.
+- Kept the first 15 projects in order on existing journeys and added five Winter projects per path. Browsing seasons leaves saved progress intact.
+- Updated student reports to use season names and added a celebration for finishing all 20 projects.
+
+### 3.21.1-ai.108 - Explore examples caption
+
+- The Explore examples card now reads "Pick any of the 100+ examples." The catalog still shows exact counts.
+
+### 3.21.1-ai.107 - Learning projects and expanded journeys
+
+- Added 51 paired Blocks and Python projects, bringing the visible catalog to 105. Added butterfly, bear, monster and star appearances.
+- Added ten audience paths with three five-step chapters each. Learners can keep their existing route or switch to an expanded journey. Reports use the saved route.
+- Retained ai.106 simulator gadget sizing and optimized images. The learning projects support simulation. No physical device validation was performed.
+
+### 3.21.1-ai.106 - Simulator gadget sizing and smaller images
+
+- Reduced nine PNG files from 15.11 MB to 3.28 MB combined. Each is under 600 KB.
+- Matched the visible area of gadget bodies across the simulator, with roughly twice the area for CodyJoy Pro. The Ultrasonic sensor uses a sharper 506 KB close-up on the stage and keeps its full photo in the picker.
+- Run `upgrade-codynick` and hard-refresh the editor to load the updated images.
+
+### 3.21.1-ai.105 - Journey progress and resume
+
+- Each chapter shows five progress segments. Independent work and assisted work count as done. Skips have a red cross. Practice stays open.
+- Previous and Next cross chapters. A blue ring and pointer highlight the selected stop. Map browsing preserves the resume step. Next asks for self-assessment on unfinished attempts. Repeating a previous project keeps its rating until feedback and returns to the saved stop.
+- Review all 15 stops from the last stop. Saved ai.104 journeys start from the existing recorded step.
+- Run `upgrade-codynick` for the full AI branch update and reload the editor. The standalone ai.104 patch is `codynick-journeys-3.21.1-ai.105.zip`.
+
+### 3.21.1-ai.104 - Examples choices for signed-in users
+
+- Each visit to Examples offers browsing or starting or resuming a journey. My journey returns directly to the saved step.
+- On ai.103 run `sudo python3 codynick-examples-3.21.1-ai.104.zip` and reload the editor.
+
+### 3.21.1-ai.103 - Direct editor sign-in
+
+- Sign-in automatically keeps the guest project in this tab without a confirmation. If the snapshot fails, the editor stays open.
+- On ai.102 run `sudo python3 codynick-examples-3.21.1-ai.103.zip` and reload the editor.
+
+### 3.21.1-ai.102 - Examples heading
+
+- Keep the Examples heading above the guest choices when reopening the window from the catalog.
+- On ai.101 run `sudo python3 codynick-examples-3.21.1-ai.102.zip` and reload the editor.
+
+### 3.21.1-ai.101 - Examples controls and sign-in recovery
+
+- Swapped Load Example and Cancel, emphasized the catalog title and added a header sign-in button and close control.
+- Guest sign-in in the editor uses a one-time same-tab project snapshot for up to 30 minutes. Save after returning to keep a private account copy. Running programs must stop first. Temporary AI inputs are excluded.
+- Run `sudo python3 codynick-examples-3.21.1-ai.101.zip` on ai.100 and reload the editor.
+
+### 3.21.1-ai.100 - Illustrated guest choices
+
+- Guests opening Examples can sign in for a saved journey or browse the full catalog without signing in. The catalog keeps its sign-in shortcut.
+- Run `sudo python3 codynick-guest-3.21.1-ai.100.zip` on ai.99 and reload the editor.
+
+### 3.21.1-ai.99 - Journey access and artwork
+
+- Guests open the example library with a sign-in shortcut. Journeys require an account.
+- Illustrated all setup and change cards, added round chapter artwork, moved Change journey to the header and fitted the journey to the editor window.
+- Run `sudo python3 codynick-journeys-3.21.1-ai.99.zip` on ai.98 and reload the editor.
+
+### 3.21.1-ai.98 - Example journeys
+
+- Examples offers three setup questions, three five-stop chapters, free navigation, repeat visits, skipping and self-assessment. Browse all opens the original catalog.
+- Guests resume in the same browser. Signed-in users save their place and feedback to their account. Save edited designs separately.
+- In Examples > Student journeys, admins can grant Teacher reporting access, select a teacher and assign students by account. Teachers see only assigned students. Removing Teacher clears their assignments.
+- Run `sudo python3 codynick-journeys-3.21.1-ai.98.zip` on ai.97. The installer restarts codynick-cas. Reload the editor.
+
+### 3.21.1-ai.97 - Save As and Load sign-in prompt
+
+- Signed-out users can click Save As and Load to see the same “Please sign in first.” message as Save.
+- On ai.96 run `sudo python3 codynick-save-3.21.1-ai.97.zip` and reload the editor.
+
+### 3.21.1-ai.96 - Signed-out Save prompt
+
+- Toolbar Save and File > Save show “Please sign in first.” for signed-out users.
+- On ai.95 run `sudo python3 codynick-save-3.21.1-ai.96.zip` and reload the editor.
+
+### 3.21.1-ai.95 - Illustrated example cards
+
+- Added 54 illustrated previews using simulator gadget images and sprite assets. The Examples window loads local previews on demand and keeps the text visible if a file is missing.
+- On the ai.94 host, run `sudo python3 codynick-illustrated-examples-3.21.1-ai.95.zip` and reload the editor. The installer backs up changed files under /root.
+
+### 3.21.1-ai.94 - Tabler controls and workspace layout
+
+- Tabler uses compact editor commands, larger menu rows, spaced panels, distinct active tabs and consistent buttons, forms and dialogs. Connect, Run and Stop retain separate states.
+- Updated the home page, community and account forms, AI tools, simulator, dashboard and sprite stage. Preserved block categories, syntax colors and live gadget indicators. All appearance changes are scoped to Tabler.
+- Upload codynick-tabler-3.21.1-ai.94.zip to an ai.93 platform host and run `sudo python3 codynick-tabler-3.21.1-ai.94.zip` from that directory. The patch backs up the affected web files under /root. Reload the page after installation. The server keeps its selected theme.
+
+### 3.21.1-ai.93 - Tabler platform theme
+
+- Superadmins can select Tabler in Accounts > Platform theme. The existing selection persists across upgrades. Open pages apply the shared setting on focus or within 30 seconds while visible.
+- Fold the desktop sidebar to icons or open the mobile drawer for platform links. Project menus, workspace tabs, Run and Connect stay in the editor.
+- Navigation adapts Tabler 1.8.8 from tabler-dev.zip (core/scss/layout/_navbar.scss, sidebar variables and core/js/src/sidebar.ts). The MIT license is in assets/tabler-LICENSE.txt.
+- From the upload directory on a 3.21.1-ai.92 platform server, run `sudo python3 codynick-tabler-3.21.1-ai.93.zip`. The installer backs up affected files under /root, restarts codynick-cas and restores the files if the health check fails.
+
+### 3.21.1-ai.92 - Community project covers
+
+- Publish with a 16:9 preview. Automatic combines up to three project views or uses a code preview. Choose Simulation, Dashboard, Sprites, Blocks or Python to override it.
+- Upload a JPEG, PNG or WebP up to 5 MB. The center crop is stored with the publication. Review the image and avoid private information.
+- Existing projects get automatic previews from public snapshots as cards enter view. Republish to save a cover.
+
+### 3.21.1-ai.91 - Interactive simulator gadgets
+
+- Move the standalone joystick knob or use arrow keys. Tap it for Click. Toggle motion at the PIR dome and present or remove an RFID card with an editable eight-digit hexadecimal UID.
+- Show UltraSeg output on its four-digit display and indicate Wi-Fi and cloud connection status.
+- Compact borderless controls for these five gadgets and the temperature, soil moisture and ultrasonic sensors.
+
+### 3.21.1-ai.90 - Two cooling fans with Air Temp/Hum
+
+- Open Examples > Relay for Hardware and Simulation projects in Blocks and Python.
+- Port 1 runs at 28 °C or higher. Port 2 runs at 30 °C or higher. Each turns off below its threshold.
+- Green indicates zero fans, yellow one and red two. Stop leaves the last command active.
+
+### 3.21.1-ai.89 - Automatic simulation setup and Relay examples
+
+- Run in Blocks adds required simulation gadgets, keeps their positions and removes unused gadgets. The new layout persists after Stop.
+- Hardware-only runs leave the simulator alone. Added a Relay category and two temperature examples.
+
+### 3.21.1-ai.88 - Relay ID81 in the simulator
+
+- Add Relay to the stage to see a bulb for each port. Red, yellow and green LEDs respond independently.
+- Read either commanded port state in Blocks or browser Python.
+
+### 3.21.1-ai.87 - Dual Relay ID81 and independent LEDs
+
+Use CodyPi 1.19.15 and dual ID81 firmware v2.1.0. Turn Relay selects Port 1
+or Port 2. Turn LED controls red, yellow and green independently. Both menus
+accept 0/1 or false/true. Other connected values leave the output unchanged.
+Removing a connected block restores the previous ON/OFF selection.
+Outputs hold their commands after Stop or disconnect until changed or reset.
+
+### 3.21.1-ai.83 - Simulator gadget dragging and Sound Player
+
+- Drag gadgets by their image or header. Controls remain interactive.
+- Show the lime-green Sound Player in the gadget list and on the stage.
+- Remove panel borders, keep the progress bar within the panel and group Volume and Mute on one row.
+
+### 3.21.1-ai.82 - Duplicate placement and category scrolling
+
+- Keep duplicates under the pointer when Blockly scrolls the workspace during placement.
+- Keep category blocks at their original size while scrolling.
+- Scroll vertically in the workspace, use Shift + wheel for horizontal movement and Ctrl + wheel to zoom at the pointer.
+
+### 3.21.1-ai.81 - Switchable example targets
+
+- All 40 single-target gadget programs start with one Set default target to block. Change the first import in the independent Python program to select hardware or simulation.
+- Twelve equivalent pairs share Simulation-first cards. Existing example links retain their initial target. The library now lists 52 examples, including all nine mixed-target examples.
+- Before Run, Blocks checks the startup target so Simulation can run disconnected and Hardware checks for required gadgets.
+
+### 3.21.1-ai.80 - Upgrade storage protection and compact toolbar
+
+- Upgrade directly from ai.78. The standard AI installer includes the compact toolbar from the ai.79 trial. Use the chevron or Ctrl+Shift+H to toggle it and move the mouse to the top edge for temporary access.
+- Check available space before downloads and deployment. After successful service checks, keep the five newest full Portal and five newest full CAS backups per domain. Preserve older CAS database snapshots separately and report remaining space.
+
+### 3.21.1-ai.79 - Compact editor toolbar (local trial)
+
+- Use the chevron beside Blocks and Python or Ctrl+Shift+H to hide or restore the top toolbar. The browser remembers the preference.
+- Compact mode keeps USB and Run/Stop accessible. Move the mouse to the top edge to reveal the toolbar temporarily without shifting the workspace.
+
+### 3.21.1-ai.78 - Runtime target switching and Trim Bar input dropdown
+
+- Under General > Target, use Set default target to switch between Hardware and Simulation during a run, including inside loops, conditions and custom blocks. Each run starts with Hardware. New gadget blocks follow Default. Explicit targets in existing projects take precedence.
+- For Trim Bar segment, select OFF or ON or insert a variable or reporter. The input accepts OFF/ON, false/true and 0/1. Variables stay oval and Boolean reporters stay hexagonal. Removing the reporter restores the dropdown.
+- Existing segment selections load in the editor and shared project viewer. Generated browser Python follows runtime target changes.
+
+### 3.21.1-ai.77 - CJP joystick recovery and RGB timing
+
+- Individual RGB writes use the superadmin command delay. Successful joystick reads use the read delay. Both default to 5 ms in Blocks and Python. Standard upgrades migrate untouched 60 ms defaults and preserve saved timings.
+- Onboard joystick 05 retries once after a 100 ms reply timeout. The next poll can run immediately after two misses. Standalone gadgets retain their existing timeout and backoff.
+- The user confirmed responsive joystick-to-LED operation on a physical CJP with both delays at 5 ms. Automated tests cover missed replies and recovery.
+
+### 3.21.1-ai.76 — Opposite displays and Sound Player test bench
+
+- Send simulated distance to both physical displays, with paced LED Matrix scrolling and unchanged simulated temperature display.
+- Add 99 selected audio recordings to the bench dropdown and non-blocking playback. Volume 0 is silent; positive values map to 40–100%.
+- Preserve existing APIs and firmware. Mocked software regression tests passed; physical hardware and VPS deployment validation remain pending.
+
+### 3.21.1-ai.75 — Trim Bar photo refinement
+
+- Removed background, cable tips and simulator border. LEDs illuminate red, orange and green. Enabled buzzer sound after user interaction.
+
+
+### 3.21.1-ai.73 — Trim Bar simulation
+
+- Added simulated Trim Bar knob, ten LEDs and buzzer indication, plus a dashboard test example. Trim Bar commands use HIGH polarity.
+
+
+### 3.21.1-ai.72 â€” Trim Bar missing device handling
+
+- Trim Bar ID101 warns once per run and continues when a gadget request fails. The dashboard marks unavailable readings and skips history samples until readings resume.
+
+
+### 3.21.1-ai.66 — Continuous LED matrix test
+
+Add the off-by-default Matrix continuous test dashboard toggle to the CJP Production Test Bench in matching Blocks/Python. Light one row-major pixel per main-loop iteration until all 64 are on, clear on the following iteration and repeat. Keep sensor polling active without added waits; discard manual matrix clicks while enabled and clear on disable before restoring manual control. Retain existing tests and Stop behavior. Automated mocked validation only; physical LED matrix validation remains pending.
+
+### 3.21.1-ai.65 — Temperature Monitor history
+
+Add exactly one Temperature history graph card to each Temperature Monitor example, with matching Blocks/Python setup and updates. Plot the same rounded reading as the display, retain the latest 200 samples, and save a wide single-card layout. Mixed graphs only the real temperature and still needs no physical display. Preserve simulator-first opening and the existing sensor/display routes. Automated mocked execution and archive checks pass; physical hardware/browser validation is not claimed.
+
+### 3.21.1-ai.64 — Temperature Monitor examples
+
+Add Temperature Monitor (Simulation), (Hardware) and (Mixed) together at the start of Demo, with matching Blocks/Python programs, one-decimal rounding and a 0.2-second refresh pause. Mixed reads only real temperature and shows it on the simulated seven-segment; no physical display is needed. Include all three under Sensors and real-hardware entries under Hardware, provide direct example links, preserve the advanced HW/SIM temperature example, and validate new archives during setup/deployment. Mocked execution checks only; physical CJP and interactive browser validation are not claimed.
+
+### 3.21.1-ai.63 — Compact split panels
+
+Integrate compact split-panel controls into standard installation and upgrades. In split Simulation, hide the heading/status toolbar and float existing Add gadget/Add asset controls top left and a new-tab icon top right. Add matching Dashboard and Sprite new-tab icons and hide the old three-link row. Retain internal editor links for session/opener handling and preserve standalone layouts. Include assets in deployment and rollback. Automated fixture and syntax checks pass; interactive browser validation is not claimed.
+
+### 3.21.1-ai.62 — Joy Pixel Walker movement pacing
+
+Add exactly one 0.1-second wait after each valid Joy Pixel Walker coordinate change and before clearing/redrawing, in Blocks and Python for Hardware and Simulation. Idle loops and boundary-blocked inputs add no movement wait; independent directions each receive their own wait. Preserve example layouts, simulation state and other examples. Update the example builder, help text and movement timing checks. Automated mocked checks only; physical hardware and interactive browser validation are not claimed.
+
+### 3.21.1-ai.61 — CJP-only simulation startup
+
+Start plain IDE visits with a clean simulation containing only CJP, LEDs off and no leftover environment assets or sensor gadgets. Refit the simulator view to CJP. Preserve explicit example/shared/project scenes and do not reset a live program active in another tab. Keep existing dashboard widgets. Local automated startup checks pass; interactive browser and physical CJP validation are not claimed.
+
+### 3.21.1-ai.60 — Hardware timing and empty IDE startup
+
+Integrate superadmin hardware command/read timing controls (0-200 ms, defaults/reset 60 ms) into standard setup, upgrades and rollback. Persist platform-wide values with superadmin/CSRF checks, revision conflicts and audit entries; preserve timing values saved by the local patch and apply to Blocks/Python. Remove automatic Blink, Python Hello and first-catalog-example startup programs; explicit example/shared/project loading remains available. User reports improved responsiveness with the timing patch; no new physical CJP validation is claimed.
+
+### 3.21.1-ai.59 — Simple server upgrade command
+
+Add upgrade-codynick for standard AI server updates, with sudo elevation, a fresh installer download and temporary-file cleanup. Support --install for installing only the shortcut; install it automatically after successful setup. Document one-time installation and future use. Existing setup preserves its backup and configuration behavior. Live server deployment is not claimed.
+
+### 3.21.1-ai.58 — Polished Joy Pixel Walker
+
+Update paired Joy Pixel Walker examples from the polished Simulation project: independent Down/Right/Up/Left checks, Down decreases y, Up increases y, clear only after valid movement, and remove the extra movement delay. Match Python to Blocks in both targets; preserve polished Simulation layout and view. Update the builder and boundary expectations. Mocked Python checks and archive integrity verification pass; physical CJP and interactive browser validation remain pending.
+
+### 3.21.1-ai.57 — Admin-only Advanced menu
+
+Show the Advanced menu only for signed-in admins, including superadmin. Hide it initially and for guests and ordinary users, and close it when admin visibility is removed. Menu visibility only; direct feature access is unchanged. JavaScript syntax and focused role-visibility checks pass. Existing account tests are blocked by their missing document.addEventListener mock; live deployment and browser validation are not claimed.
+
+### 3.21.1-ai.56 — Superadmin sign-in documentation
+
+Add superadmin sign-in links for the standard IDE and Kherad, local credential guidance, management paths and a password recovery reference. Documentation only; authentication behavior is unchanged.
+
+### 3.21.1-ai.55 — Installation and runtime documentation
+
+Document separate standard AI and Kherad installation/update commands, clarify that main is a separate older branch, and explain the superadmin setting for a 15-second no-subscription runtime and existing per-user overrides. Documentation only; runtime defaults are unchanged.
+
+### 3.21.1-ai.54 — Integrated CJP test bench
+
+Integrate the CJP Production Test Bench into Examples > Test Benches with matching Blocks/Python programs and a saved compact dashboard. Include live sensor readings/graphs, RGB and joystick tests, 7seg, LED matrix, multilingual Sound Player and buzzer controls. Carry forward required hardware preflight, recoverable missing-gadget defaults, timeout backoff and disconnect enforcement. Preserve the latest CodyNick theme and menus. Standard setup/upgrade checks and deploys the example; see TEST_BENCH.md. Automated validation uses mocked hardware; physical CJP validation and live server deployment are not claimed.
+
+### 3.21.1-ai.53 — Approved CodyNick menus
+
+Implement the approved CodyNick menu design: purple toolbar, section headers, coherent SVG line icons, highlighted menu rows, an account identity header and initials, and a separate sign-out treatment. Add arrow/Home/End navigation to File and Advanced menus in CodyNick. Preserve Default presentation, existing actions and permission-based visibility. Include the icon sprite in setup/upgrade deployment. Local automated checks only; no physical device validation.
+
+### 3.21.1-ai.52 — CodyNick control redesign
+
+Redesign CodyNick theme controls with capsule buttons, distinct execution and connection states, grouped dropdowns with icon tiles, segmented tabs, rounded forms and dialogs, and responsive and reduced-motion treatments. Keep all overrides scoped to CodyNick so Default remains unchanged. Preserve block, syntax, gadget and dashboard data colors. Local software verification only; no physical device validation.
+
+### 3.21.1-ai.51 — Platform themes
+
+Superadmin can switch the platform between Default and CodyNick themes in Accounts. Persist and audit the shared setting, enforce superadmin and CSRF checks, and refresh open pages within 30 seconds. Preserve existing Default styling and functional block, syntax, sensor and gadget colors. Local automated validation only; no server deployment or physical device validation.
+
+
 ### 3.21.1-ai.50 — LDAP SNI fix
 
 Send the configured LDAP hostname as TLS SNI for real LDAP binds, matching the successful TLS connectivity check. Preserve CA and hostname validation, 15-second connection timeouts, kflag enforcement and authentication defaults. Add SNI regression coverage. Promote the locally tested SNI patch to the repository and scoped server updater with user authorization. User diagnostics confirmed successful binds and kflag checks, but intermittent TLS timeouts remain specific to the original VPS/network path; a new VPS passed connectivity tests. This update does not fix that network condition.
 
-
 ### 3.21.1-ai.49 — LDAP TLS handshake timeout
 
 Allow 15 seconds for LDAP TCP/TLS connection and LDAP responses instead of the previous four/six-second limits; allow ten seconds for LDAP searches. Preserve certificate and hostname validation, status enforcement, and authentication defaults. Add timeout regression coverage. Local automated validation; live Kherad login remains pending.
-
 
 ### 3.21.1-ai.48 — Authentication defaults and LDAP status
 
@@ -340,6 +576,33 @@ Display "User access denied." when LDAP account status rejects a correctly authe
 
 Add a superadmin-configurable LDAP status check with attribute kflag and allowed value 0. Enforce a single matching value in lookup and direct-bind login before provisioning or issuing a session; deny missing or unreadable status. Default off to preserve existing settings. Local/CAS login and existing sessions remain unchanged. Local automated verification only; live platform deployment remains pending.
 
+### 3.21.1-ai.45 — Simplified compact test bench dashboard
+
+Remove Bench notes, every result card and the operator checklist controls/instructions from the CJP test bench. Reduce ordinary card widths from four to three grid columns (top RGB/joystick cards from six to three) and value text from 32 to 24 pixels; retain graph width, height, text size and history. Keep live sensor readings, graphs, test buttons, one joystick card, startup missing-gadget warning and CJP disconnect enforcement. Update matching Python/Blocks and saved layout. Existing commands and firmware remain unchanged. Local patch supports ai.38 through ai.44; physical CJP validation remains pending.
+
+### 3.21.1-ai.44 — CJP connection enforcement and updated bench tests
+
+Require CJP connectivity for hardware programs and stop with an error on disconnect; restore normal USB/Run button states. Add one startup popup listing confirmed unavailable gadgets using existing read commands, while retaining zero defaults for individual gadget failures. Rename 7seg Display controls, test decimal positions with 888.8, 88.88 and 8.888, and add Show 7SEG. Replace raw Sound Player track selectors with a language selector and Play Hello for English, Arabic, German, French, Persian or All languages. Retain RGB test/off and one joystick card. Existing command set and CodyPi 1.19.11 firmware stay unchanged. Local patch supports ai.38 through ai.43; physical CJP and live server validation remain pending.
+
+### 3.21.1-ai.43 — RGB completion off and one joystick card
+
+Turn all CJP RGB LEDs off after the red/green/blue test using the existing clear command. Show one live CJP joystick status card beside the RGB test button as the second dashboard card; remove joystick click/count cards and its separate checklist result. Joystick text shows directions, combinations, center click and neutral through the existing states reporter. Update matching Python/Blocks and saved layout; retain existing commands, firmware and RGB pacing fix. Local patch supports ai.38 through ai.42. Software uses mocked hardware; physical CJP validation remains pending.
+
+### 3.21.1-ai.42 — Remove per-LED RGB pacing delay
+
+Preserve the existing RGB command set and CodyPi 1.19.11 firmware. Remove the browser-added 60 ms delay after individual RGB writes so the Test RGB LEDs button sends each color as a rapid sequence of existing commands. Retain the two-second red, green and blue holds, the single top button and other test bench behavior. No new protocol commands or firmware update. The per-LED protocol still cannot perform an atomic whole-array change. Local patch supports ai.38 through ai.41; physical CJP validation remains pending.
+
+### 3.21.1-ai.41 — One-button RGB LED test
+
+Place Test RGB LEDs alone at the top of the test bench dashboard. One press fills all sixteen LEDs with full red, holds two seconds, then full green for two seconds and full blue for two seconds. Leave blue at completion. Remove RGB sliders, per-LED/fill/clear controls, color guide and RGB checklist card; keep the other eleven checks. Update matching Python/Blocks, saved layout and cumulative local patch for ai.38 through ai.40. Physical CJP validation remains pending.
+
+### 3.21.1-ai.40 — CJP onboard tests and simpler test bench
+
+Remove device-availability status cards from the CJP test bench dashboard. Add individual/all-LED RGB controls with eight color codes, live CJP joystick directions/center click and click count, and a C4 buzzer test with adjustable duration. Extend matching Python/Blocks and the operator checklist to twelve checks. Keep missing-gadget defaults and warnings. Supply a cumulative local patch for ai.38/ai.39 with checksums, backup and rollback. Physical CJP validation and live server installation remain pending.
+
+### 3.21.1-ai.39 — CJP production test bench and missing-gadget defaults
+
+Add Examples > Test Benches > CJP Production Test Bench with matching Python/Blocks, saved dashboard, soil moisture and all requested devices, plus a nine-device operator checklist. Shared browser hardware routing returns zero (False for Boolean sensors) for unavailable sensors, continues on missing outputs/disconnects, warns once per gadget per run and retries sensor timeouts with backoff. Preserve Stop and programming errors. Report legacy presence as unverified. Targeted local ai.38 patch includes checksums, backup and rollback; account services and CodyPi 1.19.11 remain unchanged. Automated software validation uses mocked hardware; physical CJP validation and live server installation remain pending. See [test bench setup](TEST_BENCH_PATCH.md).
 
 ### 3.21.1-ai.38 — LDAP username provisioning
 

@@ -18,7 +18,7 @@ async function test(id,o={}){
  const vars=()=>Object.fromEntries(ws.getVariableMap().getAllVariables().map(v=>[v.name,r.vars.get(v.getId())]));
  const hw={t:{log(){}},check(type,a,target){assert.equal(target,id.endsWith('-sim')?'SIMULATION':'HARDWARE');},async wait(ms,signal){signal.throwIfAborted();clock+=ms;if(++ticks>150000)throw Error('Runaway '+id);if(ms===50){frames.push([...leds]);if(++cycles>=(o.cycles||1))r.stop();}},async call(type,a,signal,target){this.check(type,a,target);calls.push({type,a,clock});
  if(type==='cn_joystick_click')return id.includes('pattern-memory')?(++clicks%2===1):!!o.click;
- if(type==='cn_joystick_position'){if(!id.includes('pattern-memory'))return a.pos===o.direction;const v=vars();return !o.timeout&&v.answer===-1&&a.pos===['up','right','down','left'][o.wrong?(v.expected+1)%4:v.expected];}
+ if(type==='cn_joystick_position'){if(!id.includes('pattern-memory'))return Array.isArray(o.direction)?o.direction.includes(a.pos):a.pos===o.direction;const v=vars();return !o.timeout&&v.answer===-1&&a.pos===['up','right','down','left'][o.wrong?(v.expected+1)%4:v.expected];}
  if(type==='cn_rgb_matrix_clear'){leds.fill('#000000');return;}
  if(type==='cn_rgb_matrix_set'||type==='cn_rgb_led_percent'){assert(Number.isInteger(a.led)&&a.led>=0&&a.led<16);leds[a.led]=a.color||'#000000';return;}
  if(type==='cn_rgb_matrix_set_xy'){assert(Number.isInteger(a.x)&&a.x>=0&&a.x<4&&Number.isInteger(a.y)&&a.y>=0&&a.y<4);leds[mapping[a.y][a.x]]=a.color;return;}
@@ -28,7 +28,10 @@ async function test(id,o={}){
 (async()=>{
 const catalog=JSON.parse(fs.readFileSync(path.join(root,'python-examples.json'))),archive=require(path.join(root,'project-archive.js'));for(const [id,e]of Object.entries(catalog))if(/^demo-(joy-pixel|mood-light|speed-switch|countdown-signal|pattern-memory)/.test(id)){projects[id]=await archive.decode(fs.readFileSync(path.join(root,e.archive)));}
 for(const suffix of ['sim','hw']){
- for(const [direction,x,y]of [['up',1,0],['right',3,1],['down',1,3],['left',0,1]]){const s=await test('demo-joy-pixel-walker-'+suffix,{direction,cycles:12});assert.equal(s.vars.x,x);assert.equal(s.vars.y,y);assert(s.frames.every(f=>f.filter(c=>c!=='#000000').length===1));}
+ for(const [direction,x,y]of [['up',1,3],['right',3,1],['down',1,0],['left',0,1]]){const s=await test('demo-joy-pixel-walker-'+suffix,{direction,cycles:12});assert.equal(s.vars.x,x);assert.equal(s.vars.y,y);assert(s.frames.every(f=>f.filter(c=>c!=='#000000').length===1));}
+ const idle=await test('demo-joy-pixel-walker-'+suffix,{cycles:12});assert.equal(idle.clock,600);
+ const held=await test('demo-joy-pixel-walker-'+suffix,{direction:'right',cycles:12});assert.equal(held.clock,800);
+ const diagonal=await test('demo-joy-pixel-walker-'+suffix,{direction:['up','right']});assert.equal(diagonal.clock,250);assert.equal(diagonal.vars.x,2);assert.equal(diagonal.vars.y,2);
  const fast=await test('demo-speed-switch-'+suffix,{click:true,direction:'right',cycles:5});assert.equal(fast.vars.fast,true);assert.equal(fast.vars.move_seconds,.08);assert.equal(fast.vars.x,3);
  const slow=await test('demo-speed-switch-'+suffix,{cycles:2});assert.equal(slow.vars.fast,false);assert.equal(slow.vars.move_seconds,.3);
  const mood=await test('demo-mood-light-composer-'+suffix);for(const color of ['#0000FF','#FFFF00','#FF0000'])assert(mood.calls.some(c=>c.a.color===color));assert(mood.clock>=6000);

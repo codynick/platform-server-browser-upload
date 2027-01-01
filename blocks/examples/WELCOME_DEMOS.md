@@ -1,9 +1,6 @@
 # Welcome projects in Demo
 
-Five projects, each with separate Simulation and Hardware entries, are added to
-Examples > Demo. The three existing demos remain unchanged. Both editable Blocks
-and browser Python programs are included, with a CJP simulator scene and stopped
-initial state. Hardware entries require a CJP; keep the browser connected.
+Five welcome projects appear under Examples > Demo. Each opens stopped in Simulation. To use connected hardware, choose Hardware in the startup block or import hardware as target in the separate Python program.
 
 | Project | Try this |
 |---|---|

@@ -18,7 +18,7 @@ if [[ -z $domain ]]; then read -rp 'Existing website domain (e.g. ide.codynick.c
 domain=${domain,,}
 root=/var/www/$domain
 [[ -f $root/blocks/blocks.js ]] || { echo "Existing editor not found: $root"; exit 1; }
-for required in backend/local_auth.py backend/ldap_auth.py manage_auth.py ../admin/superadmin.html ../admin/superadmin.js backend/app.py backend/sharing.py backend/example_packages.py frontend/accounts.js frontend/accounts.css ../sharing/index.html ../sharing/gallery.html ../sharing/editor.js; do
+for required in backend/local_auth.py backend/ldap_auth.py manage_auth.py ../admin/superadmin.html ../admin/superadmin.js backend/app.py backend/sharing.py backend/example_packages.py frontend/accounts.js frontend/accounts.css ../sharing/index.html ../sharing/gallery.html ../sharing/covers.js ../sharing/editor.js; do
  [[ -f $required ]] || { echo "Incomplete account/Community release: $required" >&2; exit 1; }
 done
 # Defaults allow unattended setup; environment overrides customize a new server.
@@ -201,6 +201,8 @@ systemctl daemon-reload
 # Initialize/migrate and prompt only when the local superadmin is not configured.
 /opt/codynick-cas/venv/bin/python /opt/codynick-cas/manage_auth.py --bootstrap
 chown -R codynick-cas:codynick-cas /var/lib/codynick-cas
+install -d -m 755 "$root/assets"
+install -m 644 ../assets/theme.js ../assets/theme.css ../assets/tabler-LICENSE.txt ../assets/menu-icons.svg "$root/assets/"
 install -d -m 755 "$root/admin"
 install -m 644 ../admin/index.html ../admin/admin.js ../admin/admin.css ../admin/superadmin.html ../admin/superadmin.js "$root/admin/"
 systemctl enable --now codynick-cas

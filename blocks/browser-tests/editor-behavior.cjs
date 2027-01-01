@@ -106,9 +106,9 @@ const fs=require('fs'),path=require('path');
   window.copy=codyWorkspace.getTopBlocks(false).find(b=>!window.originalIds.includes(b.id));
   const toScreen=c=>new DOMPoint(c.x,c.y).matrixTransform(codyWorkspace.getCanvas().getScreenCTM());
   const from=toScreen(window.copy.previousConnection),to=toScreen(destination.getInput('DO').connection);
-  // The floating block's origin sits 12 px to the right/below the pointer.
+  // The floating block's origin sits 10 px left and 8 px above the pointer.
   const origin=toScreen(window.copy.getRelativeToSurfaceXY());
-  return {x:origin.x-12+to.x-from.x,y:origin.y-12+to.y-from.y};
+  return {x:origin.x+10+to.x-from.x,y:origin.y+8+to.y-from.y};
  });
  await page.mouse.move(drop.x,drop.y,{steps:25});await page.waitForTimeout(150);await page.mouse.click(drop.x,drop.y);
  await page.waitForFunction(()=>!CodyEditorInputs.duplicating);

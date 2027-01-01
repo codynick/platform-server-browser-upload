@@ -1,0 +1,788 @@
+/* All overrides are opt-in; removing data-theme restores Default. */
+html[data-theme="codynick"]{--bg:#f7f4fc;--panel:#fff;--panel-soft:#f4effc;--line:#e2d8f0;--text:#24143d;--muted:#685b78;--blue:#3a0099;--purple:#3a0099;--border:#e2d8f0;--paper:#f7f4fc;--ink:#24143d;--ink-soft:#685b78;--amber:#f7b32b;--radius:14px;accent-color:#3a0099}
+html[data-theme="codynick"] body{background:#f7f4fc;color:#24143d;font-family:"Open Sans",Arial,sans-serif}
+html[data-theme="codynick"] :is(h1,h2,h3,.header-title,.brand-title){font-family:Quicksand,"Trebuchet MS",sans-serif}
+html[data-theme="codynick"] :is(.topbar,.tool-page-header,body>header){background:#fff;border-bottom-color:#e2d8f0}
+html[data-theme="codynick"] :is(.header-title,header strong,h1,h2,h3){color:#3a0099}
+html[data-theme="codynick"] :is(button,select,input,textarea){border-radius:10px}
+html[data-theme="codynick"] :is(button[aria-selected="true"],.ai-tabs button[aria-selected="true"],.python-mode-tabs button[aria-selected="true"],#aiPanel .ai-primary,.codynick-home-button,#saveTheme,#saveDefaults){background:#3a0099!important;border-color:#3a0099!important;color:#fff!important}
+html[data-theme="codynick"] :is(.project-menu-panel,.account-menu,.modal,.defaults-card,.ai-section){background:#fff;border-color:#e2d8f0;border-radius:14px;box-shadow:0 5px 20px #3a00990a}
+html[data-theme="codynick"] #aiPanel{background:#f7f4fc;color:#24143d;font-family:"Open Sans",Arial,sans-serif}
+html[data-theme="codynick"] #aiPanel :is(.ai-status,.ai-chip){background:#eee6fb;color:#3a0099}
+html[data-theme="codynick"] :is(.workspace-tabs,.python-filebar,.layout-toolbar){background:#f4effc;border-color:#e2d8f0}
+html[data-theme="codynick"] :is(a,button,input,select,textarea):focus-visible{outline:3px solid #9464db;outline-offset:2px}
+html[data-theme="codynick"] .hero{background:#3a0099;border-radius:24px;padding:40px;color:white}
+html[data-theme="codynick"] .hero :is(h1,.lead,.fineprint,.btn-quiet){color:white}
+html[data-theme="codynick"] .hero .btn{background:#f7b32b;color:#24143d;border-radius:999px}
+html[data-theme="codynick"] .top-link{border-color:#3a0099;color:#3a0099}
+/* Preserve Blockly category colors, syntax highlighting, live readings and gadget artwork. */
+html[data-theme="codynick"] :is(#connect,#fullPageConnect){background:#f7b32b;border-color:#d79914;color:#24143d}
+html[data-theme="codynick"] .topbar{border-bottom:3px solid #3a0099}
+html[data-theme="codynick"] :is(.tab[aria-selected="true"],.workspace-tab[aria-selected="true"]){box-shadow:inset 0 -3px 0 #f7b32b}
+
+/* CodyNick control system: compact capsules, grouped menus and segmented tabs. */
+html[data-theme="codynick"] {
+  --cn-purple:#3a0099; --cn-purple-hover:#4c16ad; --cn-soft:#f0e9fb;
+  --cn-gold:#f7b32b; --cn-border:#ded2ee; --cn-shadow:0 3px 0 #ddd0ef;
+}
+html[data-theme="codynick"] :is(.toolbar,.design-bar,.modal,.design-dialog,.about-dialog,.ai-section,.full-page-controls,.layout-toolbar,.defaults-card,.sprite-panel,.python-filebar) button,
+html[data-theme="codynick"] :is(.project-menu>summary,.codynick-home-button,.space-open-button) {
+  min-height:36px; padding:7px 14px; border:1px solid var(--cn-border); border-radius:999px;
+  background:#fff; color:#442469; font-family:"Open Sans",Arial,sans-serif; font-size:12px; font-weight:700;
+  line-height:1.3; box-shadow:0 2px 0 #e9e0f4; cursor:pointer;
+  transition:background .15s,color .15s,border-color .15s,box-shadow .15s,transform .15s;
+}
+html[data-theme="codynick"] :is(.toolbar,.design-bar,.modal,.design-dialog,.about-dialog,.ai-section,.full-page-controls,.layout-toolbar,.defaults-card,.sprite-panel,.python-filebar) button:hover:enabled,
+html[data-theme="codynick"] :is(.project-menu>summary,.codynick-home-button,.space-open-button):hover {
+  background:#f0e9fb; border-color:#b89adf; color:#3a0099; box-shadow:0 3px 0 #ddcdef; transform:translateY(-1px);
+}
+html[data-theme="codynick"] :is(.toolbar,.design-bar,.modal,.design-dialog,.about-dialog,.ai-section,.full-page-controls,.layout-toolbar,.defaults-card,.sprite-panel,.python-filebar) button:active:enabled,
+html[data-theme="codynick"] .project-menu>summary:active {transform:translateY(1px);box-shadow:none}
+html[data-theme="codynick"] button:disabled {opacity:.45;box-shadow:none;transform:none;cursor:not-allowed}
+html[data-theme="codynick"] .topbar {padding:12px 16px;background:#fff;border-bottom:1px solid #ded2ee;box-shadow:0 3px 14px #3a009908}
+html[data-theme="codynick"] .topbar .toolbar {gap:8px}
+html[data-theme="codynick"] .topbar .brand .logo {background:transparent;box-shadow:none}
+html[data-theme="codynick"] .toolbar :is(#headerExamples,#toggleSpaces){background:#f5f0fc;border-color:transparent;box-shadow:none}
+html[data-theme="codynick"] .toolbar .project-menu>summary {gap:8px;padding-inline:12px}
+html[data-theme="codynick"] .project-menu[open]>summary {background:#3a0099;color:#fff;border-color:#3a0099;box-shadow:0 0 0 3px #eee5fb}
+html[data-theme="codynick"] .menu-summary-icon {width:16px;height:16px}
+html[data-theme="codynick"] .project-menu-panel,
+html[data-theme="codynick"] .account-menu {
+  padding:10px;width:260px;max-width:calc(100vw - 32px);border:1px solid #dfd1ef;border-radius:20px;
+  background:#fff;box-shadow:0 16px 44px #30007124,0 3px 8px #3000710b;
+}
+html[data-theme="codynick"] .project-menu-panel {top:calc(100% + 12px)}
+html[data-theme="codynick"] .account-menu {top:calc(100% + 12px)}
+html[data-theme="codynick"] .menu-section-label {padding:8px 11px 10px;font-size:10px;letter-spacing:.12em;color:#8a71a7}
+html[data-theme="codynick"] .project-menu-panel button,
+html[data-theme="codynick"] .account-menu>button,
+html[data-theme="codynick"] .account-menu>a {
+  display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:44px;
+  padding:8px 10px;border:1px solid transparent;border-radius:12px;background:#fff;color:#38234e;
+  font:600 13px/1.4 "Open Sans",Arial,sans-serif;box-shadow:none;text-decoration:none;transform:none;
+}
+html[data-theme="codynick"] .project-menu-panel button:hover:enabled,
+html[data-theme="codynick"] .account-menu>button:hover:enabled,
+html[data-theme="codynick"] .account-menu>a:hover {background:#f0e9fb;border-color:#e2d3f5;color:#3a0099;box-shadow:none;transform:none}
+html[data-theme="codynick"] .menu-item-icon {width:30px;height:30px;flex-basis:30px;border-radius:10px;background:#f3edfb;color:#6d3caf;font-size:18px}
+html[data-theme="codynick"] .project-menu-panel hr {margin:8px 10px;border-color:#eee6f6}
+html[data-theme="codynick"] .account-controls>#accountButton {padding-right:28px;background:#3a0099;color:#fff;border-color:#3a0099;box-shadow:0 3px 0 #260064;position:relative}
+html[data-theme="codynick"] #accountButton[aria-haspopup="menu"]::after {content:"";position:absolute;right:12px;top:42%;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+html[data-theme="codynick"] .account-menu>a::before,
+html[data-theme="codynick"] .account-menu>button::before {content:"›";display:grid;place-items:center;width:28px;height:28px;flex:0 0 28px;background:#f3edfb;border-radius:9px;color:#6d3caf;font-size:20px}
+html[data-theme="codynick"] .account-menu>#accountSignOut {color:#a52b48;border-top:1px solid #eee6f6;margin-top:6px;border-radius:0 0 12px 12px}
+html[data-theme="codynick"] .subscription-status {padding:12px;background:#f5effc;border-radius:12px;color:#685078}
+/* Preserve execution and connection meaning while giving controls a distinct shape. */
+html[data-theme="codynick"] .connection-group {padding:7px 9px;border:1px solid #e9ddf6;border-radius:18px;background:#f8f4fd;gap:6px}
+html[data-theme="codynick"] :is(#connect,#fullPageConnect) {background:#f7b32b;border-color:#e3a01b;color:#342048;box-shadow:0 3px 0 #dfa01e}
+html[data-theme="codynick"] :is(#connect,#fullPageConnect):hover:enabled {background:#ffc54d;border-color:#d99b1c;color:#342048}
+html[data-theme="codynick"] :is(#connect.connected,#fullPageConnect[aria-pressed="true"]) {background:#e5f6ec;border-color:#9dd2b2;color:#17633c;box-shadow:0 2px 0 #b5dbc4}
+html[data-theme="codynick"] :is(#blockRunBtn,#fullPageRun) {background:#237b4a;border-color:#237b4a;color:#fff;box-shadow:0 3px 0 #185a35;padding-inline:18px}
+html[data-theme="codynick"] :is(#blockRunBtn,#fullPageRun):hover:enabled {background:#2b8b56;border-color:#237b4a;color:#fff}
+html[data-theme="codynick"] :is(#blockRunBtn.stop-btn,#fullPageRun[aria-pressed="true"],#aiPanel .ai-stop) {background:#fff0f3;border-color:#edb4c2;color:#a32243;box-shadow:0 2px 0 #edc1cd}
+html[data-theme="codynick"] :is(#blockRunBtn.stop-btn,#fullPageRun[aria-pressed="true"],#aiPanel .ai-stop):hover:enabled {background:#ffe0e8;border-color:#d88da2;color:#8d1838}
+html[data-theme="codynick"] .connection-status {padding:1px 3px;font-size:10px;color:#776286}
+/* Segmented controls use filled pills, with no movement between selections. */
+html[data-theme="codynick"] :is(.python-mode-tabs,.toolbox-modes,.space-tabs,.ai-tabs) {display:flex;gap:3px;padding:4px;border:1px solid #e5d9f2;border-radius:15px;background:#f2ecf9}
+html[data-theme="codynick"] :is(.python-mode-tabs,.toolbox-modes,.space-tabs,.ai-tabs) button {min-height:30px;min-width:0;padding:6px 11px;border:1px solid transparent;border-radius:11px;background:transparent;color:#785c92;box-shadow:none;font-size:12px;font-weight:700;transform:none}
+html[data-theme="codynick"] :is(.python-mode-tabs,.toolbox-modes,.space-tabs,.ai-tabs) button:hover:enabled {background:#e7dcf5;border-color:transparent;box-shadow:none;transform:none}
+html[data-theme="codynick"] :is(.python-mode-tabs,.toolbox-modes,.space-tabs,.ai-tabs) button:is([aria-selected="true"],[aria-pressed="true"]) {background:#3a0099!important;color:white!important;border-color:#3a0099!important;box-shadow:0 2px 5px #3a009926}
+html[data-theme="codynick"] .space-toolbar {padding:12px;gap:10px;background:#fff;border-bottom:1px solid #e5d9f2}
+html[data-theme="codynick"] .space-tabs {width:100%;box-sizing:border-box}
+html[data-theme="codynick"] .space-tabs button {flex:1}
+html[data-theme="codynick"] .space-toolbar a.space-open-button {min-height:30px;padding:5px 10px;background:white;color:#795c97;border:1px solid #e5d9f2;border-radius:999px;box-shadow:none;font-size:11px}
+html[data-theme="codynick"] .panel-head {height:auto;min-height:48px;background:#fff;border-color:#e5d9f2;padding-block:8px}
+html[data-theme="codynick"] .design-bar {gap:10px;background:#faf7fe;border-color:#e5d9f2;padding:10px 14px}
+html[data-theme="codynick"] :is(.design-bar,.defaults-card,.design-dialog,.ai-section,.sprite-controls) :is(input:not([type="checkbox"]):not([type="range"]):not([type="color"]),select,textarea) {border:1px solid #d8c9e8;border-radius:12px;background:#fff;color:#38234e;padding:9px 11px;font-size:13px;box-shadow:inset 0 1px 2px #3a009905}
+html[data-theme="codynick"] .design-bar #saveNamed {min-height:34px;background:#3a0099;color:#fff;border-color:#3a0099;box-shadow:0 2px 0 #260064}
+html[data-theme="codynick"] :is(.design-dialog,.about-dialog,.modal) {border:1px solid #dfd1ef;border-radius:22px;padding:24px;background:#fff;color:#38234e;box-shadow:0 24px 80px #28005d38}
+html[data-theme="codynick"] :is(.design-dialog,.about-dialog)::backdrop {background:#24084e66;backdrop-filter:blur(3px)}
+html[data-theme="codynick"] .modal-backdrop {background:#24084e66;backdrop-filter:blur(3px)}
+html[data-theme="codynick"] .modal {padding:0;overflow:hidden}
+html[data-theme="codynick"] .modal-head {padding:16px 20px;background:#f5effc;border-bottom:1px solid #e5d9f2;color:#3a0099}
+html[data-theme="codynick"] .design-actions {gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #eee6f6}
+html[data-theme="codynick"] .design-delete {color:#a32243}
+html[data-theme="codynick"] #examplesDialog {border:1px solid #dfd1ef;border-radius:22px}
+html[data-theme="codynick"] .about-logo {border-radius:18px;background:#3a0099;color:#f7b32b}
+html[data-theme="codynick"] .about-tags span {background:#f4eefc;border-color:#e4d6f3;border-radius:999px;padding:5px 10px;color:#6b448e}
+html[data-theme="codynick"] #aiPanel .ai-section {padding:18px;border-radius:18px;border-color:#e5d9f2;box-shadow:0 3px 12px #3a009905}
+html[data-theme="codynick"] #aiPanel .ai-primary {box-shadow:0 3px 0 #260064;border-radius:999px;padding-inline:18px}
+html[data-theme="codynick"] #aiPanel .ai-primary:hover:enabled {background:#4c16ad!important}
+html[data-theme="codynick"] .defaults-card {padding:24px;border:1px solid #e5d9f2;border-radius:22px}
+html[data-theme="codynick"] .graphic-badge {background:#f0e9fb;color:#3a0099;border-radius:16px}
+@media(max-width:1050px){html[data-theme="codynick"] .toolbar :is(button,.project-menu>summary){padding-inline:10px}html[data-theme="codynick"] .connection-group{padding:6px}}
+@media(max-width:550px){html[data-theme="codynick"] .topbar{padding:10px 12px}html[data-theme="codynick"] :is(.design-dialog,.about-dialog){padding:18px}html[data-theme="codynick"] .toolbox-modes{flex-wrap:wrap}html[data-theme="codynick"] .space-tabs{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){html[data-theme="codynick"] :is(button,a,summary){transition:none!important;animation:none!important;transform:none!important}}
+
+/* Approved menu composition, ai.53. */
+html[data-theme="codynick"] .cn-only{display:block!important}
+html[data-theme="codynick"] .cn-default-label,
+html[data-theme="codynick"] .cn-default-icon{display:none}
+html[data-theme="codynick"] .cn-symbol,
+html[data-theme="codynick"] .cn-menu-icon svg{display:block!important;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+html[data-theme="codynick"] .topbar{background:#3a0099;border-bottom:0;box-shadow:0 4px 16px #30007120}
+html[data-theme="codynick"] .topbar .brand{background:#fff;border-radius:14px;padding:4px 8px;flex-shrink:0}
+html[data-theme="codynick"] .topbar .toolbar :is(.project-menu>summary,#headerExamples,#toggleSpaces,#publishProject,#publicGallery){background:#fff;color:#3a0099;border-color:#fff;box-shadow:0 2px 0 #22005b45;border-radius:12px}
+html[data-theme="codynick"] .topbar .toolbar .project-menu[open]>summary{background:#f7b32b;color:#321454;border-color:#f7b32b;box-shadow:0 0 0 3px #ffffff20}
+html[data-theme="codynick"] .topbar .toolbar :is(.project-menu>summary,#headerExamples,#toggleSpaces,#publishProject,#publicGallery):hover{background:#f1e8ff;border-color:#f1e8ff;transform:none}
+html[data-theme="codynick"] .topbar .connection-group{background:#ffffff0c;border-color:#ffffff30}
+html[data-theme="codynick"] .connection-status{color:#e4d4fa}
+html[data-theme="codynick"] .account-controls>#accountButton{padding-left:36px;background:#ffffff12;border-color:#ae87dc;color:#fff;box-shadow:none}
+html[data-theme="codynick"] #accountButton[data-initials][aria-haspopup="menu"]::before{content:attr(data-initials);position:absolute;left:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#eee0ff;color:#3a0099;font-size:10px;font-weight:800}
+html[data-theme="codynick"] .project-menu-panel,
+html[data-theme="codynick"] .account-menu{width:300px;padding:8px;border-radius:22px;border:1px solid #cbb4e8;box-shadow:0 16px 44px #3000712b,0 2px 6px #3000710d;max-height:calc(100dvh - 125px);overflow:auto;box-sizing:border-box}
+html[data-theme="codynick"] .cn-menu-heading{display:flex!important;align-items:center;gap:12px;padding:16px 14px;margin:-1px -1px 8px;background:#efe4fc;color:#3a0099;border-radius:15px 15px 10px 10px;font-size:17px;line-height:1.3}
+html[data-theme="codynick"] .cn-menu-heading .cn-symbol{width:27px;height:27px}
+html[data-theme="codynick"] .cn-menu-heading strong{font-family:Quicksand,"Trebuchet MS",sans-serif}
+html[data-theme="codynick"] .project-menu-panel .menu-section-label{padding:9px 12px 6px;letter-spacing:.09em;color:#79549b;font-size:10px}
+html[data-theme="codynick"] .project-menu-panel button,
+html[data-theme="codynick"] .account-menu>button,
+html[data-theme="codynick"] .account-menu>a{position:relative;min-height:44px;gap:12px;padding:7px 10px;border-radius:11px;font-size:13px;font-weight:650;white-space:normal;line-height:1.4;overflow:hidden}
+html[data-theme="codynick"] .project-menu-panel .menu-item-icon,
+html[data-theme="codynick"] .cn-menu-icon{display:inline-flex!important;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 32px;border-radius:10px;background:#f1e7fc;color:#5a209e}
+html[data-theme="codynick"] .project-menu-panel button:is(:hover:enabled,:focus-visible),
+html[data-theme="codynick"] .account-menu>button:is(:hover:enabled,:focus-visible),
+html[data-theme="codynick"] .account-menu>a:is(:hover,:focus-visible){background:#eadbfc;border-color:transparent;color:#3a0099;box-shadow:none;transform:none}
+html[data-theme="codynick"] .project-menu-panel button:is(:hover:enabled,:focus-visible)::before,
+html[data-theme="codynick"] .account-menu>button:is(:hover:enabled,:focus-visible)::after,
+html[data-theme="codynick"] .account-menu>a:is(:hover,:focus-visible)::after{content:"";position:absolute;left:0;top:7px;bottom:7px;width:4px;border-radius:0 4px 4px 0;background:#6607bf}
+html[data-theme="codynick"] .project-menu-panel button:focus-visible,
+html[data-theme="codynick"] .account-menu :is(button,a):focus-visible{outline:2px solid #8c4ac4;outline-offset:-2px}
+html[data-theme="codynick"] .project-menu-panel hr{margin:8px 9px;border-top-color:#d8c2ee}
+html[data-theme="codynick"] .account-menu>a::before,
+html[data-theme="codynick"] .account-menu>button::before{content:none;display:none}
+html[data-theme="codynick"] .cn-account-heading{display:flex!important;align-items:center;gap:12px;padding:18px 14px;margin:-1px -1px 8px;border-radius:15px 15px 10px 10px;background:#efe4fc;color:#3a0099}
+html[data-theme="codynick"] .cn-avatar{display:grid;place-items:center;width:48px;height:48px;flex:0 0 48px;background:#cfb1f1;color:#3a0099;border-radius:50%;font-size:18px;font-weight:800}
+html[data-theme="codynick"] .cn-account-heading>div{min-width:0}
+html[data-theme="codynick"] .cn-account-name{display:block;overflow-wrap:anywhere;font:800 17px/1.3 Quicksand,"Trebuchet MS",sans-serif}
+html[data-theme="codynick"] .cn-account-role{display:block;font-size:12px;line-height:1.7;color:#82609f}
+html[data-theme="codynick"] .account-menu>#accountSignOut{margin-top:12px;border:1px solid #f1d5df;border-radius:12px;background:#fff0f3;color:#a32243}
+html[data-theme="codynick"] #accountSignOut .cn-menu-icon{background:#ffe0e8;color:#b12143}
+html[data-theme="codynick"] #accountSignOut:hover:enabled{background:#ffe1e9;border-color:#efbdca;color:#911936}
+@media(max-width:800px){html[data-theme="codynick"] .topbar .brand{padding:2px 6px}html[data-theme="codynick"] .project-menu-panel{max-height:calc(100dvh - 185px)}html[data-theme="codynick"] .account-menu{max-height:calc(100dvh - 90px)}}
+@media(max-width:500px){html[data-theme="codynick"] .project-menu-panel{width:min(300px,calc(100vw - 32px))}html[data-theme="codynick"] #advancedMenu .project-menu-panel{left:-76px}}
+
+/* Tabler 1.8.8, adapted from core/scss/layout/_navbar.scss and the sidebar
+   variables in tabler-dev.zip. MIT license: tabler-LICENSE.txt.
+   Scope the vertical navbar rules to avoid Bootstrap resets in the editor. */
+html[data-theme="tabler"] {
+  --tblr-primary: #066fd1;
+  --tblr-body-bg: #f6f8fb;
+  --tblr-body-color: #182433;
+  --tblr-border-color: #dce1e7;
+  --sidebar-width: 16rem;
+  --sidebar-inset: .5rem;
+  --sidebar-nav-padding-y: .75rem;
+  --sidebar-nav-padding-x: .75rem;
+}
+html[data-theme="tabler"].navbar-folded { --sidebar-width: 4rem; }
+html[data-theme="tabler"] body {
+  --bg: var(--tblr-body-bg);
+  --panel: white;
+  --panel-soft: #f0f4f9;
+  --line: var(--tblr-border-color);
+  --border: var(--tblr-border-color);
+  --blue: var(--tblr-primary);
+  --text: var(--tblr-body-color);
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  accent-color: var(--tblr-primary);
+}
+html[data-theme="tabler"] :is(body > header,.app > .topbar,.space-toolbar,.design-bar,.workspace-tabs) {
+  background: white;
+  border-bottom: 1px solid var(--tblr-border-color);
+}
+html[data-theme="tabler"] :is(.defaults-card,.gallery-card,.account-menu,.project-menu-panel,.ai-section) {
+  background: white;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 8px;
+  box-shadow: 0 2px 4px #1824330a;
+}
+html[data-theme="tabler"] :is(#saveTheme,#saveDefaults,.top-link,.codynick-home-button,.space-tabs button[aria-pressed="true"],.ai-tabs button[aria-selected="true"]) {
+  background: var(--tblr-primary);
+  color: white;
+  border-color: var(--tblr-primary);
+  border-radius: 6px;
+}
+html[data-theme="tabler"] :is(.toolbar,.design-bar,.defaults-card) :is(button,input,select,summary) {
+  border-radius: 6px;
+}
+html[data-theme="tabler"] :is(a,button,summary,select,input):focus-visible {
+  outline: 3px solid #4299e1;
+  outline-offset: 2px;
+}
+html[data-theme="tabler"] #platformSidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 101;
+  width: var(--sidebar-width);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: .75rem 0;
+  background: white;
+  border-right: 1px solid var(--tblr-border-color);
+  font: 500 14px/1.4 system-ui, sans-serif;
+  text-align: left;
+}
+#platformSidebar .navbar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  padding-inline: var(--sidebar-inset);
+}
+#platformSidebar :is(.nav-link,button), #platformMenu {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: .75rem;
+  padding: var(--sidebar-nav-padding-y) var(--sidebar-nav-padding-x);
+  margin: 0;
+  width: 100%;
+  height: auto;
+  font: inherit;
+  background: transparent;
+  color: #35445a;
+  border: 0;
+  box-shadow: none;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+}
+#platformSidebar button {
+  margin: 0 var(--sidebar-inset) 1rem;
+  width: calc(100% - 2 * var(--sidebar-inset));
+}
+#platformSidebar [hidden] { display: none; }
+#platformSidebar :is(.nav-link,button):hover, #platformMenu:hover { background: #f0f4f9; }
+#platformSidebar .nav-link[aria-current] { color: #055eb1; background: #e6f1fc; }
+#platformSidebar .nav-link-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#platformSidebar svg, #platformMenu svg {
+  flex: none;
+  width: 1.5rem;
+  height: 1.25rem;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+.navbar-folded #platformSidebar .nav-link-title, #platformMenu .nav-link-title { display: none; }
+#platformDrawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  width: min(100%, var(--sidebar-width));
+  max-width: 100%;
+  height: 100dvh;
+  max-height: none;
+}
+#platformDrawer::backdrop { background: #18243380; }
+#platformDrawer #platformSidebar { position: absolute; width: 100%; }
+#platformMenu {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--tblr-border-color);
+  background: white;
+}
+@media (min-width: 992px) {
+  html[data-theme="tabler"] body:has(> #platformSidebar) {
+    margin-left: var(--sidebar-width);
+    width: auto;
+  }
+  html[data-theme="tabler"] .app { width: 100%; }
+  html[data-theme="tabler"] .top > .top-link { display: none; }
+  html[data-theme="tabler"] .app.toolbar-compact > .topbar { left: var(--sidebar-width); }
+  html[data-theme="tabler"] .topbar .toolbar { min-width: 0; flex-wrap: wrap; }
+  html[data-theme="tabler"] .app:not(.toolbar-compact) { grid-template-rows: auto minmax(0,1fr); }
+  html[data-theme="tabler"] .app > .topbar { height: auto; min-height: var(--header-height); }
+  html[data-theme="tabler"] .topbar .brand { flex: none; }
+  html[data-theme="tabler"] .topbar .brand-title { display: none; }
+  html[data-theme="tabler"] .topbar .brand .logo { width: 130px; flex-basis: 130px; }
+}
+@media (max-width: 991px) {
+  html[data-theme="tabler"] body > header:has(#platformMenu) { flex-wrap: wrap; gap: 10px; }
+  html[data-theme="tabler"] .top .brand { --w: 135px; }
+  html[data-theme="tabler"] .top { padding: 14px; }
+}
+/* Platform links move into the sidebar. Keep context-sensitive tool links. */
+html[data-theme="tabler"]:has(#platformSidebar) :is(#publicGallery, body.sharing-page > header nav) {
+  display: none;
+}
+#platformSidebar button {
+  justify-content: start;
+  font-weight: 650;
+  font-size: 16px;
+  color: var(--tblr-body-color);
+}
+#platformSidebar .nav-link:hover { color: var(--tblr-primary); }
+#platformSidebar .nav-link:focus-visible { outline-offset: -3px; }
+#platformSidebar { overflow-y: auto; }
+@media (min-width: 992px) {
+  html[data-theme="tabler"] .app > .topbar { gap: 10px; padding-inline: 12px; }
+  html[data-theme="tabler"] .topbar .toolbar { gap: 7px; }
+  html[data-theme="tabler"] .topbar .connection-group { flex-basis: 220px; }
+  html[data-theme="tabler"] .topbar .account-controls { flex-basis: 115px; }
+  html[data-theme="tabler"] .topbar .toolbar > button,
+  html[data-theme="tabler"] .topbar .project-menu > summary { padding-inline: 10px; }
+}
+@media (min-width: 992px) and (max-width: 1240px) {
+  html[data-theme="tabler"] .app > .topbar .brand { display: none; }
+}
+
+/* Tabler 1.8.8 component treatments. Adapted from the input-btn, card,
+   dropdown and nav variables in tabler-dev.zip. Keep native layout and
+   the editor's rendering surfaces outside the control rules. */
+html[data-theme="tabler"] {
+  --tblr-secondary: #526478;
+  --tblr-tint: #e6f1fc;
+  --tblr-hover: #f0f4f9;
+  --tblr-shadow: 0 1px 2px #1824330d, 0 2px 5px #18243305;
+  --tblr-popover: 0 8px 28px #1824331f, 0 2px 6px #1824330a;
+  --tblr-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: var(--tblr-body-bg);
+}
+html[data-theme="tabler"] body {
+  --muted: var(--tblr-secondary);
+  --radius: 7px;
+  --shadow: var(--tblr-shadow);
+  font-family: var(--tblr-font);
+}
+html[data-theme="tabler"] body :where(
+  .app .toolbar,.workspace > .toolbar,.design-bar,.panel-head,.space-toolbar,
+  .full-page-controls,.layout-toolbar,.stage-actions,.stage-settings,.python-console-head,
+  .modal,.design-dialog,.actions,.gallery-search,.gallery-pagination,
+  .picker-heading,#aiPanel,#spriteStagePanel,main > form,main > .defaults-card
+) :is(button,summary,.space-open-button,.button):where(:not(
+  [hidden],.stage-pad button,#platformMenu,.gadget-remove,.dash-button,.tool,
+  .account-menu > *,.project-menu-panel > *,.card-body *,#stage *,.hero .demo *
+)),
+html[data-theme="tabler"] body :where(
+  .codynick-home-button,.btn,.top-link,#addGadgets,#openEditor,#report,.sharing-page .button,
+  .defaults-card button,#search button,#settings button,#createLocal button,#resetPassword button
+) {
+  --control-hover: var(--tblr-hover);
+  box-sizing: border-box;
+  background: var(--control-bg,white);
+  color: var(--control-fg,var(--tblr-body-color));
+  border: 1px solid var(--control-edge,#cbd3dd);
+  border-radius: 5px;
+  box-shadow: 0 1px 2px #1824330a;
+  font: 500 14px/20px var(--tblr-font);
+  padding: 7px 14px;
+  min-height: 36px;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: background-color .14s, border-color .14s, box-shadow .14s;
+  &:hover:not(:disabled) {
+    background: var(--control-hover);
+  }
+}
+html[data-theme="tabler"] body :is(.app .toolbar,.workspace > .toolbar,.design-bar,.space-links,.full-page-controls,.stage-actions,.python-console-head,.panel-head,.ai-tabs)
+  :is(button,summary,a.space-open-button):where(:not(#platformMenu,.account-menu > *,.project-menu-panel > *,#stage *)) {
+  padding: 5px 10px;
+  font-size: 13px;
+  line-height: 20px;
+  min-height: 32px;
+  white-space: nowrap;
+}
+html[data-theme="tabler"] body :is(
+  #saveNamed,#saveTheme,#saveDefaults,#save,#loadNamedConfirm,#loadExample,
+  #aiPanel .ai-primary,.actions .primary,.gallery-search .primary,.hero .btn:not(.btn-quiet),
+  .cta-row .btn:not(.btn-quiet),#openEditor,.project-menu[open] > summary
+) {
+  --control-bg: var(--tblr-primary);
+  --control-fg: white;
+  --control-edge: #0567c1;
+  --control-hover: #055eb1;
+  background: var(--control-bg);
+  border-color: var(--control-edge);
+  color: var(--control-fg);
+}
+html[data-theme="tabler"] body :is(#connect,#fullPageConnect,#compactUsb) {
+  background: var(--tblr-tint);
+  color: #055ba9;
+  border-color: #aacff2;
+  --control-fg: #055ba9;
+  --control-edge: #aacff2;
+  --control-hover: #cfe6fb;
+}
+html[data-theme="tabler"] body :is(#connect.connected,#fullPageConnect[aria-pressed="true"],#compactUsb.connected) {
+  background: #e2f6eb;
+  color: #126a3a;
+  border-color: #a6dfbd;
+  --control-fg: #126a3a;
+  --control-edge: #a6dfbd;
+  --control-hover: #c7f0d9;
+}
+html[data-theme="tabler"] body :is(#blockRunBtn,#fullPageRun,#compactRun) {
+  background: #198754;
+  color: white;
+  border-color: #157347;
+  --control-fg: white;
+  --control-edge: #157347;
+  --control-hover: #12673f;
+  transition: none;
+}
+html[data-theme="tabler"] body :is(#blockRunBtn.stop-btn,#fullPageRun[aria-pressed="true"],#compactRun.stopping,#aiPanel .ai-stop) {
+  background: #d63939;
+  color: white;
+  border-color: #bc3030;
+  --control-fg: white;
+  --control-edge: #bc3030;
+  --control-hover: #b72c2c;
+  transition: none;
+}
+html[data-theme="tabler"] body :is(.app .toolbar,.design-bar,.modal,dialog,.ai-section,.defaults-card,.layout-toolbar,.gallery-pagination) button:disabled {
+  opacity: .52;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+html[data-theme="tabler"] body :is(.design-bar,dialog,.modal,.ai-section,.ai-tool-label,.stage-settings-content,.gallery-search,.defaults-card,#settings,#createLocal,#search,#resetPassword,#authentication,.layout-toolbar)
+  :is(select,textarea,input:not([type]),input[type="text"],input[type="password"],input[type="number"],input[type="email"],input[type="search"],input[type="datetime-local"]):not(#pythonCode) {
+  box-sizing: border-box;
+  font: 400 14px/1.4 var(--tblr-font);
+  background-color: white;
+  color: var(--tblr-body-color);
+  padding: 8px 12px;
+  border: 1px solid #c5ced9;
+  border-radius: 5px;
+  box-shadow: inset 0 1px 2px #18243306;
+}
+html[data-theme="tabler"] body :is(input,select,textarea):focus-visible:not(#pythonCode) {
+  outline: 0;
+  border-color: #68abeb;
+  box-shadow: 0 0 0 4px #066fd12b;
+}
+
+/* Compact command strip, roomier flyouts and dialogs. */
+html[data-theme="tabler"] .app > .topbar {
+  padding-block: 6px;
+  min-height: 62px;
+  box-shadow: 0 1px 3px #18243308;
+}
+html[data-theme="tabler"] .app .brand .logo { background: transparent; box-shadow: none; }
+html[data-theme="tabler"] .topbar .toolbar { gap: 6px; }
+html[data-theme="tabler"] .topbar .connection-group { gap: 5px 6px; }
+html[data-theme="tabler"] .topbar .connection-status { font: 500 11px/14px var(--tblr-font); }
+html[data-theme="tabler"] .topbar #accountButton { background: #eef4fb; color: #145a9d; border-color: #ccdef0; --control-hover: #dceafa; }
+html[data-theme="tabler"] .topbar :is(.project-menu-panel,.account-menu) {
+  box-sizing: border-box;
+  width: min(280px,calc(100vw - 32px));
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 7px;
+  box-shadow: var(--tblr-popover);
+  text-align: left;
+}
+html[data-theme="tabler"] .topbar .toolbar :is(.project-menu-panel button,.account-menu > button,.account-menu > a) {
+  box-sizing: border-box;
+  padding: 10px 12px;
+  min-height: 40px;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background: white;
+  color: var(--tblr-body-color);
+  font: 400 14px/20px var(--tblr-font);
+  text-align: left;
+  box-shadow: none;
+  white-space: normal;
+  text-decoration: none;
+}
+html[data-theme="tabler"] .toolbar :is(.project-menu-panel button:enabled,.account-menu > button,.account-menu > a):hover {
+  background: var(--tblr-tint);
+  color: #055eb1;
+}
+html[data-theme="tabler"] .toolbar .menu-section-label {
+  font: 600 11px/16px var(--tblr-font);
+  color: var(--tblr-secondary);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  padding: 10px 12px 6px;
+}
+html[data-theme="tabler"] .toolbar .menu-item-icon { color: var(--tblr-primary); background: var(--tblr-tint); border-radius: 5px; }
+html[data-theme="tabler"] .toolbar #accountSignOut { color: #bc3030; border-top: 1px solid var(--tblr-border-color); }
+html[data-theme="tabler"] body :is(dialog:not(#platformDrawer),.modal) {
+  background: white;
+  color: var(--tblr-body-color);
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 9px;
+  box-shadow: 0 20px 60px #18243330;
+  padding: clamp(16px,2vw,24px);
+  font: 14px/1.5 var(--tblr-font);
+}
+html[data-theme="tabler"] dialog:not(#platformDrawer)::backdrop { background: #18243370; }
+html[data-theme="tabler"] :is(.modal-head,.design-actions,.modal-actions,.picker-heading) { gap: 12px; }
+html[data-theme="tabler"] :is(.design-actions,.modal-actions) { padding-top: 16px; border-top: 1px solid var(--tblr-border-color); }
+html[data-theme="tabler"] :is(.design-dialog,.about-dialog,.modal,.ai-section) :is(h2,h3) { font-weight: 600; letter-spacing: -.015em; color: var(--tblr-body-color); }
+
+/* Editor panels and workspace navigation */
+html[data-theme="tabler"] #liveMain {
+  background: var(--tblr-body-bg);
+  gap: 12px;
+  padding: 12px;
+}
+html[data-theme="tabler"] #liveMain :is(.workspace-shell,.live-spaces) {
+  border: 1px solid var(--tblr-border-color);
+  background: white;
+  border-radius: 8px;
+  box-shadow: var(--tblr-shadow);
+}
+html[data-theme="tabler"] #liveMain .design-bar {
+  background: white;
+  padding: 9px 14px;
+  gap: 8px;
+  color: var(--tblr-secondary);
+}
+html[data-theme="tabler"] #liveMain .design-bar #designName {
+  min-height: 32px;
+  height: 32px;
+  padding-block: 5px;
+  background: #fbfcfe;
+}
+html[data-theme="tabler"] #liveMain .panel-head {
+  height: auto;
+  min-height: 44px;
+  padding: 6px 12px;
+  background: #fbfcfe;
+  font-weight: 500;
+  border-color: var(--tblr-border-color);
+}
+html[data-theme="tabler"] #liveMain #workspaceStatus { font: 400 12px/18px var(--tblr-font); color: var(--tblr-secondary); }
+html[data-theme="tabler"] #liveMain .space-toolbar { padding: 12px 14px 0; gap: 10px; }
+html[data-theme="tabler"] #liveMain .space-links { gap: 8px; }
+html[data-theme="tabler"] #liveMain .space-links a.space-open-button {
+  background: #f7faff;
+  color: #115ca5;
+  border-color: #d4e3f4;
+  font-size: 12px;
+  min-height: 30px;
+  padding: 4px 9px;
+  gap: 5px;
+  --control-hover: var(--tblr-tint);
+}
+html[data-theme="tabler"] body .app :is(.toolbox-modes,.space-tabs,.ai-tabs,.python-mode-tabs) { gap: 3px; }
+html[data-theme="tabler"] body .app :is(.toolbox-modes,.space-tabs,.ai-tabs,.python-mode-tabs) button {
+  padding: 5px 10px;
+  font-size: 13px;
+  min-height: 32px;
+  min-width: 0;
+  font-weight: 500;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--tblr-secondary);
+  background: transparent;
+  --control-hover: var(--tblr-hover);
+}
+html[data-theme="tabler"] body .app :is(.toolbox-modes,.space-tabs,.ai-tabs,.python-mode-tabs)
+  button:is([aria-selected="true"],[aria-pressed="true"]) {
+  background: var(--tblr-tint);
+  color: #055ba9;
+  --control-fg: #055ba9;
+  --control-edge: transparent;
+  font-weight: 600;
+  border-color: transparent;
+  --control-hover: #d9ebfc;
+}
+html[data-theme="tabler"] #liveSpaces .space-tabs button {
+  border: 0;
+  font: 500 13px/20px var(--tblr-font);
+  min-height: 36px;
+  box-shadow: none;
+  flex: 1 1 auto;
+  padding: 7px 9px 10px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+html[data-theme="tabler"] #liveSpaces .space-tabs button[aria-pressed="true"] {
+  font-weight: 600;
+  border-bottom-color: var(--tblr-primary);
+  color: var(--tblr-primary);
+  background: white;
+}
+html[data-theme="tabler"] #liveMain .python-mode-tabs {
+  background: #edf1f6;
+  border-radius: 6px;
+  border: 0;
+  padding: 3px;
+}
+html[data-theme="tabler"] #liveMain .python-mode-tabs button { min-height: 26px; padding: 3px 10px; }
+html[data-theme="tabler"] #liveMain .python-mode-tabs button[aria-selected="true"] {
+  background: white;
+  color: var(--tblr-body-color);
+  box-shadow: 0 1px 3px #18243324;
+}
+html[data-theme="tabler"] #liveMain .blocklyToolboxDiv { background: #f7f9fc; border-right: 1px solid var(--tblr-border-color); }
+html[data-theme="tabler"] #liveMain .blocklyTreeLabel { font: 500 13px/1.4 var(--tblr-font); }
+html[data-theme="tabler"] #liveMain .blocklyTreeRow { border-radius: 0 4px 4px 0; }
+html[data-theme="tabler"] #liveMain .python-console-head { background: white; padding-inline: 14px; color: var(--tblr-body-color); }
+html[data-theme="tabler"] #liveMain #aiPanel { background: var(--tblr-body-bg); color: var(--tblr-body-color); padding: 16px; }
+html[data-theme="tabler"] #aiPanel .ai-section { padding: 18px; margin-block: 14px; }
+html[data-theme="tabler"] #aiPanel :is(.ai-eyebrow,.ai-chip) { color: var(--tblr-primary); }
+html[data-theme="tabler"] #aiPanel :is(.ai-button-row,.ai-control-grid) { gap: 10px; }
+html[data-theme="tabler"] #aiPanel .ai-status { background: var(--tblr-tint); border-left-color: var(--tblr-primary); color: #164d81; }
+html[data-theme="tabler"] #aiPanel .ai-note { color: var(--tblr-secondary); line-height: 1.55; }
+/* The original AI panel declares its active tab colors important. */
+html[data-theme="tabler"] #aiPanel .ai-tabs button[aria-selected="true"] {
+  --control-fg: white;
+  background: var(--tblr-primary) !important;
+  border-color: var(--tblr-primary) !important;
+  color: white !important;
+}
+
+/* Full-page and embedded tools. Keep widget colors, graphs and stage art. */
+html[data-theme="tabler"] :is(.tool-page-header,.workspace > .toolbar,.layout-toolbar,.stage-heading) {
+  background: white;
+  color: var(--tblr-body-color);
+  border-color: var(--tblr-border-color);
+}
+html[data-theme="tabler"] :is(.tool-page-header .header-title,.tool-header-copy strong,.stage-heading strong,.picker-heading h1) {
+  color: var(--tblr-body-color);
+  font: 600 18px/1.35 var(--tblr-font);
+}
+html[data-theme="tabler"] :is(.header-subtitle,.stage-input-hint,#stageReadout,.view-help) { color: var(--tblr-secondary); font: 13px/1.5 var(--tblr-font); }
+html[data-theme="tabler"] .workspace > .toolbar { padding: 9px 12px; gap: 8px; }
+html[data-theme="tabler"] #stageViewport {
+  background-color: #f5f8fc;
+  background-image: radial-gradient(#d3dce7 .8px, transparent .8px);
+}
+html[data-theme="tabler"] :is(.split-simulator-tools button,.split-simulator-expand,#addAssets) {
+  border: 1px solid #cbd3dd;
+  color: var(--tblr-body-color);
+  background: white;
+  border-radius: 5px;
+  font: 500 13px/20px var(--tblr-font);
+  box-shadow: var(--tblr-shadow);
+  min-height: 32px;
+  padding: 5px 10px;
+}
+html[data-theme="tabler"].cody-split-simulator .split-simulator-expand { width: 32px; height: 32px; padding: 5px; }
+html[data-theme="tabler"] .workspace #addGadgets {
+  background: var(--tblr-primary);
+  border-color: #0567c1;
+  color: white;
+  border-radius: 5px;
+}
+html[data-theme="tabler"] .workspace #addGadgets:enabled:hover { background: #055eb1; color: white; }
+html[data-theme="tabler"] .workspace #addAssets:enabled:hover { background: var(--tblr-hover); color: var(--tblr-body-color); }
+
+html[data-theme="tabler"] .app .design-bar :is(#pythonInfo,#toolbarToggle) { padding: 0; border-radius: 5px; }
+html[data-theme="tabler"] .app .design-bar #platformMenu { padding: 0; }
+html[data-theme="tabler"] #gadgetPicker .picker-heading { padding: 16px 18px; background: white; border-color: var(--tblr-border-color); }
+html[data-theme="tabler"] #gadgetPicker .toolbox { gap: 12px; padding: 14px; background: var(--tblr-body-bg); }
+html[data-theme="tabler"] #gadgetPicker .tool {
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 7px;
+  box-shadow: var(--tblr-shadow);
+  background: white;
+  padding: 10px;
+  color: var(--tblr-body-color);
+}
+html[data-theme="tabler"] #gadgetPicker .tool:hover { border-color: #8cc1f1; background: #f4f9ff; }
+html[data-theme="tabler"] #gadgetPicker .tool b { color: var(--tblr-primary); background: var(--tblr-tint); }
+html[data-theme="tabler"] .container .layout-toolbar {
+  padding: 12px 16px;
+  border: 1px solid var(--tblr-border-color);
+  border-radius: 7px;
+  box-shadow: var(--tblr-shadow);
+  gap: 10px;
+}
+html[data-theme="tabler"] .container .grid .card {
+  border-radius: 7px;
+  border-top-width: 3px;
+  box-shadow: var(--tblr-shadow);
+  padding: 16px 18px;
+}
+html[data-theme="tabler"] .container .card-title { font-weight: 600; margin-bottom: 12px; }
+html[data-theme="tabler"] #spriteStagePanel { background: var(--tblr-body-bg); padding: 16px; }
+html[data-theme="tabler"] #spriteStagePanel .stage-heading { border-radius: 6px; padding: 10px 12px; flex-wrap: wrap; gap: 10px; }
+html[data-theme="tabler"] .stage-settings-content { border-radius: 7px; padding: 16px; box-shadow: var(--tblr-popover); border-color: var(--tblr-border-color); }
+html[data-theme="tabler"] .stage-pad button { border-radius: 5px; color: var(--tblr-primary); border-color: #cbd3dd; box-shadow: var(--tblr-shadow); }
+html[data-theme="tabler"] .stage-pad button:active { background: var(--tblr-tint); }
+
+/* Accounts, authentication settings, community and published project views. */
+html[data-theme="tabler"] body > header:not(.top,.tool-page-header) { padding-block: 16px; gap: 16px; }
+html[data-theme="tabler"] body > header.tool-page-header { padding-block: 10px; }
+html[data-theme="tabler"] body > header > a:not(.brand,.top-link),
+html[data-theme="tabler"] :is(.gallery-open,.gallery-intro .eyebrow,.designer-credit,.gallery-author a) {
+  color: var(--tblr-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+html[data-theme="tabler"] body > header > a:not(.brand):hover { text-decoration: underline; }
+html[data-theme="tabler"] main:has(#themeForm,#authentication) { gap: 20px; max-width: 1040px; padding: 24px; }
+html[data-theme="tabler"] main :is(.defaults-card,.gallery-card,.gallery-search,.source-panels .card,article.card,#settings,#createLocal,#resetPassword,#search) {
+  border-radius: 7px;
+  background: white;
+  border: 1px solid var(--tblr-border-color);
+  box-shadow: var(--tblr-shadow);
+  padding: clamp(16px,2vw,24px);
+  color: var(--tblr-body-color);
+}
+html[data-theme="tabler"] main :is(.defaults-card,.gallery-card,.source-panels,.gallery-search,#settings,#createLocal,#resetPassword) :is(h2,h3) {
+  color: var(--tblr-body-color);
+  font: 600 18px/1.4 var(--tblr-font);
+  letter-spacing: -.015em;
+}
+html[data-theme="tabler"] :is(.defaults-fields,.gallery-search,.gallery-grid,.source-panels) { gap: 18px; }
+html[data-theme="tabler"] :is(.defaults-card,.gallery-search,#settings,#createLocal,#authentication,#resetPassword) label { font: 500 14px/1.5 var(--tblr-font); color: var(--tblr-body-color); }
+html[data-theme="tabler"] :is(.gallery-card,.defaults-card,.source-panels,.gallery-intro) :is(p.muted,.gallery-author,.gallery-description) { color: var(--tblr-secondary); line-height: 1.55; }
+html[data-theme="tabler"] :is(.language-badge,.graphic-badge,.mini-icon,.ai-chip) { background: var(--tblr-tint); color: #055ba9; border-radius: 5px; }
+html[data-theme="tabler"] :is(.gallery-intro,.sharing-page,header) h1 { font: 600 clamp(22px,2vw,30px)/1.25 var(--tblr-font); letter-spacing: -.02em; }
+html[data-theme="tabler"] .gallery-cover { border-radius: 5px; }
+html[data-theme="tabler"] .gallery-card:hover { border-color: #afc7e1; box-shadow: 0 4px 14px #1824330d; }
+
+/* The landing page keeps its interactive program and gadget colors. */
+html[data-theme="tabler"] body:has(.hero) {
+  --paper: var(--tblr-body-bg);
+  --ink: var(--tblr-body-color);
+  --ink-soft: var(--tblr-secondary);
+  --rounded: var(--tblr-font);
+  --body: var(--tblr-font);
+  --purple: var(--tblr-primary);
+}
+html[data-theme="tabler"] .hero h1 { font-family: var(--tblr-font); font-weight: 650; letter-spacing: -.045em; }
+html[data-theme="tabler"] .hero .lead { color: var(--tblr-secondary); line-height: 1.55; }
+html[data-theme="tabler"] :is(.hero .btn,.cta-row .btn,.top .top-link) { padding: 10px 18px; font-size: 15px; transform: none; }
+html[data-theme="tabler"] :is(.hero .btn,.cta-row .btn,.top .top-link):hover { transform: none; box-shadow: var(--tblr-shadow); }
+html[data-theme="tabler"] .hero .demo { border: 1px solid var(--tblr-border-color); border-radius: 9px; box-shadow: var(--tblr-popover); }
+html[data-theme="tabler"] .demo .demo-bar { background: white; border-color: var(--tblr-border-color); color: var(--tblr-body-color); }
+html[data-theme="tabler"] .demo .tab[aria-selected="true"] { background: var(--tblr-tint); color: #055ba9; border-radius: 5px; }
+html[data-theme="tabler"] .zone { padding: 22px; background: white; border: 1px solid var(--tblr-border-color); border-radius: 7px; box-shadow: var(--tblr-shadow); }
+html[data-theme="tabler"] :is(.tile,.ex-ico) { border-radius: 6px; }
+html[data-theme="tabler"] .example-list a { padding: 14px; border-radius: 6px; background: white; border: 1px solid var(--tblr-border-color); }
+html[data-theme="tabler"] .example-list a:hover { background: var(--tblr-tint); border-color: #aacff2; }
+@media (max-width: 700px) {
+  html[data-theme="tabler"] .app .topbar .toolbar { gap: 6px; }
+  html[data-theme="tabler"] .app .topbar .connection-group { flex: 1 1 100%; order: 2; }
+  html[data-theme="tabler"] .app .topbar .toolbar > button { padding-inline: 7px; }
+  html[data-theme="tabler"] .app .toolbar #toggleSpaces { margin-inline: 0; }
+  html[data-theme="tabler"] .app .topbar .project-menu > summary { padding-inline: 8px; }
+  html[data-theme="tabler"] #liveSpaces .space-tabs button {
+  border: 0;
+  font: 500 13px/20px var(--tblr-font);
+  min-height: 36px; padding-inline: 6px; }
+  html[data-theme="tabler"] .topbar :is(.project-menu-panel,.account-menu) { max-height: 54dvh; }
+  html[data-theme="tabler"] #liveMain .space-toolbar { padding-inline: 8px; }
+  html[data-theme="tabler"] body .space-toolbar a.space-open-button { padding-inline: 6px; font-size: 11px; }
+  html[data-theme="tabler"] .app .design-bar { padding: 8px; gap: 6px; }
+  html[data-theme="tabler"] .app .stage-heading { flex-wrap: wrap; }
+  html[data-theme="tabler"] body > header:not(.top) { flex-wrap: wrap; gap: 10px; }
+  html[data-theme="tabler"] main:has(#themeForm,#authentication) { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="tabler"] body :is(button,summary,.btn,.space-open-button) { transition: none; }
+}

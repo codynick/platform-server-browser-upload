@@ -10,6 +10,21 @@ for(const f of ['hardware.js','runtime.js','block-specs.js','editor-interactions
 
 (async()=>{
 const B=ctx.Blockly,ws=ctx.codyWorkspace,rt=new ctx.BlockRuntime({wait:async()=>{}},ctx.HARDWARE_SPECS);rt.controller=new AbortController();rt.signal=rt.controller.signal;
+let relayPalette;ws.updateToolbox=t=>relayPalette=t;els.hardwareToolboxTab.onclick();
+for(const type of ['cn_relay_set','cn_relay_led']){
+ const output=B.serialization.blocks.append(relayPalette.contents.flatMap(c=>c.contents).find(x=>x.type===type),ws),socket=output.getInput('state').connection;
+ assert.equal(socket.targetBlock().getFieldValue('VALUE'),'OFF');
+ socket.targetBlock().setFieldValue('ON','VALUE');
+ for(const inputType of ['math_number','logic_boolean']){
+  const value=ws.newBlock(inputType);
+  socket.connect(value.outputConnection);
+  assert.equal(socket.targetBlock(),value);
+  value.unplug();
+  assert.equal(socket.targetBlock().getFieldValue('VALUE'),'ON');
+  value.dispose();
+ }
+ output.dispose();
+}
 ws.clear();let b=ws.newBlock('variables_set');const name=ws.getVariableMap().createVariable('answer');b.setFieldValue(name.getId(),'VAR');
 assert.equal(b.getInputTargetBlock('VALUE').type,'cn_scalar_value');
 for(const [typed,value] of [['0',0],['42',42],['-1.25e2',-125],['hello','hello'],['"123"','123'],['',''],[' true ',' true '],['1e999','1e999'],['"a\\nb"','a\nb']]){

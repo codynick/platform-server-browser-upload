@@ -6,3 +6,10 @@
 a,a:hover,a:focus{text-decoration:none!important}header a,.button,a.gallery-open{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #c6d5e6;border-radius:9px;padding:9px 14px;background:white;color:#2457bd;font:650 14px system-ui;cursor:pointer}a.gallery-open{align-self:flex-start;background:#edf3ff}.gallery-card h2{color:#203145}.dialog-heading{display:flex;gap:16px;align-items:center;margin-bottom:16px}.dialog-heading h2{margin:0 0 4px}.graphic-badge{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;padding:13px;border-radius:16px;background:linear-gradient(135deg,#dfefff,#ebf6f0);color:#2457bd}.graphic-badge svg{width:34px;height:34px}.designer-badge{font-size:13px;color:#527061}.mini-icon{width:23px;height:23px;vertical-align:middle;margin-right:9px;color:#2d6980}.empty-graphic{display:block;width:100px;height:75px;color:#8ba5bf;margin:26px auto}.gallery-intro h1{display:flex;align-items:center;gap:15px}.gallery-intro h1 svg{width:36px;height:36px;color:#327d70}@media(max-width:600px){header{gap:10px}header nav{gap:6px}header a{font-size:12px;padding:8px 10px}}
 
 #title{overflow-wrap:anywhere}
+
+.gallery-card{padding:18px;overflow:hidden;transition:box-shadow .16s ease}
+.gallery-card:hover{box-shadow:0 8px 24px #27215a20}
+.gallery-cover{display:grid;place-items:center;aspect-ratio:16/9;width:calc(100% + 36px);margin:-18px -18px 16px;overflow:hidden;background:linear-gradient(120deg,#e5e0ff,#d8f3f0);color:#493d77;font-size:20px;font-weight:700;text-align:center}
+.gallery-cover :is(canvas,img){display:block;width:100%;height:auto}
+.gallery-card h2{margin:12px 0 5px}
+.gallery-card .gallery-author{margin-bottom:8px}

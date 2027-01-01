@@ -47,7 +47,7 @@ class AptLockWaitTests(unittest.TestCase):
                 self.assertTrue((SOURCE / name).is_file())
         for script in ['install.sh', 'rollback.sh']:
             text = (SOURCE / script).read_text(encoding='utf-8')
-            assets = re.search(r'for name in (tool-navigation\.css[^;]+); do', text)
+            assets = re.search(r'for name in ([^;/\n]*tool-navigation\.css[^;]+); do', text)
             self.assertIsNotNone(assets)
             self.assertIn('codynick-block-icon.png', assets[1].split())
 

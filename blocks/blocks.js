@@ -2,8 +2,16 @@
 // Convert legacy inline number fields to replaceable numeric shadows on JSON import.
 (() => {
  const B=window.Blockly,slots={"cn_rgb_matrix_set": ["led"], "cn_rgb_matrix_set_xy": ["x", "y"], "cn_led_matrix_set_pixel": ["x", "y"], "cn_led_matrix_on": ["x", "y"], "cn_led_matrix_off": ["x", "y"], "cn_sound_play": ["duration_ms"], "cn_sound_play_until_done": ["duration_ms"], "cn_seven_segment_display": ["value"]},defaults={"cn_led_matrix_set_pixel": {"x": 0.0, "y": 0.0}, "cn_led_matrix_on": {"x": 0.0, "y": 0.0}, "cn_led_matrix_off": {"x": 0.0, "y": 0.0}, "cn_rgb_matrix_set": {"led": 0.0}, "cn_rgb_matrix_set_xy": {"x": 0.0, "y": 0.0}, "cn_sound_play": {"duration_ms": 500.0}, "cn_sound_play_until_done": {"duration_ms": 500.0}, "cn_seven_segment_display": {"value": 123.0}};
+ const dropdowns=new Map(window.HARDWARE_SPECS.map(spec=>[spec.type,spec.args?.filter(arg=>arg.dropdown)]));
  function migrate(value){
   if(!value||typeof value!=='object')return;
+  for(const arg of dropdowns.get(value.type)||[]){
+   const inputs=value.inputs||={};
+   const input=inputs[arg.name]||={};
+   const choice=String(value.fields?.[arg.name]??arg.default).replace(/^'|'$/g,'');
+   input.shadow||={type:arg.dropdown,fields:{VALUE:choice}};
+   if(value.fields)delete value.fields[arg.name];
+  }
   if(value.type==='cn_seven_segment_display_value'){
    value.inputs=value.inputs||{};
    const old=value.inputs.value,hasField=value.fields&&Object.hasOwn(value.fields,'value');
@@ -83,7 +91,7 @@ function buildDynamicBlockJson(spec) {
     }
   }
 
-  if(spec.type!=='cn_log')args0.push({type:'field_dropdown',name:'TARGET',options:[['Hardware','HARDWARE'],['Simulation','SIMULATION']]});
+  if(spec.type!=='cn_log')args0.push({type:'field_dropdown',name:'TARGET',options:[['Default','DEFAULT'],['Hardware','HARDWARE'],['Simulation','SIMULATION']]});
   const json = {
     type: spec.type,
     message0: spec.label+(spec.type==='cn_log'?'':' target %'+args0.length),
@@ -129,12 +137,38 @@ function defineEventBlocks() {
 }
 
 
+B.defineBlocksWithJsonArray([{
+  type:'cn_on_off', message0:'%1', output:'String', colour:'#0f766e',
+  args0:[{type:'field_dropdown',name:'VALUE',options:[['OFF','OFF'],['ON','ON']]}]
+}]);
+// Keep a replaceable shadow so Blockly remembers the last menu selection.
+B.Blocks.cn_relay_switch={
+ init(){
+  this.setOutput(true,['Number','Boolean']);
+  this.setOutputShape(3); // Zelos square input
+  this.setColour('#d97706');
+  const menu=new B.FieldDropdown([['OFF','OFF'],['ON','ON']]);
+  // Use the same field border as the neighbouring port and colour menus.
+  menu.shouldAddBorderRect_=()=>true;
+  this.appendDummyInput().appendField(menu,'VALUE');
+  if(this.getSvgRoot){
+   this.getSvgRoot().classList.add('cnRelayMenu');
+  }
+ }
+};
+const relayStyle=document.createElement('style');
+relayStyle.textContent='.cnRelayMenu.blocklyShadow > .blocklyPath{fill:transparent;stroke:none}';
+document.head?.appendChild(relayStyle);
 B.defineBlocksWithJsonArray(specs.map(buildDynamicBlockJson));
 DashboardBlocks.definitions();
 window.CodySpriteBlocks?.definitions();
 window.CodyAIBlocks?.definitions();
 defineEventBlocks();
 B.defineBlocksWithJsonArray([
+{type:'cn_set_default_target',message0:'Set default target to %1',
+ args0:[{type:'field_dropdown',name:'DESTINATION',options:[['Hardware','HARDWARE'],['Simulation','SIMULATION']]}],
+ previousStatement:null,nextStatement:null,colour:'#3566b8',
+ tooltip:'Changes Default for subsequent blocks in this run. Each run starts with Hardware.'},
 {type:'cn_wait',message0:'wait %1 seconds',args0:[{type:'input_value',name:'SECONDS',check:'Number'}],previousStatement:null,nextStatement:null,colour:'#ffab19'},
 {type:'cn_forever',message0:'forever %1',args0:[{type:'input_statement',name:'DO'}],previousStatement:null,colour:'#ffab19'},
 {type:'cn_timer_value',message0:'timer (seconds)',output:'Number',colour:'#00838f'},
@@ -143,7 +177,8 @@ const BLOCK_PACKAGES=[{categories:[...new Set(specs.map(s=>s.category))].map(nam
 function makeBlock(type) {
   const inputs={};
   for(const arg of specs.find(spec=>spec.type===type)?.args||[]){
-    if(arg.kind==='value')inputs[arg.name]={shadow:arg.check==='Number'?{type:'math_number',fields:{NUM:Number(arg.default??0)}}:{type:'text',fields:{TEXT:String(arg.default??'')}}};
+    if(arg.dropdown)inputs[arg.name]={shadow:{type:arg.dropdown,fields:{VALUE:arg.default.replace(/^'|'$/g,'')}}};
+    else if(arg.kind==='value')inputs[arg.name]={shadow:arg.check==='Number'?{type:'math_number',fields:{NUM:Number(arg.default??0)}}:{type:'text',fields:{TEXT:String(arg.default??'')}}};
   }
   return {kind:'block',type,...(Object.keys(inputs).length?{inputs}:{})};
 }
@@ -184,6 +219,12 @@ function buildToolbox() {
         name: 'Events',
         colour: '#ffbf00',
         contents: [makeBlock('cn_event_start'), makeBlock('cn_event_loop')]
+      },
+      {
+        kind: 'category',
+        name: 'Target',
+        colour: '#3566b8',
+        contents: [makeBlock('cn_set_default_target')]
       },
       {
         kind: 'category',
@@ -331,12 +372,12 @@ $('loadNamed').onclick=()=>{try{const saved=JSON.parse(localStorage.getItem('cod
 $('loadNamedConfirm').onclick=()=>{try{const name=$('designList').value;if(!name)return;const saved=JSON.parse(localStorage.getItem('codynick-named-designs')||'{}');replaceWith(saved[name]);$('designName').value=name;$('designDialog').close();}catch(e){status('Load failed: '+e.message);}};
 $('closeDesignDialog').onclick=()=>$('designDialog').close();
 window.CodyBlockExecution={lock};
-$('blockRunBtn').onclick=async()=>{if(window.CodyPythonPilot?.selected)return window.CodyPythonPilot.runOrStop();if(window.blockProgramRunning){runtime.stop();$('blockRunBtn').disabled=true;status('Stopping… Waiting for any active hardware reply.');return;}if(window.CJP.occupied){status('Wait for the serial connection operation to finish.');return;}if(window.CodyAccess&&!await CodyAccess.begin())return;let snapshot;try{snapshot=new B.Workspace();B.serialization.workspaces.load(B.serialization.workspaces.save(workspace),snapshot);}catch(e){snapshot?.dispose();void window.CodyAccess?.end();status(e.message);window.alert('Program could not start: '+e.message);return;}lock(true);status('Running in this browser…');const token=Date.now()+'-'+Math.random();let heartbeat,programFailure=null;try{runtime.preflight(snapshot);runtime.activeNeedsHardware=runtime.executable(snapshot).some(b=>specs.some(s=>s.type===b.type&&s.type!=='cn_log')&&(b.getFieldValue('TARGET')||'HARDWARE')==='HARDWARE');CodyLiveStore.start(token);if(runtime.executable(snapshot).some(b=>b.type.startsWith('stage_')))window.CodySpriteStage?.beginRun();heartbeat=window.CodyScheduler?window.CodyScheduler.every(()=>CodyLiveStore.heartbeat(token),800):(()=>{const timer=setInterval(()=>CodyLiveStore.heartbeat(token),800);return ()=>clearInterval(timer);})();await runtime.run(snapshot);status('Program finished.');}catch(e){const message=e?.message||String(e||'Break/continue used outside a loop');if(message!=='Stopped'&&message!=='Limit reached')programFailure='Program ended: '+message;status(programFailure||'Program stopped.');window.CJP.log('PROGRAM '+message);}finally{heartbeat?.();window.CodyAI?.stop();CodyLiveStore.stop(token);snapshot.dispose();lock(false);await window.CodyAccess?.end();if(programFailure)window.alert(programFailure);}};
-window.addEventListener('cjp-disconnected',()=>{if(window.blockProgramRunning&&runtime.activeNeedsHardware)runtime.stop('CJP disconnected. Reconnect the CJP before running the program again.');});
+$('blockRunBtn').onclick=async()=>{if(window.CodyPythonPilot?.selected)return window.CodyPythonPilot.runOrStop();if(window.blockProgramRunning){runtime.stop();$('blockRunBtn').disabled=true;status('Stopping… Waiting for any active hardware reply.');return;}if(window.CJP.occupied){status('Wait for the serial connection operation to finish.');return;}if(window.CodyAccess&&!await CodyAccess.begin())return;let snapshot;try{snapshot=new B.Workspace();B.serialization.workspaces.load(B.serialization.workspaces.save(workspace),snapshot);}catch(e){snapshot?.dispose();void window.CodyAccess?.end();status(e.message);window.alert('Program could not start: '+e.message);return;}lock(true);status('Running in this browser…');const token=Date.now()+'-'+Math.random();let heartbeat,programFailure=null;try{runtime.preflight(snapshot);CodyLiveStore.start(token);if(runtime.executable(snapshot).some(b=>b.type.startsWith('stage_')))window.CodySpriteStage?.beginRun();heartbeat=window.CodyScheduler?window.CodyScheduler.every(()=>CodyLiveStore.heartbeat(token),800):(()=>{const timer=setInterval(()=>CodyLiveStore.heartbeat(token),800);return ()=>clearInterval(timer);})();await runtime.run(snapshot);status('Program finished.');}catch(e){const message=e?.message||String(e||'Break/continue used outside a loop');if(message!=='Stopped'&&message!=='Limit reached')programFailure='Program ended: '+message;status(programFailure||'Program stopped.');window.CJP.log('PROGRAM '+message);}finally{heartbeat?.();window.CodyAI?.stop();CodyLiveStore.stop(token);snapshot.dispose();lock(false);await window.CodyAccess?.end();if(programFailure)window.alert(programFailure);}};
+window.addEventListener('cjp-disconnected',()=>{if(window.blockProgramRunning&&runtime.activeNeedsHardware)runtime.stop('CJP disconnected. Connect CJP before running hardware code.');});
 window.CodyAccountEditor={
  project:()=>({format:'codynick-webserial',version:2,workspace:B.serialization.workspaces.save(workspace)}),
  load,status,reset:()=>{runtime.stop();window.CodyAI?.clear();window.CodySpriteStage?.clear();workspace.clear();$('designName').value='';}
 };
-load(example('blink'));
+status('Ready. Open Examples or create a program.');
 
 })();

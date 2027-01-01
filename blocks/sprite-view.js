@@ -13,6 +13,16 @@
   if(s.backdrop==='sky'){ctx.fillStyle='#fff';for(const [x,y] of [[70,55],[330,95]]){ctx.beginPath();ctx.ellipse(x,y,45,13,0,0,Math.PI*2);ctx.fill();}}
   if(s.backdrop==='field'){ctx.fillStyle='#b8d99b';ctx.fillRect(0,300,480,60);}
   ctx.strokeStyle='#dce5eb';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(240,0);ctx.lineTo(240,360);ctx.moveTo(0,180);ctx.lineTo(480,180);ctx.stroke();
+  const live=window.CodyLiveStore?.read(),items=live?.scene?.learningStage;
+  if(Array.isArray(items))for(const item of items.slice(0,12)){
+   let x=item.widget?Number(live.widgets[item.widget]?.value):Number(item.x),y=Number(item.y);
+   if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+   x=Math.max(-240,Math.min(240,x));y=Math.max(-180,Math.min(180,y));
+   ctx.save();ctx.fillStyle=/^#[0-9a-f]{6}$/i.test(item.color)?item.color:'#64748b';
+   if(Number.isFinite(item.width)&&Number.isFinite(item.height))ctx.fillRect(240+x,180-y,Math.max(0,Math.min(480,item.width)),Math.max(0,Math.min(360,item.height)));
+   else{ctx.beginPath();ctx.arc(240+x,180-y,19,0,Math.PI*2);ctx.fill();}
+   ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillStyle='#263d58';ctx.fillText(String(item.label||'').slice(0,24),240+x,180-y+32);ctx.restore();
+  }
   if(s.visible){
    const look=looks.find(v=>v.id===s.appearance),image=images.get(s.appearance);
    ctx.save();ctx.translate(240+s.x,180-s.y);ctx.rotate((s.direction-(look?.heading||0))*Math.PI/180);ctx.scale(s.size/100,s.size/100);

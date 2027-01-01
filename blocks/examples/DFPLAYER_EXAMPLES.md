@@ -1,8 +1,6 @@
 # DFPlayer examples and audio mapping
 
-Examples > Demo now includes four additional projects, each with Simulation and
-Hardware variants and matching editable Blocks and Python. The previous 13 Demo
-entries remain; the total is 21. Loading an example leaves execution stopped.
+Four DFPlayer projects appear under Examples > Demo. Each opens stopped in Simulation. To use connected hardware, choose Hardware in the startup block or import hardware as target in the separate Python program.
 
 | Project | Behavior |
 |---|---|
@@ -31,7 +29,7 @@ Use hardware.dfplayer or simulation.dfplayer:
 - await player.play_track(folder=1, track=1, large=False, wait=False)
 - await player.wait_until_done(timeout=0)
 
-Numeric inputs accept numbers or variables. All blocks have a Hardware/Simulation
+Numeric inputs accept numbers or variables. All blocks have a Default/Hardware/Simulation
 selector. Ordinary and until-done blocks are provided for each playback family.
 Languages: Arabic, English, German (Deutsch alias), French. Persian-only phrases
 have their own menu. Duplicate Persian labels are identified by track number.

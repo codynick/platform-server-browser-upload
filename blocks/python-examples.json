@@ -1,7 +1,18 @@
 {
+  "trimbar-id101-test": {
+    "title": "Trim Bar ID101 Test",
+    "help": "Connect CJP and Trim Bar. Run and use Dashboard for knob readings, history, LED and buzzer tests. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
+    "hardware": true,
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "category": "Hardware",
+    "archive": "examples/trimbar-id101-test.codynick",
+    "mergedInto": "trimbar-id101-simulation"
+  },
   "sensor-test-soil-moisture": {
     "title": "Sensor Test: Soil Moisture",
-    "help": "Simulation only. Insert BOTH gold probe tips in the soil. Drag the bare watering can to overlap the pot; it tilts 45 degrees and waters automatically. Move it away to stop. Double-click the can to remove it. Double-click the pot to reset moisture to 0%. Water soaks in gradually; soil type affects soaking, retention and drainage. The bar in the pot bottom strip shows current moisture. The simulated display shows 0–100 moisture; LED 0 is red below 30%, green otherwise. Air is a dry reference (0%), not a calibrated hardware measurement. Choose Blocks or Python, then Run; Stop ends the program. No CJP, Dashboard or Sprites required.",
+    "help": "Starts in Simulation. Insert BOTH gold probe tips in the soil. Drag the bare watering can to overlap the pot; it tilts 45 degrees and waters automatically. Move it away to stop. Double-click the can to remove it. Double-click the pot to reset moisture to 0%. Water soaks in gradually; soil type affects soaking, retention and drainage. The bar in the pot bottom strip shows current moisture. The simulated display shows 0–100 moisture; LED 0 is red below 30%, green otherwise. Air is a dry reference (0%), not a calibrated hardware measurement. Choose Blocks or Python, then Run; Stop ends the program. No CJP, Dashboard or Sprites required. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "soil",
       "seven"
@@ -14,7 +25,7 @@
   },
   "sensor-test-temperature": {
     "title": "Sensor Test: Temperature",
-    "help": "Simulation only. Drag the metal probe into the hot/cold cups; use each gear to trim water temperature. The seven-segment shows degrees C; LED 0 turns red above 30 C, green otherwise. Choose Blocks or Python, then Run; Stop ends the test. No CJP, dashboard or sprite is required.",
+    "help": "Starts in Simulation. Drag the metal probe into the hot/cold cups; use each gear to trim water temperature. The seven-segment shows degrees C; LED 0 turns red above 30 C, green otherwise. Choose Blocks or Python, then Run; Stop ends the test. No CJP, dashboard or sprite is required. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "temperature",
       "seven"
@@ -27,7 +38,7 @@
   },
   "sensor-test-ultrasonic": {
     "title": "Sensor Test: Ultrasonic",
-    "help": "Simulation only. Move the striped target from anywhere on its body. Aim the ultrasonic marker with the angle control. The seven-segment shows cm; LED 0 is red for a valid echo below 20 cm, green for farther targets, and blue for no echo (0). Target gear changes its size; 1 stage unit = 1 cm. Range 2–400 cm, 30-degree cone. Choose Blocks or Python, then Run; Stop ends the test. No CJP, dashboard or sprite is required.",
+    "help": "Starts in Simulation. Move the striped target from anywhere on its body. Aim the ultrasonic marker with the angle control. The seven-segment shows cm; LED 0 is red for a valid echo below 20 cm, green for farther targets, and blue for no echo (0). Target gear changes its size; 1 stage unit = 1 cm. Range 2–400 cm, 30-degree cone. Choose Blocks or Python, then Run; Stop ends the test. No CJP, dashboard or sprite is required. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "ultrasonic",
       "seven"
@@ -40,23 +51,24 @@
   },
   "zone-01": {
     "title": "HW - Real Sensor and Light",
-    "help": "Requires: CJP and temperature sensor. Try warming the real temperature sensor. Above 30 C, RGB LED 0 turns red; otherwise green. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP and temperature sensor. Try warming the real temperature sensor. Above 30 C, RGB LED 0 turns red; otherwise green. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": false,
     "archive": "examples/zone-01.codynick",
-    "hardware": true
+    "hardware": true,
+    "mergedInto": "zone-02"
   },
   "zone-02": {
-    "title": "Sim - Simulated Sensor and Light",
-    "help": "No CJP required. Open Simulation and change temperature across 30 C. Simulated RGB LED 0 turns red above 30 C and green otherwise. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "title": "Sensor and Light",
+    "help": "Starts in Simulation. For Hardware, connect CJP and temperature sensor. Open Simulation and change temperature across 30 C. Simulated RGB LED 0 turns red above 30 C and green otherwise. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "temperature"
     ],
     "stage": false,
     "dashboard": false,
     "archive": "examples/zone-02.codynick",
-    "hardware": false
+    "hardware": true
   },
   "zone-03": {
     "title": "Dash - Dashboard Control Desk",
@@ -90,7 +102,7 @@
   },
   "zone-06": {
     "title": "HW + Dash - Hardware Control Desk",
-    "help": "Requires: CJP and temperature sensor. Open Dashboard. Temperature and History show the real sensor. Enable Light and adjust Level: RGB LED 0 turns red above the selected temperature threshold, green below it; disabling Light turns it off. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP and temperature sensor. Open Dashboard. Temperature and History show the real sensor. Enable Light and adjust Level: RGB LED 0 turns red above the selected temperature threshold, green below it; disabling Light turns it off. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": true,
@@ -99,7 +111,7 @@
   },
   "zone-07": {
     "title": "HW + Sprite - Joystick Pilot",
-    "help": "Requires: CJP (built-in joystick). Move the real CJP joystick: the sprite follows. At the stage edge, real RGB LED 0 turns red; otherwise green. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP (built-in joystick). Move the real CJP joystick: the sprite follows. At the stage edge, real RGB LED 0 turns red; otherwise green. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": true,
     "dashboard": false,
@@ -108,7 +120,7 @@
   },
   "zone-08": {
     "title": "Sim + Dash - Virtual Instrument Panel",
-    "help": "No CJP required. Change temperature in Simulation: Dashboard follows. Toggle Light in Dashboard: simulated RGB LED 0 turns green when enabled, off when disabled. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "help": "No CJP required. Change temperature in Simulation: Dashboard follows. Toggle Light in Dashboard: simulated RGB LED 0 turns green when enabled, off when disabled. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "temperature"
     ],
@@ -119,7 +131,7 @@
   },
   "zone-09": {
     "title": "Sim + Sprite - Temperature Balloon",
-    "help": "No CJP required. Change simulated temperature: Ball size and speech change (size clamps safely to 10-300%). Arrows move it. At the stage edge simulated RGB LED 0 turns red; otherwise green. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "help": "No CJP required. Change simulated temperature: Ball size and speech change (size clamps safely to 10-300%). Arrows move it. At the stage edge simulated RGB LED 0 turns red; otherwise green. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "temperature"
     ],
@@ -161,7 +173,7 @@
   },
   "zone-13": {
     "title": "HW + Dash + Sprite - Joystick Mission Control",
-    "help": "Requires: CJP (built-in joystick). Open Dashboard and Open Stage. Move the real joystick; Speed controls each movement step. X/Y show position and Edge lights green at a boundary. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP (built-in joystick). Open Dashboard and Open Stage. Move the real joystick; Speed controls each movement step. X/Y show position and Edge lights green at a boundary. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": true,
     "dashboard": true,
@@ -170,7 +182,7 @@
   },
   "zone-14": {
     "title": "Sim + Dash + Sprite - Virtual Weather Station",
-    "help": "No CJP required. Change simulated temperature and Dashboard Threshold. Above the threshold, the sprite becomes a Cactus and says Hot; otherwise it becomes an Apple and says Comfortable. Dashboard shows reading, history and warning. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "help": "No CJP required. Change simulated temperature and Dashboard Threshold. Above the threshold, the sprite becomes a Cactus and says Hot; otherwise it becomes an Apple and says Comfortable. Dashboard shows reading, history and warning. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "temperature"
     ],
@@ -199,7 +211,7 @@
   },
   "sim-dashboard": {
     "title": "Pretend sensor → dashboard and LED",
-    "help": "No CJP required. Adds a simulated temperature sensor. Change its slider in Simulation; view its gauge and graph in Dashboard. Press Stop to finish.",
+    "help": "No CJP required. Adds a simulated temperature sensor. Change its slider in Simulation; view its gauge and graph in Dashboard. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "temperature"
     ],
@@ -215,7 +227,7 @@
   },
   "cross-displays": {
     "title": "Real and pretend readings → opposite displays",
-    "help": "Connect CJP, real temperature sensor, and standalone seven-segment display. Adds a simulated ultrasonic sensor and seven-segment display. Real temperature appears on the simulated display; simulated distance on the real display.",
+    "help": "Connect CJP, real temperature sensor, and either or both standalone displays (7-segment and LED Matrix). Simulated distance is sent to both physical displays; LED Matrix scrolls the rounded distance in cm and coalesces changes to allow scrolling. Real temperature appears on the simulated 7-segment display. Missing output devices cannot report presence.",
     "simulation": [
       "ultrasonic",
       "seven"
@@ -225,21 +237,21 @@
   },
   "blink": {
     "title": "Blink a real CJP light",
-    "help": "Connect a CJP. Its RGB LED 0 blinks red. Press Stop to finish; Stop leaves the last hardware output unchanged.",
+    "help": "Connect a CJP. Its RGB LED 0 blinks red. Press Stop to finish; Stop leaves the last hardware output unchanged. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "archive": "examples/blink.codynick",
     "hardware": true
   },
   "temperature": {
     "title": "Real temperature → display and dashboard",
-    "help": "Connect a CJP, temperature sensor, and standalone seven-segment display. Open Dashboard to see the reading there too.",
+    "help": "Connect a CJP, temperature sensor, and standalone seven-segment display. Open Dashboard to see the reading there too. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "archive": "examples/temperature.codynick",
     "hardware": true
   },
   "joystick": {
     "title": "CJP joystick click → real light",
-    "help": "Connect a CJP. Press the joystick button to light RGB LED 0 green; release to turn it off.",
+    "help": "Connect a CJP. Press the joystick button to light RGB LED 0 green; release to turn it off. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "archive": "examples/joystick.codynick",
     "hardware": true
@@ -254,7 +266,7 @@
   },
   "stage-temperature": {
     "title": "Sprites: simulated temperature",
-    "help": "No CJP needed. Adds a simulated temperature sensor. Run, then switch to Simulation to change its slider; return to Sprites to see size and speech change. Dashboard shows the same reading.",
+    "help": "No CJP needed. Adds a simulated temperature sensor. Run, then switch to Simulation to change its slider; return to Sprites to see size and speech change. Dashboard shows the same reading. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "temperature"
     ],
@@ -264,7 +276,7 @@
   },
   "stage-joystick": {
     "title": "Move Sprite with HW Joystick",
-    "help": "Connect a CJP first. Its joystick moves the sprite. No extra sensor needed. Stop or unplugging the CJP stops the program.",
+    "help": "Connect a CJP first. Its joystick moves the sprite. No extra sensor needed. Stop or unplugging the CJP stops the program. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": true,
     "archive": "examples/stage-joystick.codynick",
@@ -405,9 +417,9 @@
     "category": "AI"
   },
   "demo-joy-pixel-walker-sim": {
-    "title": "Joy Pixel Walker (Simulation)",
-    "hardware": false,
-    "help": "No CJP required. Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up moves toward the top of the panel. Change move_seconds or the pixel color to experiment. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "title": "Joy Pixel Walker",
+    "hardware": true,
+    "help": "Starts in Simulation. For Hardware, connect CJP with gateway firmware. Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up increases y and Down decreases y. Direction checks are independent; clear only after a successful move. Each successful joystick movement waits 0.1 seconds before clearing and redrawing; idle and blocked movements add no delay. Change the pixel color to experiment. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "cjp"
     ],
@@ -421,19 +433,20 @@
   "demo-joy-pixel-walker-hw": {
     "title": "Joy Pixel Walker (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP with gateway firmware. Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up moves toward the top of the panel. Change move_seconds or the pixel color to experiment. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP with gateway firmware. Move the joystick to move one cyan pixel on the 4x4 RGB panel. Hold a direction to repeat; edges clamp at 0 and 3. Up increases y and Down decreases y. Direction checks are independent; clear only after a successful move. Each successful joystick movement waits 0.1 seconds before clearing and redrawing; idle and blocked movements add no delay. Change the pixel color to experiment. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": false,
     "archive": "examples/demo-joy-pixel-walker-hw.codynick",
     "demo": true,
     "demoOrder": 5,
-    "category": "General"
+    "category": "General",
+    "mergedInto": "demo-joy-pixel-walker-sim"
   },
   "demo-mood-light-composer-sim": {
-    "title": "Mood Light Composer (Simulation)",
-    "hardware": false,
-    "help": "No CJP required. Watch three moods rotate: calm blue/cyan, happy yellow/green and alert red/white. Each mood lasts mood_seconds (default 2). Change the timing and colors to compose your own. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "title": "Mood Light Composer",
+    "hardware": true,
+    "help": "Starts in Simulation. For Hardware, connect CJP with gateway firmware. Watch three moods rotate: calm blue/cyan, happy yellow/green and alert red/white. Each mood lasts mood_seconds (default 2). Change the timing and colors to compose your own. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "cjp"
     ],
@@ -447,19 +460,20 @@
   "demo-mood-light-composer-hw": {
     "title": "Mood Light Composer (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP with gateway firmware. Watch three moods rotate: calm blue/cyan, happy yellow/green and alert red/white. Each mood lasts mood_seconds (default 2). Change the timing and colors to compose your own. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP with gateway firmware. Watch three moods rotate: calm blue/cyan, happy yellow/green and alert red/white. Each mood lasts mood_seconds (default 2). Change the timing and colors to compose your own. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": false,
     "archive": "examples/demo-mood-light-composer-hw.codynick",
     "demo": true,
     "demoOrder": 7,
-    "category": "General"
+    "category": "General",
+    "mergedInto": "demo-mood-light-composer-sim"
   },
   "demo-speed-switch-sim": {
-    "title": "Speed Switch (Simulation)",
-    "hardware": false,
-    "help": "No CJP required. Move the pixel with the joystick. Click once to toggle slow (0.30 seconds per step, blue) and fast (0.08 seconds per step, green). Holding the click does not toggle repeatedly. Edges clamp at the panel boundary. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "title": "Speed Switch",
+    "hardware": true,
+    "help": "Starts in Simulation. For Hardware, connect CJP with gateway firmware. Move the pixel with the joystick. Click once to toggle slow (0.30 seconds per step, blue) and fast (0.08 seconds per step, green). Holding the click does not toggle repeatedly. Edges clamp at the panel boundary. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "cjp"
     ],
@@ -473,19 +487,20 @@
   "demo-speed-switch-hw": {
     "title": "Speed Switch (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP with gateway firmware. Move the pixel with the joystick. Click once to toggle slow (0.30 seconds per step, blue) and fast (0.08 seconds per step, green). Holding the click does not toggle repeatedly. Edges clamp at the panel boundary. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP with gateway firmware. Move the pixel with the joystick. Click once to toggle slow (0.30 seconds per step, blue) and fast (0.08 seconds per step, green). Holding the click does not toggle repeatedly. Edges clamp at the panel boundary. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": false,
     "archive": "examples/demo-speed-switch-hw.codynick",
     "demo": true,
     "demoOrder": 9,
-    "category": "General"
+    "category": "General",
+    "mergedInto": "demo-speed-switch-sim"
   },
   "demo-countdown-signal-sim": {
-    "title": "Countdown Signal (Simulation)",
-    "hardware": false,
-    "help": "No CJP required. Sixteen green LEDs turn off one by one at step_seconds (default 0.25). The remaining LEDs change to yellow with 8 left and red with 4 left. The panel flashes white at zero, then resets automatically. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "title": "Countdown Signal",
+    "hardware": true,
+    "help": "Starts in Simulation. For Hardware, connect CJP with gateway firmware. Sixteen green LEDs turn off one by one at step_seconds (default 0.25). The remaining LEDs change to yellow with 8 left and red with 4 left. The panel flashes white at zero, then resets automatically. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "cjp"
     ],
@@ -499,19 +514,20 @@
   "demo-countdown-signal-hw": {
     "title": "Countdown Signal (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP with gateway firmware. Sixteen green LEDs turn off one by one at step_seconds (default 0.25). The remaining LEDs change to yellow with 8 left and red with 4 left. The panel flashes white at zero, then resets automatically. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP with gateway firmware. Sixteen green LEDs turn off one by one at step_seconds (default 0.25). The remaining LEDs change to yellow with 8 left and red with 4 left. The panel flashes white at zero, then resets automatically. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": false,
     "archive": "examples/demo-countdown-signal-hw.codynick",
     "demo": true,
     "demoOrder": 11,
-    "category": "General"
+    "category": "General",
+    "mergedInto": "demo-countdown-signal-sim"
   },
   "demo-pattern-memory-sim": {
-    "title": "Pattern Memory (Simulation)",
-    "hardware": false,
-    "help": "No CJP required. Click the joystick to start. Watch the pattern, then repeat it: Up=top red, Right=right yellow, Down=bottom blue, Left=left green. Release between moves. A new random step is added after every correct round, up to 6. Ten seconds are allowed for each answer. Green means a correct round; red means wrong/timeout; white means six rounds completed. Release and click to play again. The sequence is encoded as base-4 digits in sequence_code; position selects a digit, preserving all earlier steps without list blocks. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "title": "Pattern Memory",
+    "hardware": true,
+    "help": "Starts in Simulation. For Hardware, connect CJP with gateway firmware. Click the joystick to start. Watch the pattern, then repeat it: Up=top red, Right=right yellow, Down=bottom blue, Left=left green. Release between moves. A new random step is added after every correct round, up to 6. Ten seconds are allowed for each answer. Green means a correct round; red means wrong/timeout; white means six rounds completed. Release and click to play again. The sequence is encoded as base-4 digits in sequence_code; position selects a digit, preserving all earlier steps without list blocks. In Simulation, use the CJP arrow buttons and center click button. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "cjp"
     ],
@@ -525,19 +541,20 @@
   "demo-pattern-memory-hw": {
     "title": "Pattern Memory (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP with gateway firmware. Click the joystick to start. Watch the pattern, then repeat it: Up=top red, Right=right yellow, Down=bottom blue, Left=left green. Release between moves. A new random step is added after every correct round, up to 6. Ten seconds are allowed for each answer. Green means a correct round; red means wrong/timeout; white means six rounds completed. Release and click to play again. The sequence is encoded as base-4 digits in sequence_code; position selects a digit, preserving all earlier steps without list blocks. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP with gateway firmware. Click the joystick to start. Watch the pattern, then repeat it: Up=top red, Right=right yellow, Down=bottom blue, Left=left green. Release between moves. A new random step is added after every correct round, up to 6. Ten seconds are allowed for each answer. Green means a correct round; red means wrong/timeout; white means six rounds completed. Release and click to play again. The sequence is encoded as base-4 digits in sequence_code; position selects a digit, preserving all earlier steps without list blocks. Keep this browser open with the CJP connected; this runs through the gateway firmware, not an uploaded standalone program. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": false,
     "archive": "examples/demo-pattern-memory-hw.codynick",
     "demo": true,
     "demoOrder": 13,
-    "category": "General"
+    "category": "General",
+    "mergedInto": "demo-pattern-memory-sim"
   },
   "demo-dfplayer-basics-sim": {
-    "title": "Sound Player Basics (Simulation)",
-    "hardware": false,
-    "help": "No CJP required. Listen to Welcome, then a short Happy effect. The program lowers volume, pauses/resumes the effect, stops it, and says Hello. Use Stop at any time. The demonstration runs once; its main loop then waits silently. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "title": "Sound Player Basics",
+    "hardware": true,
+    "help": "Starts in Simulation. For Hardware, connect CJP and Sound Player. Listen to Welcome, then a short Happy effect. The program lowers volume, pauses/resumes the effect, stops it, and says Hello. Use Stop at any time. The demonstration runs once; its main loop then waits silently. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "dfplayer"
     ],
@@ -551,19 +568,20 @@
   "demo-dfplayer-basics-hw": {
     "title": "Sound Player Basics (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP and Sound Player. Listen to Welcome, then a short Happy effect. The program lowers volume, pauses/resumes the effect, stops it, and says Hello. Use Stop at any time. The demonstration runs once; its main loop then waits silently. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP and Sound Player. Listen to Welcome, then a short Happy effect. The program lowers volume, pauses/resumes the effect, stops it, and says Hello. Use Stop at any time. The demonstration runs once; its main loop then waits silently. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": false,
     "archive": "examples/demo-dfplayer-basics-hw.codynick",
     "demo": true,
     "demoOrder": 15,
-    "category": "General"
+    "category": "General",
+    "mergedInto": "demo-dfplayer-basics-sim"
   },
   "demo-dfplayer-joystick-sim": {
-    "title": "Talking Joystick (Simulation)",
-    "hardware": false,
-    "help": "No CJP required. Move the joystick or press its center: the speaker announces Up, Down, Left, Right or Click in English. Release between choices; wait for the current phrase to finish. Held directions are announced only once. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "title": "Talking Joystick",
+    "hardware": true,
+    "help": "Starts in Simulation. For Hardware, connect CJP and Sound Player. Move the joystick or press its center: the speaker announces Up, Down, Left, Right or Click in English. Release between choices; wait for the current phrase to finish. Held directions are announced only once. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "dfplayer"
     ],
@@ -577,19 +595,20 @@
   "demo-dfplayer-joystick-hw": {
     "title": "Talking Joystick (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP and Sound Player. Move the joystick or press its center: the speaker announces Up, Down, Left, Right or Click in English. Release between choices; wait for the current phrase to finish. Held directions are announced only once. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP and Sound Player. Move the joystick or press its center: the speaker announces Up, Down, Left, Right or Click in English. Release between choices; wait for the current phrase to finish. Held directions are announced only once. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": false,
     "archive": "examples/demo-dfplayer-joystick-hw.codynick",
     "demo": true,
     "demoOrder": 17,
-    "category": "General"
+    "category": "General",
+    "mergedInto": "demo-dfplayer-joystick-sim"
   },
   "demo-dfplayer-weather-sim": {
-    "title": "Talking Weather Station (Simulation)",
-    "hardware": false,
-    "help": "No CJP required. The speaker announces air temperature and humidity in English, including the measured numbers. In Simulation add a mist spray or heater, or set manual Air Temp/Hum values. Readings repeat after a three-second pause. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "title": "Talking Weather Station",
+    "hardware": true,
+    "help": "Starts in Simulation. For Hardware, connect CJP and Sound Player and Air Temp/Hum sensor. The speaker announces air temperature and humidity in English, including the measured numbers. In Simulation add a mist spray or heater, or set manual Air Temp/Hum values. Readings repeat after a three-second pause. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "dfplayer",
       "air"
@@ -604,19 +623,20 @@
   "demo-dfplayer-weather-hw": {
     "title": "Talking Weather Station (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP and Sound Player and Air Temp/Hum sensor. The speaker announces air temperature and humidity in English, including the measured numbers. In Simulation add a mist spray or heater, or set manual Air Temp/Hum values. Readings repeat after a three-second pause. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP and Sound Player and Air Temp/Hum sensor. The speaker announces air temperature and humidity in English, including the measured numbers. In Simulation add a mist spray or heater, or set manual Air Temp/Hum values. Readings repeat after a three-second pause. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": false,
     "archive": "examples/demo-dfplayer-weather-hw.codynick",
     "demo": true,
     "demoOrder": 19,
-    "category": "General"
+    "category": "General",
+    "mergedInto": "demo-dfplayer-weather-sim"
   },
   "demo-dfplayer-plant-sim": {
-    "title": "Thirsty Plant (Simulation)",
-    "hardware": false,
-    "help": "No CJP required. Below 25% soil moisture the plant says I am thirsty; after sufficient watering it says I am quenched. Only changes between dry/wet trigger speech. Red/green LED 0 reflects dry/wet. In Simulation put both probe tips in soil and overlap the watering can with the pot. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish.",
+    "title": "Thirsty Plant",
+    "hardware": true,
+    "help": "Starts in Simulation. For Hardware, connect CJP and Sound Player and soil moisture sensor. Below 25% soil moisture the plant says I am thirsty; after sufficient watering it says I am quenched. Only changes between dry/wet trigger speech. Red/green LED 0 reflects dry/wet. In Simulation put both probe tips in soil and overlap the watering can with the pot. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [
       "dfplayer",
       "soil"
@@ -631,13 +651,765 @@
   "demo-dfplayer-plant-hw": {
     "title": "Thirsty Plant (Hardware)",
     "hardware": true,
-    "help": "Requires: CJP and Sound Player and soil moisture sensor. Below 25% soil moisture the plant says I am thirsty; after sufficient watering it says I am quenched. Only changes between dry/wet trigger speech. Red/green LED 0 reflects dry/wet. In Simulation put both probe tips in soil and overlap the watering can with the pot. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "help": "Requires: CJP and Sound Player and soil moisture sensor. Below 25% soil moisture the plant says I am thirsty; after sufficient watering it says I am quenched. Only changes between dry/wet trigger speech. Red/green LED 0 reflects dry/wet. In Simulation put both probe tips in soil and overlap the watering can with the pot. The Sound Player uses prerecorded SD-card audio; Hafez is excluded. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
     "simulation": [],
     "stage": false,
     "dashboard": false,
     "archive": "examples/demo-dfplayer-plant-hw.codynick",
     "demo": true,
     "demoOrder": 21,
-    "category": "General"
+    "category": "General",
+    "mergedInto": "demo-dfplayer-plant-sim"
+  },
+  "test-bench-cjp": {
+    "title": "CJP Production Test Bench",
+    "hardware": true,
+    "help": "Requires: CJP, temperature, ultrasonic, Air Temp/Hum, motion, light, Soil Moisture ID104, standalone seven-segment, LED matrix and Sound Player with matching SD card. Open Dashboard. Monitor sensors and test the outputs. Matrix continuous test lights one new pixel per loop, clears after all 64 and repeats; switch off to return to manual matrix controls. Test RGB LEDs briefly pauses polling for the red, green and blue sequence. Zero is the missing-sensor fallback and can also be a valid reading. Legacy sensor presence and unacknowledged outputs must be verified physically. Stop leaves display outputs in their last state. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. Select Audio recording and Play selected audio for additional recordings without interrupting polling. Volume 0 is silent; positive slider values map to 40-100 percent. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/test-bench-cjp.codynick",
+    "category": "Test Benches"
+  },
+  "demo-temperature-monitor-sim": {
+    "title": "Temperature Monitor",
+    "hardware": true,
+    "help": "Starts in Simulation. For Hardware, connect CJP, temperature sensor and standalone seven-segment display. Simulated temperature sensor to simulated seven-segment display. Change temperature using the sensor controls or the hot/cold cups. No physical board is needed. Readings are rounded to one decimal place. Dashboard has one Temperature history graph with the latest 200 samples in degrees C. Refresh pause: 0.2 seconds. Choose Blocks or Python, then Run. Press Stop to finish. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
+    "simulation": [
+      "temperature",
+      "seven"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/demo-temperature-monitor-sim.codynick",
+    "demo": true,
+    "demoOrder": -3,
+    "category": "Sensors"
+  },
+  "demo-temperature-monitor-hw": {
+    "title": "Temperature Monitor (Hardware)",
+    "hardware": true,
+    "help": "Requires: CJP, temperature sensor and standalone seven-segment display. Real temperature sensor to real standalone seven-segment display. Connect both gadgets to CJP. Simulation shows only CJP; the value appears on your physical display. Readings are rounded to one decimal place. Dashboard has one Temperature history graph with the latest 200 samples in degrees C. Refresh pause: 0.2 seconds. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/demo-temperature-monitor-hw.codynick",
+    "demo": true,
+    "demoOrder": -2,
+    "category": "Sensors",
+    "mergedInto": "demo-temperature-monitor-sim"
+  },
+  "demo-temperature-monitor-mixed": {
+    "title": "Temperature Monitor (Mixed)",
+    "hardware": true,
+    "help": "Requires: CJP and temperature sensor. Real temperature appears on the simulated seven-segment display. No physical display is needed. Readings are rounded to one decimal place. Dashboard has one Temperature history graph with the latest 200 samples in degrees C. Refresh pause: 0.2 seconds. Choose Blocks or Python, then Run. Press Stop to finish. Hardware outputs keep their last state after Stop.",
+    "simulation": [
+      "seven"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/demo-temperature-monitor-mixed.codynick",
+    "demo": true,
+    "demoOrder": -1,
+    "category": "Sensors"
+  },
+  "trimbar-id101-simulation": {
+    "title": "Trim Bar ID101 Test",
+    "help": "Starts in Simulation. For Hardware, connect CJP and Trim Bar. Turn the simulated knob and use the dashboard to test the LEDs and buzzer. In Blocks, change Set default target to at startup. In Python, change the first import between simulation and hardware.",
+    "hardware": true,
+    "simulation": [
+      "trimbar"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "category": "Hardware",
+    "archive": "examples/trimbar-id101-simulation.codynick"
+  },
+  "demo-relay-fan-sim": {
+    "title": "Two Cooling Fans - Air Temp/Hum - Simulation",
+    "hardware": false,
+    "simulation": [
+      "air",
+      "relay"
+    ],
+    "stage": false,
+    "dashboard": false,
+    "archive": "examples/demo-relay-fan-sim.codynick",
+    "demo": true,
+    "demoOrder": 90,
+    "category": "Relay",
+    "help": "Run and change the Air Temp/Hum reading from 26 to 28 to 30, then back to 29 and 27 °C. Watch the two relay bulbs. Port 1 runs at 28 °C and above. Port 2 joins at 30 °C. Lower the air temperature below 30 °C to turn off Port 2 and below 28 °C to turn off both. Green means no fans, yellow means one and red means two. Stop holds the last command."
+  },
+  "demo-relay-fan-hw": {
+    "title": "Two Cooling Fans - Air Temp/Hum - Hardware",
+    "hardware": true,
+    "simulation": [],
+    "stage": false,
+    "dashboard": false,
+    "archive": "examples/demo-relay-fan-hw.codynick",
+    "demo": true,
+    "demoOrder": 91,
+    "category": "Relay",
+    "help": "Connect CodyJoy Pro, Air Temp/Hum and the dual Relay ID81 v2.1.0. Check the output commands with loads disconnected first. Port 1 runs at 28 °C and above. Port 2 joins at 30 °C. Lower the air temperature below 30 °C to turn off Port 2 and below 28 °C to turn off both. Green means no fans, yellow means one and red means two. Stop holds the last command."
+  },
+  "learn-01": {
+    "title": "Help the Bee Find the Flower",
+    "hardware": false,
+    "help": "No physical gadgets required. Open Stage and Dashboard side by side. Use arrow keys or touch arrows to reach x=160, y=100. The flower is a coordinate destination, not a second sprite. Challenge: change its coordinates and guide a partner with directions. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-01.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-01.svg"
+  },
+  "learn-02": {
+    "title": "Mix Colours for a Rainbow",
+    "hardware": false,
+    "help": "No physical gadgets required. Move the three colour-channel sliders. Compare their levels and RGB numbers. Try red+green, green+blue, and all three together. The gauges show channel strengths; the result gives the mixed RGB specification. The simulated CJP light shows eight additive colour combinations, using 128 as each channel’s on/off boundary. Try channel values 0 and 255. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-02.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-02.svg"
+  },
+  "learn-03": {
+    "title": "Copy the Robot’s Dance",
+    "hardware": false,
+    "help": "No physical gadgets required. Click Show dance. Copy the turn and jump with your own movements. Edit the turn angle and jump height, then teach your new sequence to a partner. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-03.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-03.svg"
+  },
+  "learn-04": {
+    "title": "Sort Big and Small Objects",
+    "hardware": false,
+    "help": "No physical gadgets required. Open Stage and Dashboard. Small means below 90%; Big means 90% or more. Sort the ball, then click Next object. Change the boundary and explain how your sorting rule changes. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-04.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-04.svg"
+  },
+  "learn-05": {
+    "title": "Guide the Butterfly Home",
+    "hardware": false,
+    "help": "No physical gadgets required. Open Stage and Dashboard side by side. Use arrow keys or touch arrows to reach x=-150, y=120. The nest is a coordinate destination, not a second sprite. Challenge: change its coordinates and guide a partner with directions. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-05.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-05.svg"
+  },
+  "learn-06": {
+    "title": "Near or Far? Meet the Friendly Monster",
+    "hardware": false,
+    "help": "No physical gadgets required. Move the ultrasonic target in Simulation. Open Stage to meet the friendly monster. Near is below 40 cm; zero means no echo. Predict its response before moving the target. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "ultrasonic"
+    ],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-06.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-06.svg"
+  },
+  "learn-07": {
+    "title": "Dress the Bear for the Weather",
+    "hardware": false,
+    "help": "No physical gadgets required. Change simulated temperature, then choose real clothing or draw an outfit to match its advice. Test exactly 15 and 28 C. This is a weather story, not a health recommendation. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-07.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-07.svg"
+  },
+  "learn-08": {
+    "title": "Count the Apples in the Basket",
+    "hardware": false,
+    "help": "No physical gadgets required. Use Add apple and Take apple to count an imaginary basket. The single apple sprite announces the total. Empty basket resets to zero. Can you reach five using three additions and two more additions? Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-08.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-08.svg"
+  },
+  "learn-09": {
+    "title": "Find the Hidden Treasure",
+    "hardware": false,
+    "help": "No physical gadgets required. Open Stage and Dashboard side by side. Use arrow keys or touch arrows to reach x=80, y=-60. The treasure is a coordinate destination, not a second sprite. Challenge: change its coordinates and guide a partner with directions. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-09.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-09.svg"
+  },
+  "learn-10": {
+    "title": "Build a Picture Story with Buttons",
+    "hardware": false,
+    "help": "No physical gadgets required. Use Beginning, Problem and Ending to tell the illustrated story. Edit the speech and appearances to make your own. Try telling it in the wrong order, then explain why order matters. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-10.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-10.svg"
+  },
+  "learn-11": {
+    "title": "Catch the Falling Stars",
+    "hardware": false,
+    "help": "No physical gadgets required. Slide Basket x beneath the falling star and click Catch when it is below y=-90 and within 35 x units. Missed stars restart at the top. Challenge: tune fall speed and catch tolerance. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-11.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-11.svg"
+  },
+  "learn-12": {
+    "title": "Build a Reaction-Time Game",
+    "hardware": false,
+    "help": "No physical gadgets required. Start a trial, wait for GO, then click React. Early clicks are rejected. Browser timing is approximate. Repeat to improve your mean. Change the random delay range and explain why a fixed delay would make guessing easier. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-12.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-12.svg"
+  },
+  "learn-13": {
+    "title": "Escape the Maze",
+    "hardware": false,
+    "help": "No physical gadgets required. Use arrows to move from (-180,-120) to (180,120). An invisible wall occupies x=-35..35 below y=70. Go above the wall. Dashboard gives the rule; draw it on paper first, then change the wall dimensions. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-13.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-13.svg"
+  },
+  "learn-14": {
+    "title": "Code a Two-Player Quiz Show",
+    "hardware": false,
+    "help": "No physical gadgets required. Two players share the answer slider and their own Submit buttons. Correct answers score and generate a new question. Classroom game: assign a quiz host and two teams; edit the number range to match the lesson. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-14.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-14.svg"
+  },
+  "learn-15": {
+    "title": "Roll a Digital Dice and Count the Results",
+    "hardware": false,
+    "help": "No physical gadgets required. Roll and compare the six frequency counts. Tally ten throws by hand, compare with the dashboard, and explain why the counts need not be equal. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-15.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-15.svg"
+  },
+  "learn-16": {
+    "title": "Which Cup Cools Faster?",
+    "hardware": false,
+    "help": "No physical gadgets required. Two numerical cup models begin at 80 C. Set equal room temperature and different cooling percentages; compare curves. Each tick removes a percentage of the difference from room temperature. These are model values, not measured cup temperatures. Restart Run to repeat. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-16.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-16.svg"
+  },
+  "learn-17": {
+    "title": "Measure Distance Without a Ruler",
+    "hardware": false,
+    "help": "No physical gadgets required. Move the simulated target. Compare centimetres and metres, then verify against the target position. A zero reading means no echo; it is not a zero-length object. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "ultrasonic"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-17.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-17.svg"
+  },
+  "learn-18": {
+    "title": "Compare How Different Soils Dry",
+    "hardware": false,
+    "help": "No physical gadgets required. Use Record A and Record B to sample moisture from two simulated soil conditions at equal intervals. Change soil type and repeat with equal starting moisture. Compare histories; these are relative readings, not calibrated water content. Record both starting readings, then Set starting moisture. Later samples report the fraction of each starting reading remaining; this normalizes unequal starting values. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "soil"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-18.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-18.svg"
+  },
+  "learn-19": {
+    "title": "Build a Mini Parking Assistant",
+    "hardware": false,
+    "help": "No physical gadgets required. Move the target toward the ultrasonic sensor. Below 40 cm shows SLOW; below 15 shows STOP. No echo requests a check. This is an educational model, not a vehicle safety system. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "ultrasonic"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-19.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-19.svg"
+  },
+  "learn-20": {
+    "title": "Investigate Warm and Cool Places",
+    "hardware": false,
+    "help": "No physical gadgets required. Measure two locations in turn and record A/B. In Simulation, set representative temperatures manually. Repeat the measurement order in reverse and discuss whether time or location explains the difference. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-20.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-20.svg"
+  },
+  "learn-21": {
+    "title": "Build a Touch-Free Bin Controller",
+    "hardware": false,
+    "help": "No physical gadgets required. Bring the target within 25 cm to open a virtual lid. It closes three seconds after the last near detection. The output is a dashboard model; no motor or bin actuator is required. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "ultrasonic"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-21.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-21.svg"
+  },
+  "learn-22": {
+    "title": "Create a Pedestrian Crossing Controller",
+    "hardware": false,
+    "help": "No physical gadgets required. Request crossing. Cars change green→amber (2 s)→red with walking (5 s)→all-stop (2 s)→green. Repeated requests are held until the cycle ends. Edit timings and explain why an all-stop interval separates walking from green traffic. Educational controller only. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-22.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-22.svg"
+  },
+  "learn-23": {
+    "title": "Count Visitors with a Distance Sensor",
+    "hardware": false,
+    "help": "No physical gadgets required. Cross below 60 cm once, then move beyond 80 cm to re-arm. Holding the target near does not add counts. No echo does not re-arm. A single sensor counts passages, not unique people or direction. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "ultrasonic"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-23.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-23.svg"
+  },
+  "learn-24": {
+    "title": "Design a Fridge Door Reminder",
+    "hardware": false,
+    "help": "No physical gadgets required. Toggle Door open. The reminder appears only after Delay seconds continuously open. Closing clears it and a new opening restarts timing. This models a door switch without requiring one. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-24.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-24.svg"
+  },
+  "learn-25": {
+    "title": "Control a Fan Without Rapid Switching",
+    "hardware": false,
+    "help": "No physical gadgets required. Set On above higher than Off below. Warm and cool the probe. The virtual fan keeps its last state between thresholds: hysteresis prevents rapid switching. Output is a dashboard fan state, not a physical relay. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-25.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-25.svg"
+  },
+  "learn-26": {
+    "title": "Filter Noisy Sensor Readings",
+    "hardware": false,
+    "help": "No physical gadgets required. Vary temperature rapidly, then make one step. The exponential filter uses the selected percent of each new reading. Compare Raw and Filtered histories; smaller weight smooths more but responds more slowly. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-26.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-26.svg"
+  },
+  "learn-27": {
+    "title": "Calibrate a Distance Sensor",
+    "hardware": false,
+    "help": "No physical gadgets required. Set Reference cm to an independently known target distance, then Record error. Calibration: add an Offset cm correction, compare raw/corrected results at several distances, and test whether one offset works across the range. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "ultrasonic"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-27.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-27.svg"
+  },
+  "learn-28": {
+    "title": "Spot Unusual Changes in Temperature",
+    "hardware": false,
+    "help": "No physical gadgets required. Change temperature gradually, then abruptly. A jump larger than the threshold between consecutive samples is flagged. The program detects a change, not its cause. Change sampling delay and compare the result. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-28.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-28.svg"
+  },
+  "learn-29": {
+    "title": "Measure Speed Between Two Checkpoints",
+    "hardware": false,
+    "help": "No physical gadgets required. Move the target from beyond 150 cm toward the sensor. Timing starts crossing 150 cm and stops at 150 minus Checkpoint spacing. Return beyond 150 to re-arm. Sampling limits fast-motion accuracy. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "ultrasonic"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-29.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-29.svg"
+  },
+  "learn-30": {
+    "title": "Build a Temperature Stability Analyzer",
+    "hardware": false,
+    "help": "No physical gadgets required. The dashboard calculates running mean and peak-to-peak temperature since Run. Hold a steady value, then introduce a disturbance. This is a basic stability summary, not Allan deviation or a calibrated precision measurement. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-30.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-30.svg"
+  },
+  "learn-31": {
+    "title": "Compare Sensor Response Times",
+    "hardware": false,
+    "help": "No physical gadgets required. Record each sensor’s reading at agreed intervals after the same temperature step. A and B represent separate runs using the one probe. Compare time to reach the same chosen threshold; use external timing and equal starting conditions. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-31.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-31.svg"
+  },
+  "learn-32": {
+    "title": "Build a Sensor Fault Monitor",
+    "hardware": false,
+    "help": "No physical gadgets required. Tests range and repeated identical readings. After 50 unchanged samples it asks for inspection; a truly stable input can also trigger this. Vary the simulated temperature to clear the repetition counter. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-32.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-32.svg"
+  },
+  "learn-33": {
+    "title": "Design a Feedback-Controlled Virtual Heater",
+    "hardware": false,
+    "help": "No physical gadgets required. A numerical thermal model runs at fixed 0.2 s steps. Adjust ambient, target and proportional gain. Observe steady-state offset and saturation. No real heater is controlled. Challenge: add integral action with anti-windup. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-33.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-33.svg"
+  },
+  "learn-34": {
+    "title": "Build a Multi-Sensor Event Recorder",
+    "hardware": false,
+    "help": "No physical gadgets required. When temperature changes by more than the trigger since the last event, record temperature, distance and soil moisture together. Histories retain 200 events in this session; save or export observations separately for long-term records. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature",
+      "ultrasonic",
+      "soil"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-34.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-34.svg"
+  },
+  "learn-35": {
+    "title": "Build an OCR Inventory Checker",
+    "hardware": false,
+    "help": "No physical gadgets required. Prepare English OCR, then Load sample and Check inventory. The required inventory token is CODY; edit the token for your own label. Upload an image in the AI panel to test it. Inspect recognized text and false matches; this checks one label token, not quantities. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-35.codynick",
+    "category": "AI",
+    "ai": true,
+    "preview": "example-previews/learn-35.svg"
+  },
+  "learn-36": {
+    "title": "Create a Voice-Controlled Sprite Mission",
+    "hardware": false,
+    "help": "No physical gadgets required. Allow microphone access and wait for the speech model. Click Listen and say left, right, up, down or home with pauses. Guide the rocket to a coordinate mission. Stop listening releases the microphone; editor Stop ends the program. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-36.codynick",
+    "category": "AI",
+    "ai": true,
+    "preview": "example-previews/learn-36.svg"
+  },
+  "learn-37": {
+    "title": "Measure an Image Classifier’s Accuracy",
+    "hardware": false,
+    "help": "No physical gadgets required. Uses the existing object detector as a binary bottle/no-bottle classifier. Set the expected answer before Detect bottle. Choose image opens the AI panel; upload the file there. Collect positive and negative test images. Compare correct/total and inspect false positives and false negatives; do not report accuracy from one image. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-37.codynick",
+    "category": "AI",
+    "ai": true,
+    "preview": "example-previews/learn-37.svg"
+  },
+  "learn-38": {
+    "title": "Build an AI Recycling Sorting Challenge",
+    "hardware": false,
+    "help": "No physical gadgets required. Uses the existing object detector as a binary bottle/no-bottle classifier. Set the expected answer before Detect bottle. Choose image opens the AI panel; upload the file there. Treat a bottle detection as a prompt to inspect local recycling rules. Other objects remain unclassified; a detected bottle alone cannot determine recyclability. Sort manually, then compare detector suggestions. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-38.codynick",
+    "category": "AI",
+    "ai": true,
+    "preview": "example-previews/learn-38.svg"
+  },
+  "learn-39": {
+    "title": "Map the Classroom’s Temperature",
+    "hardware": false,
+    "help": "No physical gadgets required. Choose location 1–4, position or set the temperature probe, and Map this location. The map retains the latest reading for each location. Sketch where the four locations are, then compare repeated readings at the same height and settling time. Simulation uses representative values. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-39.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-39.svg"
+  },
+  "learn-40": {
+    "title": "Does Distance Change Measurement Accuracy?",
+    "hardware": false,
+    "help": "No physical gadgets required. Set Reference cm to an independently known target distance, then Record error. Class investigation: repeat at 20, 50, 100 and 200 cm, holding angle and target size constant. Compare absolute and relative error; exact simulated readings are expected. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "ultrasonic"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-40.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-40.svg"
+  },
+  "learn-41": {
+    "title": "Run a Fair Reaction-Time Experiment",
+    "hardware": false,
+    "help": "No physical gadgets required. Start a trial, wait for GO, then click React. Early clicks are rejected. Browser timing is approximate. Class experiment: agree the same input device, collect at least five trials per participant, compare means, and discuss practice effects; do not rank ability from one trial. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-41.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-41.svg"
+  },
+  "learn-42": {
+    "title": "Investigate Probability with Digital Dice",
+    "hardware": false,
+    "help": "No physical gadgets required. Roll and compare the six frequency counts. Run 60 trials performs a batch experiment. Predict counts first; compare absolute count errors with expected rolls/6 and repeat at different sample sizes. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-42.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-42.svg"
+  },
+  "learn-43": {
+    "title": "Coordinate a Smart Street in Teams",
+    "hardware": false,
+    "help": "No physical gadgets required. Request crossing. Cars change green→amber (2 s)→red with walking (5 s)→all-stop (2 s)→green. Repeated requests are held until the cycle ends. Team challenge: road team owns cars, crossing team owns pedestrians, and test team checks the shared phase contract. Add a second street using the extra dashboard signal. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-43.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-43.svg"
+  },
+  "learn-44": {
+    "title": "Find and Fix the Mystery Program",
+    "hardware": false,
+    "help": "No physical gadgets required. The mystery program labels low temperatures HOT. Test above, below and exactly at the threshold. Enable Fix comparison to compare the corrected rule. Find the wrong comparison in Blocks/Python and explain your test cases. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-44.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-44.svg"
+  },
+  "learn-45": {
+    "title": "Test Whether an AI Classifier Treats Examples Fairly",
+    "hardware": false,
+    "help": "No physical gadgets required. Uses the existing object detector as a binary bottle/no-bottle classifier. Set the expected answer before Detect bottle. Choose image opens the AI panel; upload the file there. Compare equally sized image sets under two conditions such as bright/dim lighting or simple/cluttered backgrounds. Record group results separately and discuss performance differences. This experiment does not establish demographic fairness. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-45.codynick",
+    "category": "AI",
+    "ai": true,
+    "preview": "example-previews/learn-45.svg"
+  },
+  "learn-46": {
+    "title": "Build a Family Quiz Console",
+    "hardware": false,
+    "help": "No physical gadgets required. Two players share the answer slider and their own Submit buttons. Correct answers score and generate a new question. Family challenge: Switch to subtraction makes the second number negative; agree turns and help younger players explain their method. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-46.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-46.svg"
+  },
+  "learn-47": {
+    "title": "Make an Interactive Story Theatre",
+    "hardware": false,
+    "help": "No physical gadgets required. Use Beginning, Problem and Ending to tell the illustrated story. Edit the speech and appearances to make your own. Perform story adds a timed moving performance; take turns narrating and directing. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": true,
+    "dashboard": true,
+    "archive": "examples/learn-47.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-47.svg"
+  },
+  "learn-48": {
+    "title": "Build a Secret-Code Treasure Box",
+    "hardware": false,
+    "help": "No physical gadgets required. Enter the three-digit puzzle code using sliders, then Unlock. Default code is 314: clues can be written on paper. Change the code in the program. This is a game, not a secure lock. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-48.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-48.svg"
+  },
+  "learn-49": {
+    "title": "Make a Laundry Drying Conditions Monitor",
+    "hardware": false,
+    "help": "No physical gadgets required. Adjust air temperature and humidity in Simulation. Compare conditions against 18 C and 60% RH rules. These are illustrative thresholds, not a drying-time prediction; airflow and fabric also matter. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "air"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-49.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-49.svg"
+  },
+  "learn-50": {
+    "title": "Build a Water-Tank Level Indicator",
+    "hardware": false,
+    "help": "No physical gadgets required. The distance represents air space from the top sensor to the water. Set tank depth and move the target. Fill percent=(depth-distance)/depth*100. Out-of-range and missing echoes are rejected. No actual water is needed. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "ultrasonic"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-50.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-50.svg"
+  },
+  "learn-51": {
+    "title": "Create a Freezer Temperature Alert",
+    "hardware": false,
+    "help": "No physical gadgets required. Set a negative simulated temperature, then raise it above Warm threshold. Alert appears only after the selected delay. Returning below threshold resets the timer. Educational monitoring; it does not certify food safety. Choose Blocks or Python, then Run. Stop ends the program. Dashboard graphs are session-only.",
+    "simulation": [
+      "temperature"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/learn-51.codynick",
+    "category": "Learning projects",
+    "ai": false,
+    "preview": "example-previews/learn-51.svg"
   }
 }

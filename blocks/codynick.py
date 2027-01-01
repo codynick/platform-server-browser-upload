@@ -132,8 +132,67 @@ class _DFPlayer:
         return await self._play('track', wait, timeout, folder=folder, track=track, mode='large' if large else 'standard')
 
 
-class _Target:
+class _Relay:
     def __init__(self, target):
+        self.target = target
+
+    async def set(self, state, port=1):
+        if type(state) not in (int, float, bool) or state not in (0, 1):
+            return
+        self._check_port(port)
+        return await _call(self.target, 'cn_relay_set', state=state, port=port)
+
+    @staticmethod
+    def _check_port(port):
+        if isinstance(port, bool) or port not in (1, 2, '1', '2'):
+            raise ValueError('Choose relay Port 1 or 2')
+
+    async def on(self, port=1):
+        return await self.set(1, port)
+
+    async def off(self, port=1):
+        return await self.set(0, port)
+
+    async def is_on(self, port=1):
+        self._check_port(port)
+        return await _call(self.target, 'cn_relay_state', port=port)
+
+    async def led(self, color, state):
+        if not isinstance(color, str) or color.lower() not in ('red', 'yellow', 'green'):
+            raise ValueError('Choose red, yellow or green')
+        if type(state) not in (int, float, bool) or state not in (0, 1):
+            return
+        return await _call(self.target, 'cn_relay_led', color=color.lower(), state=state)
+
+
+class _TrimBar:
+    def __init__(self, target):
+        self.target = target
+
+    async def raw(self):
+        return await _call(self.target, 'cn_trim_raw')
+
+    async def percent(self, full_scale=1023):
+        return await _call(self.target, 'cn_trim_percent', full_scale=full_scale)
+
+    async def level(self, level, polarity='HIGH'):
+        return await _call(self.target, 'cn_trim_level', level=level, polarity=polarity)
+
+    async def segment(self, segment, state, polarity='HIGH'):
+        return await _call(self.target, 'cn_trim_segment', segment=segment, state=state, polarity=polarity)
+
+    async def buzzer(self, state):
+        return await _call(self.target, 'cn_trim_buzzer', state=state)
+
+
+class _Target:
+    async def status(self, device):
+        return await _call(self.target, "cn_hardware_status", device=device)
+
+    def __init__(self, target):
+        self.target = target
+        self.trimbar = _TrimBar(target)
+        self.relay = _Relay(target)
         self.dfplayer = _DFPlayer(target)
         self.air = _Air(target)
         self.light = _Sensor(target, 'cn_light_read')
@@ -355,3 +414,37 @@ class _AI:
     def results(self): return json.loads(json.dumps(self._results))
 
 ai = _AI()
+
+
+async def _preflight(source):
+    import ast
+    tree = ast.parse(source, filename='program.py')
+    hardware_names = {'hardware'}
+    module_names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == 'codynick':
+            for alias in node.names:
+                if alias.name == 'hardware': hardware_names.add(alias.asname or alias.name)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == 'codynick': module_names.add(alias.asname or alias.name)
+    def path(node):
+        if isinstance(node, ast.Name): return [node.id]
+        if isinstance(node, ast.Attribute): return path(node.value) + [node.attr]
+        return []
+    operations = []
+    mapping = {'trimbar':'cn_trim_raw','relay':'cn_relay_state','temperature':'cn_temperature_read', 'soil':'cn_soil_read', 'ultrasonic':'cn_ultrasonic_read', 'motion':'cn_motion_detect', 'light':'cn_light_read', 'air':'cn_air_temperature', 'dfplayer':'cn_df_busy', 'seven_segment':'cn_seven_segment_display', 'matrix':'cn_led_matrix_clear', 'led':'cn_rgb_matrix_clear', 'sound':'cn_sound_play_until_done', 'joystick':'cn_joystick_states', 'rfid':'cn_rfid_readuid'}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call): continue
+        parts = path(node.func)
+        if len(parts) > 1 and parts[0] in hardware_names: parts = parts[1:]
+        elif len(parts) > 2 and parts[0] in module_names and parts[1] == 'hardware': parts = parts[2:]
+        else: continue
+        key = parts[0]
+        device = 'CJP' if key=='joystick' else 'STANDALONE'
+        for kw in node.keywords:
+            if kw.arg=='device' and isinstance(kw.value, ast.Constant): device=kw.value.value
+        if key=='ultrasonic' and node.args and isinstance(node.args[0],ast.Constant): device=node.args[0].value
+        operations.append(dict(type=mapping.get(key, 'cn_hardware_status'), target='HARDWARE', args=dict(device=device)))
+    # Runtime routing also checks connectivity on every hardware operation for dynamic references.
+    await _request('preflight', json.dumps(dict(operations=operations[:2000])))

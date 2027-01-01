@@ -1,5 +1,5 @@
 """CodyNick CAS account API. Run behind Apache on loopback only."""
-import hashlib, json, os, secrets, sqlite3, time
+import re, hashlib, json, os, secrets, sqlite3, time
 from contextlib import contextmanager
 from urllib.parse import urlencode, urlsplit
 import requests
@@ -47,6 +47,9 @@ def init_db():
     with database() as db:
         db.executescript('''
         PRAGMA journal_mode=WAL;
+        CREATE TABLE IF NOT EXISTS journeys(uid TEXT PRIMARY KEY,body TEXT,revision INTEGER,updated INTEGER);
+        CREATE TABLE IF NOT EXISTS journey_teachers(uid TEXT PRIMARY KEY);
+        CREATE TABLE IF NOT EXISTS journey_roster(teacher TEXT,student TEXT,PRIMARY KEY(teacher,student));
         CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, name TEXT, email TEXT);
         CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id TEXT,csrf TEXT,expires INTEGER);
         CREATE TABLE IF NOT EXISTS logins(state TEXT PRIMARY KEY,browser TEXT,expires INTEGER);
@@ -299,6 +302,8 @@ def init_access():
         db.execute('BEGIN IMMEDIATE')
         db.execute('CREATE TABLE IF NOT EXISTS platform_defaults(id INTEGER PRIMARY KEY CHECK(id=1),seconds INTEGER NOT NULL,cooldown INTEGER NOT NULL,revision INTEGER NOT NULL)')
         db.execute('INSERT OR IGNORE INTO platform_defaults VALUES(1,?,?,1)',(DEFAULT_RUN_SECONDS,DEFAULT_COOLDOWN_SECONDS))
+        db.execute("CREATE TABLE IF NOT EXISTS platform_appearance(id INTEGER PRIMARY KEY CHECK(id=1),theme TEXT NOT NULL,revision INTEGER NOT NULL)")
+        db.execute("INSERT OR IGNORE INTO platform_appearance VALUES(1,'default',1)")
         db.execute('CREATE TABLE IF NOT EXISTS account_cooldowns(user_id TEXT PRIMARY KEY,cooldown INTEGER NOT NULL)')
         db.execute('CREATE TABLE IF NOT EXISTS run_cooldowns(user_id TEXT PRIMARY KEY,token TEXT NOT NULL,cooldown INTEGER NOT NULL)')
         db.execute('CREATE TABLE IF NOT EXISTS account_overrides(user_id TEXT PRIMARY KEY,unlimited_override INTEGER NOT NULL DEFAULT 0)')
@@ -336,6 +341,28 @@ def admin_user(write=False):
     u=authenticated(write)
     if access_for(u['user_id'])['role']!='admin':abort(403)
     return u
+
+@app.get('/api/platform/theme')
+def platform_theme():
+    with database() as db:
+        appearance=dict(db.execute('SELECT theme,revision FROM platform_appearance WHERE id=1').fetchone())
+    return jsonify(**appearance)
+
+@app.put('/api/superadmin/theme')
+def save_platform_theme():
+    actor=auth.require_super(True)
+    data=request.get_json()
+    if not isinstance(data,dict) or set(data)!={'theme','revision'}:abort(400)
+    if data['theme'] not in ('default','codynick','tabler') or type(data['revision']) is not int:abort(400)
+    with database() as db:
+        db.execute('BEGIN IMMEDIATE')
+        before=dict(db.execute('SELECT theme,revision FROM platform_appearance WHERE id=1').fetchone())
+        if data['revision']!=before['revision']:
+            return jsonify(error='Theme changed in another tab. Reload before saving.'),409
+        db.execute('UPDATE platform_appearance SET theme=?,revision=revision+1 WHERE id=1',(data['theme'],))
+        after=dict(db.execute('SELECT theme,revision FROM platform_appearance WHERE id=1').fetchone())
+        db.execute('INSERT INTO access_audit(actor,target,at,before_json,after_json) VALUES(?,?,?,?,?)',(actor['user_id'],'_platform_theme',int(time.time()),json.dumps(before),json.dumps(after)))
+    return jsonify(**after)
 
 @app.get('/api/admin/defaults')
 def admin_defaults():
@@ -465,3 +492,140 @@ from local_auth import Authentication
 auth=Authentication(app,database,authenticated,identity,admin_user,ORIGIN,COOKIE,TTL,dict(
     direct_enabled=True,cas_enabled=True,cas_label="CodyNick ID",cas_base_url=CAS,cas_validate_url=VALIDATE,
     cas_logout_url=CAS_LOGOUT,cas_id_attribute=ID_ATTR,cas_name_attribute=NAME_ATTR,cas_email_attribute=EMAIL_ATTR))
+
+
+# Shared hardware timing settings.
+def hardware_timing_values():
+    with database() as db:
+        db.execute('CREATE TABLE IF NOT EXISTS hardware_timing(id INTEGER PRIMARY KEY CHECK(id=1),command_ms INTEGER NOT NULL,read_ms INTEGER NOT NULL,revision INTEGER NOT NULL)')
+        db.execute('INSERT OR IGNORE INTO hardware_timing VALUES(1,5,5,1)')
+        # Every admin save increments revision, including an explicit save of 60/60.
+        db.execute('UPDATE hardware_timing SET command_ms=5,read_ms=5,revision=2 '
+                   'WHERE id=1 AND revision=1 AND command_ms=60 AND read_ms=60')
+        return dict(db.execute('SELECT command_ms,read_ms,revision FROM hardware_timing WHERE id=1').fetchone())
+
+@app.get('/api/platform/hardware-timing')
+def get_hardware_timing():
+    return jsonify(**hardware_timing_values())
+
+@app.put('/api/superadmin/hardware-timing')
+def save_hardware_timing():
+    actor=auth.require_super(True)
+    data=request.get_json()
+    if not isinstance(data,dict) or set(data)!={'command_ms','read_ms','revision'}:abort(400)
+    if any(type(data[k]) is not int for k in data):abort(400)
+    if any(not 0<=data[k]<=200 for k in ('command_ms','read_ms')):abort(400)
+    hardware_timing_values()
+    with database() as db:
+        db.execute('BEGIN IMMEDIATE')
+        before=dict(db.execute('SELECT command_ms,read_ms,revision FROM hardware_timing WHERE id=1').fetchone())
+        if data['revision']!=before['revision']:return jsonify(error='Settings changed. Reload before saving.'),409
+        db.execute('UPDATE hardware_timing SET command_ms=?,read_ms=?,revision=revision+1 WHERE id=1',(data['command_ms'],data['read_ms']))
+        after=dict(db.execute('SELECT command_ms,read_ms,revision FROM hardware_timing WHERE id=1').fetchone())
+        db.execute('INSERT INTO access_audit(actor,target,at,before_json,after_json) VALUES(?,?,?,?,?)',(actor['user_id'],'_hardware_timing',int(time.time()),json.dumps(before),json.dumps(after)))
+    return jsonify(**after)
+
+# Journey records belong to the authenticated learner. Teacher is a reporting
+# permission only, independent of account administration and run limits.
+@app.route('/api/journey', methods=['GET','PUT'])
+def journey():
+    actor = authenticated(request.method == 'PUT')
+    uid = actor['user_id']
+    with database() as db:
+        if request.method == 'PUT':
+            if not request.content_length or request.content_length > 16384:
+                abort(413)
+            data = request.get_json()
+            if not isinstance(data, dict):
+                abort(400)
+            state = data.get('state')
+            revision = data.get('revision')
+            if type(revision) is not int or not isinstance(state, dict):
+                abort(400)
+            required = {'answers','current','scores','expanded'}
+            if not required <= set(state) <= required | {'pending','returnTo','routeVersion'}:
+                abort(400)
+            if type(state.get('routeVersion',105)) is not int or state.get('routeVersion',105) not in (105,106):
+                abort(400)
+            pending = state.get('pending', [])
+            if not isinstance(pending,list) or len(pending)>200:
+                abort(400)
+            ids = pending + ([state['returnTo']] if state.get('returnTo') is not None else [])
+            if any(not isinstance(k,str) or not re.fullmatch('[a-z0-9-]{1,90}',k) for k in ids):
+                abort(400)
+            answers = state['answers']
+            scores = state['scores']
+            if not isinstance(answers,list) or len(answers)!=3 or any(type(n) is not int or n not in range(4) for n in answers):
+                abort(400)
+            if not isinstance(scores,dict) or len(scores)>200 or type(state['expanded']) is not bool:
+                abort(400)
+            if any(not isinstance(k,str) or not re.fullmatch('[a-z0-9-]{1,90}',k) for k in [state['current'],*scores]):
+                abort(400)
+            if any(type(v) is not int or v not in range(1,5) for v in scores.values()):
+                abort(400)
+            db.execute('BEGIN IMMEDIATE')
+            current = db.execute('SELECT revision,body FROM journeys WHERE uid=?',(uid,)).fetchone()
+            if current and json.loads(current['body']).get('routeVersion',105)==106 and 'routeVersion' not in state:
+                abort(409)
+            if revision != (current[0] if current else 0):
+                abort(409)
+            db.execute('INSERT OR REPLACE INTO journeys VALUES(?,?,?,?)',
+                       (uid,json.dumps(state),revision+1,int(time.time())))
+            return jsonify(revision=revision+1)
+        row = db.execute('SELECT body,revision FROM journeys WHERE uid=?',(uid,)).fetchone()
+        teacher = db.execute('SELECT 1 FROM journey_teachers WHERE uid=?',(uid,)).fetchone()
+        return jsonify(state=json.loads(row[0]) if row else None, revision=row[1] if row else 0,
+                       teacher=bool(teacher), admin=access_for(uid)['role']=='admin')
+
+
+@app.get('/api/journey/class')
+def journey_class():
+    uid = authenticated()['user_id']
+    admin = access_for(uid)['role']=='admin'
+    with database() as db:
+        if admin:
+            term = request.args.get('q','')[:150]
+            rows = db.execute('''SELECT u.id,u.name,j.body,j.updated FROM users u
+                LEFT JOIN journeys j ON j.uid=u.id
+                WHERE instr(lower(u.id),lower(?)) OR instr(lower(u.name),lower(?))
+                ORDER BY u.name,u.id LIMIT 100''',(term,term)).fetchall()
+            teachers = [r[0] for r in db.execute('SELECT uid FROM journey_teachers')]
+            assignments = [list(r) for r in db.execute('SELECT teacher,student FROM journey_roster')]
+        else:
+            if not db.execute('SELECT 1 FROM journey_teachers WHERE uid=?',(uid,)).fetchone():
+                abort(403)
+            rows = db.execute('''SELECT u.id,u.name,j.body,j.updated FROM journey_roster r
+                JOIN users u ON u.id=r.student LEFT JOIN journeys j ON j.uid=u.id
+                WHERE r.teacher=? ORDER BY u.name,u.id''',(uid,)).fetchall()
+            teachers, assignments = [], []
+        return jsonify(teachers=teachers, assignments=assignments,
+                       students=[dict(id=r[0],name=r[1],state=json.loads(r[2]) if r[2] else None,
+                                      updated=r[3]) for r in rows])
+
+
+@app.put('/api/journey/assignment')
+def journey_assignment():
+    admin_user(True)
+    data = request.get_json()
+    if not isinstance(data,dict) or type(data.get('enabled')) is not bool:
+        abort(400)
+    teacher = data.get('teacher')
+    student = data.get('student')
+    with database() as db:
+        db.execute('BEGIN IMMEDIATE')
+        for uid in [teacher] + ([student] if 'student' in data else []):
+            if not isinstance(uid,str) or not db.execute('SELECT 1 FROM users WHERE id=?',(uid,)).fetchone():
+                abort(400)
+        if 'student' in data:
+            if student==teacher or not db.execute('SELECT 1 FROM journey_teachers WHERE uid=?',(teacher,)).fetchone():
+                abort(400)
+            if data['enabled']:
+                db.execute('INSERT OR IGNORE INTO journey_roster VALUES(?,?)',(teacher,student))
+            else:
+                db.execute('DELETE FROM journey_roster WHERE teacher=? AND student=?',(teacher,student))
+        elif data['enabled']:
+            db.execute('INSERT OR IGNORE INTO journey_teachers VALUES(?)',(teacher,))
+        else:
+            db.execute('DELETE FROM journey_teachers WHERE uid=?',(teacher,))
+            db.execute('DELETE FROM journey_roster WHERE teacher=?',(teacher,))
+    return jsonify(ok=True)

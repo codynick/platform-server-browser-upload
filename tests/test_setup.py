@@ -35,9 +35,13 @@ class SetupTests(unittest.TestCase):
   self.bundle=self.root/'package'
   shutil.copytree(SOURCE,self.bundle,ignore=shutil.ignore_patterns('.git','__pycache__'))
   text=(self.bundle/'setup.sh').read_text()
-  for prefix in ['/etc/codynick','/etc/apache2','/var/www','/root/platform-server-browser-upload-kherad']:
+  for prefix in ['/run/codynick-kherad-upgrade.lock','/opt/codynick-cas','/etc/codynick','/etc/apache2','/var/www','/root/platform-server-browser-upload-kherad','/usr/local/bin/upgrade-codynick']:
    text=text.replace(prefix,str(self.root/prefix.lstrip('/')))
+  (self.root/'run').mkdir()
   (self.bundle/'setup.sh').write_text(text)
+  # Keep storage and service operations in the fixture even when run as root.
+  (self.bundle/'tools/upgrade_storage.py').write_text('pass')
+  (self.bundle/'tools/kherad_update.py').write_text("import os,pathlib; (pathlib.Path(os.environ['FIXTURE_ROOT'])/'protected').touch()")
   for d in ['etc/apache2/sites-enabled','etc/apache2/sites-available','root','bin']:(self.root/d).mkdir(parents=True,exist_ok=True)
   for cmd in ['apt-get','apache2ctl','systemctl','a2ensite','certbot','getent','git']:
    p=self.root/'bin'/cmd;p.write_text('#!'+sys.executable+'\n'+DISPATCH);p.chmod(0o755)
@@ -70,7 +74,8 @@ printf '%s\\n' "'''+name+'''" >> "$FIXTURE_ROOT/deployment"
   self.assertTrue((self.root/'var/www/code.codynick.com/blocks/accounts.js').exists())
   for asset in ['sharing/index.html','sharing/gallery.html','sharing/editor.js','sharing/icons.svg','blocks/editor-interactions.js','blocks/block-icons.js','assets/codynick-block-icon.png']:
    self.assertTrue((self.root/'var/www/code.codynick.com'/asset).is_file(),asset)
-  self.assertEqual(len(list((self.root/'root').glob('codynick-portal-backup-*'))),2)
+  self.assertEqual(len(list((self.root/'root').glob('codynick-portal-backup-*'))),1)
+  self.assertTrue((self.root/'protected').exists())
  def test_download_bootstrap_clones_correct_repo_then_updates(self):
   for _ in range(2):
    result=self.run_setup(raw=True);self.assertEqual(result.returncode,0,result.stdout+result.stderr)

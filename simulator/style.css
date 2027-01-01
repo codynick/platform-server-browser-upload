@@ -48,3 +48,114 @@ body{display:flex;flex-direction:column}header.tool-page-header{flex-shrink:0}ma
 .handle .gadget-title{font-size:12px;color:#202a28;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.handle .drag-grip{margin-left:auto;flex-shrink:0;font-size:19px;color:#61746b}
 .gadget-remove{flex:0 0 26px;width:26px;height:26px;padding:0;margin-left:2px;border:0;background:#fff2ef;color:#a83329;font-size:20px;line-height:1;cursor:pointer}.gadget-remove:hover:enabled{background:#fcded8}
 #zoomLevel{font-size:11px;color:#52675b;min-width:35px;text-align:center}.view-help{font-size:17px;color:#61746b;cursor:help}
+
+/* Relay ID81. The image frame follows the board in the supplied 590 x 539 photo. */
+.relay-face,.relay-icon{position:relative;overflow:hidden;isolation:isolate;display:block}
+.relay-face{width:244px;height:328px;border-radius:23px;box-shadow:0 4px 9px #14264030}
+.relay-icon{width:34px;height:46px;border-radius:4px;margin:0 10px;flex:none}
+.relay-face>img,.relay-icon>img{position:absolute;max-width:none!important;width:295%!important;height:auto!important;object-fit:fill!important;left:-74%;top:-12%;pointer-events:none}
+.relay-face [data-output]{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+.relay-lens{top:5.3%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 33% 28%,#ffffff80 4%,transparent 26%),var(--lens);box-shadow:inset 0 -2px 4px #0008,0 1px 2px #0004}
+.relay-lens[data-output="Red LED"]{left:24%;--lens:#72161b;--lit:#ff3030}
+.relay-lens[data-output="Yellow LED"]{left:48%;--lens:#806321;--lit:#ffda17}
+.relay-lens[data-output="Green LED"]{left:72%;--lens:#0d5336;--lit:#19fa75}
+.relay-lens.lit{background:radial-gradient(circle at 40% 35%,white,var(--lit) 45%);box-shadow:0 0 6px 3px var(--lit),0 0 18px 5px var(--lit)}
+.relay-port{top:65%;display:grid;justify-items:center;gap:5px}
+.relay-port[data-output="Port 1"]{left:30%}
+.relay-port[data-output="Port 2"]{left:70%}
+.relay-port svg{width:66px;height:78px;filter:drop-shadow(0 3px 3px #2225)}
+.relay-glass{fill:#ccd4db;stroke:#637181;stroke-width:2}
+.relay-port.lit svg{filter:drop-shadow(0 0 12px #ffbd13)}
+.relay-port.lit .relay-glass{fill:#fff8ad;stroke:#e39605}
+.relay-port span{font:700 14px system-ui;color:#303e4c}
+
+/* Simulator gadget faces */
+.stage-item.face84,.stage-item.face84.selected,.face84 .gadget-header,.face84 .photo-device,.face84 .sensor-device{
+  border:0;background:transparent;box-shadow:none;outline:0}
+.face84{color:#292142;font-size:13px}
+.face84 .photo-device,.face84 .sensor-device{padding:6px 9px;width:296px;box-sizing:border-box}
+.face84 .face-art,.tool .face-art{position:relative;display:block;aspect-ratio:627/360;background-image:url(/simulator/gadgets84.png);background-size:200% 348.3333%;background-repeat:no-repeat}
+.tool .face-art{width:64px;flex:none}
+.art-ultraseg{background-position:0 6.71%}
+.art-motion{background-position:100% 6.71%}
+.art-rfid{background-position:0 49.78%}
+.art-joystick{background-position:100% 49.78%}
+.art-wifi{background-position:0 93.4%}
+.face84 .sensor-controls{margin-top:6px;gap:6px;grid-template-columns:minmax(0,1fr) 76px}
+.face84 input:not([type=range],[type=checkbox]),.face84 select,.face84 button.face-action{min-width:0;box-sizing:border-box;background:#eae5f7;color:#36146e;border:none;padding:6px 8px;border-radius:7px;font:inherit}
+.face84 .sensor-controls input[type=number]{width:76px}
+.face84 input[type=range]{width:100%;min-width:0;grid-column:1/-1;margin:2px 0;accent-color:#5828ae}
+.face84 input[type=checkbox]{width:15px;height:15px;margin:0;accent-color:#5828ae;vertical-align:middle}
+.face84 :is(input,button,select):focus-visible{outline:2px solid #7032c9;outline-offset:2px}
+.face84 .face-row,.face84 .network-controls{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0;flex-wrap:wrap}
+.face84 .face-row label,.face84 .network-controls label{display:flex;align-items:center;gap:5px;font-size:12px}
+.face84 #rfidPresent,.face84 #cloudApply{background:#522098;color:white;border:0;border-radius:7px;font-size:12px;padding:7px 10px;cursor:pointer}
+.face84 #rfidValue{width:98px;font:14px monospace;text-transform:uppercase}
+.face84 .face-art button{position:absolute;margin:0;padding:0;border:0;background:transparent;aspect-ratio:1;cursor:pointer;border-radius:50%;touch-action:none}
+#motionDome{left:44.6%;top:49%;width:10%}
+#motionDome[aria-pressed=true]{box-shadow:0 0 0 3px #7542d8,0 0 16px 7px #b68aff;background:#b287ff88}
+#joyKnob{left:38.2%;top:47.7%;width:14%;cursor:grab;background:url(/simulator/gadgets84.png) 74.24% 53% / 1428.57% auto}
+#joyKnob:active{cursor:grabbing}
+#joyKnob[data-direction=LEFT]{transform:translateX(-24%)}
+#joyKnob[data-direction=RIGHT]{transform:translateX(24%)}
+#joyKnob[data-direction=UP]{transform:translateY(-24%)}
+#joyKnob[data-direction=DOWN]{transform:translateY(24%)}
+#joyKnob[data-direction=CLICK]{transform:scale(.87);box-shadow:0 0 0 3px #b199fe}
+.face84 #standaloneState,.face84 #cardState{margin:0;color:#51248c;font-weight:bold}
+.face84 .hint84{text-align:center;color:#534969;font-size:12px;margin:4px 0}
+#virtualCard{position:absolute;pointer-events:none;top:62%;left:73%;width:26%;aspect-ratio:445/258;background:url(/simulator/gadgets84.png) 88.3% 91.6% / 281.8% auto;border-radius:7%;box-shadow:0 2px 7px #291a4d40;transform:rotate(9deg)}
+#virtualCard.reading{left:30%;top:41%;width:40%;transform:rotate(-6deg)}
+@media(prefers-reduced-motion:no-preference){#virtualCard{transition:all .22s ease}}
+#ultraDigits{position:absolute;left:34%;top:40%;width:34%;height:16%;display:grid;grid-template-columns:repeat(4,1fr);gap:6%}
+#ultraDigits .segment:not(.on){background:#251e22}
+#ultraSegmentValue{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.face84 .wifi-status{grid-template-columns:auto minmax(0,1fr);margin:6px 0;gap:5px 12px}
+.face84 .wifi-status dd{overflow-wrap:anywhere;margin:0}
+.face84 :is(#wifiState,#iotState)::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#a76159;margin-right:6px}
+.face84 :is(#wifiState,#iotState).online84::before{background:#108554;box-shadow:0 0 4px #49d698}
+.face84 .cloud-editor{grid-template-columns:1fr 62px;gap:5px}
+.face84 .cloud-editor label{min-width:0}
+.face84 #cloudValues{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}
+.face84 .ultra-controls{border:0;padding:0;margin:6px 0}
+.face84 .probe-help{margin:4px 0}
+#gadget-ultrasonic .photo-device>img,#gadget-soil .photo-device>img,#gadget-temperature .sensor-device>img{display:block;width:100%;height:136px;object-fit:cover}
+#gadget-soil .photo-device>img{height:168px}
+
+/* Size by enclosure area (about 44,000 square stage pixels), excluding leads.
+   Scale the whole control surface so hit targets and indicators follow the art. */
+#stage .stage-item>.device{zoom:.796}
+#stage .stage-item>.seven-device{zoom:.73}
+#stage .stage-item>.matrix-device{zoom:.766}
+#stage .stage-item>.relay-face{zoom:.742}
+#stage #gadget-trimbar>div:nth-child(2){width:238px!important}
+#stage .stage-item .face-art{width:455px;margin-inline:-88.5px}
+#stage .stage-item .art-wifi{width:460px;margin-inline:-91px}
+#stage .stage-item .art-joystick{width:456px;margin-inline:-89px}
+#stage .stage-item .art-ultraseg{width:419px;margin-inline:-70.5px}
+
+
+/* A fixed window onto each enclosure. Use the source photo coordinates so
+   changing screen zoom never stretches the hardware. */
+#stage .stage-item .body-window{position:relative;overflow:hidden;margin:6px auto 11px;border-radius:8px}
+#stage .stage-item .body-window img{position:absolute;display:block;max-width:none;height:auto;pointer-events:none}
+#gadget-ultrasonic .body-window{width:278px;height:197px}
+#gadget-ultrasonic .body-window img{width:864px;left:-284px;top:-220px}
+#gadget-temperature .body-window{width:278px;height:184px}
+#gadget-temperature .body-window img{width:939px;left:-328px;top:-127px}
+#gadget-soil .body-window{width:278px;height:218px}
+#gadget-soil .body-window img{width:737px;left:-329px;top:-138px}
+#gadget-dfplayer .body-window{width:280px;height:220px}
+#gadget-dfplayer .body-window img{width:609px;left:-163px;top:-15px}
+#gadget-air .body-window{width:300px;height:330px}
+#gadget-air .body-window img{width:469px;left:-158px;top:-144px}
+#stage #gadget-light .light-sensor-photo{height:271px;width:392px;margin:6px auto 10px}
+#stage #gadget-light .light-device{width:414px}
+#stage #gadget-air .air-device{width:324px}
+#stage .stage-item .photo-device:has(.face-art){margin-inline:89px}
+
+
+
+#stage #gadget-soil .body-window{clip-path:polygon(0 0,100% 0,100% 100%,12% 100%,12% 81%,0 80%)}
+#stage #gadget-soil .body-window img.soil-extended-image{clip-path:inset(0 0 54% 0)}
+#stage #gadget-light .light-sensor-photo{overflow:hidden}
+#stage #gadget-temperature .body-window img.extended-image{clip-path:inset(0 0 56% 0)}

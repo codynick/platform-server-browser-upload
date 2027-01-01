@@ -52,7 +52,7 @@ const fs=require('fs'),path=require('path');
    console.log('PASS: direct number and variable mouse drop '+type+'.'+name);
   }
   const targets=await page.evaluate(()=>testParent.getField('TARGET').getOptions().map(o=>o[1]));
-  if(JSON.stringify(targets)!==JSON.stringify(['HARDWARE','SIMULATION']))throw Error('Target options missing '+type);
+  if(JSON.stringify(targets)!==JSON.stringify(['DEFAULT','HARDWARE','SIMULATION']))throw Error('Target options missing '+type);
  }
  const color=await page.evaluate(async()=>{
   const B=Blockly,ws=codyWorkspace;ws.clear();const state=window.hardwarePalette.contents.find(c=>c.name==='RGB LED').contents.find(s=>s.type==='cn_rgb_led_percent');

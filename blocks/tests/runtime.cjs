@@ -23,6 +23,6 @@ const runtime=new Runtime(hw,specs);await runtime.run(ws);assert.equal([...runti
 Blockly.serialization.workspaces.load({blocks:{languageVersion:0,blocks:[{type:'cn_event_start',inputs:{DO:{block:{type:'cn_forever'}}}}]}},ws);let start=Date.now();const run=runtime.run(ws);setTimeout(()=>runtime.stop(),30);await assert.rejects(()=>run,/Stopped/);assert(Date.now()-start<250);
 // Stop interrupts a long wait.
 Blockly.serialization.workspaces.load({blocks:{languageVersion:0,blocks:[{type:'cn_event_start',inputs:{DO:{block:{type:'cn_wait',inputs:{SECONDS:{block:{type:'math_number',fields:{NUM:100}}}}}}}}]}},ws);const waiting=runtime.run(ws);setTimeout(()=>runtime.stop(),30);await assert.rejects(()=>waiting,/Stopped/);
-await assert.rejects(()=>hw.request('CN@@SOIL@@','CN@@SOIL@@',signal),/No sensor reply/);assert(fail);
+await assert.rejects(()=>hw.request('CN@@SOIL@@','CN@@SOIL@@',signal),/No gadget reply/);assert(fail);
 ws.dispose();console.log('PASS: firmware frames, serpentine mapping, display/text/sound, sensor matching/timeout, validation, real Blockly repeat/variables, stop in empty forever and long wait');
 })().catch(e=>{console.error(e);process.exitCode=1});

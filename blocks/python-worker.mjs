@@ -27,6 +27,8 @@ self.onmessage=async event=>{
   py.FS.writeFile('/home/pyodide/codynick.py',await response.text());
   await new Promise(resolve=>{execute=resolve;postMessage({type:'ready'});});
   postMessage({type:'phase',text:'Python running…'});
+  py.globals.set('__cn_program_source',msg.source);
+  await py.runPythonAsync('import codynick as __cn_startup\nawait __cn_startup._preflight(__cn_program_source)');
   const result=await py.runPythonAsync(msg.source,{filename:'program.py'});result?.destroy?.();
   postMessage({type:'done'});
  }catch(error){postMessage({type:'error',text:error.message||String(error)});}

@@ -1,0 +1,46 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const Hardware=require('../blocks/hardware.js');
+const listeners=new Map();let settings={command_ms:20,read_ms:10};
+global.window={CodyHardwareTiming:{get:key=>settings[key]},addEventListener:(n,f)=>{if(!listeners.has(n))listeners.set(n,new Set());listeners.get(n).add(f);},removeEventListener:(n,f)=>listeners.get(n)?.delete(f)};
+const transport={connected:true,preview(){},async send(text){if(text.startsWith('CN@@JOY@@'))for(const fn of [...(listeners.get('cjp-line')||[])])fn({detail:text+'R____'});}};
+(async()=>{
+ const hw=new Hardware(transport),waits=[];hw.wait=async ms=>waits.push(ms);
+ await hw.call('cn_rgb_matrix_clear',{});assert.deepEqual(waits.splice(0),[20]);
+ assert.equal(await hw.call('cn_joystick_position',{device:'CJP',pos:'right'}),true);assert.deepEqual(waits.splice(0),[10]);
+ await hw.call('cn_rgb_matrix_set',{led:0,color:'#00FFFF'});assert.deepEqual(waits.splice(0),[20]);
+ settings={command_ms:0,read_ms:0};await hw.call('cn_rgb_matrix_clear',{});assert.deepEqual(waits.splice(0),[]);
+ await hw.call('cn_joystick_states',{device:'CJP'});assert.deepEqual(waits.splice(0),[0]);
+ settings={command_ms:5,read_ms:5};
+ let writes=0,replyAt=2;
+ transport.send=async text=>{
+  if(++writes===replyAt)for(const fn of [...listeners.get('cjp-line')])fn({detail:text+'R____'});
+ };
+ const poll=(signal)=>hw.call('cn_joystick_position',{device:'CJP',pos:'right'},signal);
+ const started=performance.now();
+ assert.equal(await poll(),true);
+ assert.ok(performance.now()-started>=90);
+ assert.equal(writes,2);
+ assert.deepEqual(waits.splice(0),[5]);
+ await assert.rejects(poll(),/No gadget reply/);
+ assert.equal(writes,4);
+ replyAt=5;
+ assert.equal(await poll(),true);
+ assert.equal(writes,5);
+ const controller=new AbortController();
+ const pending=poll(controller.signal);
+ setTimeout(()=>controller.abort(),10);
+ await assert.rejects(pending,{name:'AbortError'});
+ assert.equal(writes,6);
+ assert.equal(listeners.get('cjp-line').size,0);
+ await hw.call('cn_rgb_led_code',{led:1,code:0});
+ assert.deepEqual(waits.splice(0),[5,5]);
+ delete window.CodyHardwareTiming;await hw.call('cn_rgb_matrix_clear',{});assert.deepEqual(waits.splice(0),[5]);
+ // Settings polling validates the public response and retains defaults on failure.
+ let refresh;let response={command_ms:12,read_ms:7};
+ const context={window:{addEventListener(){}},document:{getElementById:()=>null},setInterval:fn=>refresh=fn,fetch:async()=>({ok:true,json:async()=>response})};
+ vm.runInNewContext(fs.readFileSync(require.resolve('../assets/hardware-timing.js'),'utf8'),context);
+ await new Promise(r=>setImmediate(r));assert.equal(context.window.CodyHardwareTiming.get('command_ms'),12);
+ response={command_ms:-1,read_ms:8};await refresh();assert.equal(context.window.CodyHardwareTiming.get('read_ms'),7);
+ response={command_ms:0,read_ms:0};await refresh();assert.equal(context.window.CodyHardwareTiming.get('read_ms'),0);
+ console.log('PASS: hardware delays, RGB command pacing, reset fallback and live settings refresh');
+})().catch(e=>{console.error(e);process.exitCode=1;});
