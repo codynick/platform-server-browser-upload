@@ -37,7 +37,7 @@
    preview.loading='lazy';
    preview.decoding='async';
    preview.onerror=()=>preview.remove();
-   preview.src='example-previews/'+encodeURIComponent(id)+'.webp';
+   preview.src=e.preview||'example-previews/'+encodeURIComponent(id)+'.webp';
    card.append(preview,title,help,tags);card.onclick=()=>{selected=id;if(![...select.options].some(o=>o.value===id)){const o=new Option(e.title,id);select.append(o);}select.value=id;render();$('loadExample').focus();};card.ondblclick=()=>$('loadExample').click();results.append(card);
   }path.textContent='Examples › '+category+' · '+count+' results';if(!count)results.textContent='No matching examples.';
  }
@@ -77,5 +77,5 @@
  back.onclick=showJourney;
  $('menuExamples').onclick=()=>showJourney();
  dialog.addEventListener('resume-journey',()=>showJourney(true));
- fetch('python-examples.json?v=3.21.1-ai.95').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=Object.fromEntries(Object.entries(data).filter(([,entry])=>!entry.mergedInto));render();if(dialog.open&&dialog.classList.contains("guided"))showJourney();}).catch(e=>{results.textContent=e.message;});
+ fetch('python-examples.json?v=3.21.1-ai.107').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=Object.fromEntries(Object.entries(data).filter(([,entry])=>!entry.mergedInto));render();if(dialog.open&&dialog.classList.contains("guided"))showJourney();}).catch(e=>{results.textContent=e.message;});
 })();

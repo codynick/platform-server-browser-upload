@@ -44,6 +44,18 @@ class Tests(unittest.TestCase):
   self.assertEqual(self.call('get',path).json['state'],redo)
   with m.database() as db:
    db.execute('DELETE FROM journeys WHERE uid=?',('journey-student',))
+ def test_expanded_journey_validation_and_legacy_client(self):
+  headers=self.user(self.client,'expanded-student');path='/api/journey'
+  state=dict(answers=[0,0,0],current='learn-01',scores={'zone-04':1},expanded=False,routeVersion=106)
+  response=self.call('put',path,headers=headers,json=dict(state=state,revision=0))
+  self.assertEqual(response.status_code,200)
+  self.assertEqual(self.call('get',path).json['state']['routeVersion'],106)
+  invalid=dict(state,routeVersion=True)
+  self.assertEqual(self.call('put',path,headers=headers,json=dict(state=invalid,revision=1)).status_code,400)
+  legacy=dict(state);legacy.pop('routeVersion')
+  self.assertEqual(self.call('put',path,headers=headers,json=dict(state=legacy,revision=1)).status_code,409)
+  self.assertEqual(self.call('put',path,headers=headers,json=dict(state=state,revision=0)).status_code,409)
+  with m.database() as db:db.execute('DELETE FROM journeys WHERE uid=?',('expanded-student',))
  def test_first_admin_reservation_requires_verified_cas_sign_in(self):
   import importlib.util
   from pathlib import Path

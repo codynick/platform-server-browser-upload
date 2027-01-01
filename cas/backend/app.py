@@ -543,10 +543,12 @@ def journey():
             if type(revision) is not int or not isinstance(state, dict):
                 abort(400)
             required = {'answers','current','scores','expanded'}
-            if not required <= set(state) <= required | {'pending','returnTo'}:
+            if not required <= set(state) <= required | {'pending','returnTo','routeVersion'}:
+                abort(400)
+            if type(state.get('routeVersion',105)) is not int or state.get('routeVersion',105) not in (105,106):
                 abort(400)
             pending = state.get('pending', [])
-            if not isinstance(pending,list) or len(pending)>100:
+            if not isinstance(pending,list) or len(pending)>200:
                 abort(400)
             ids = pending + ([state['returnTo']] if state.get('returnTo') is not None else [])
             if any(not isinstance(k,str) or not re.fullmatch('[a-z0-9-]{1,90}',k) for k in ids):
@@ -555,14 +557,16 @@ def journey():
             scores = state['scores']
             if not isinstance(answers,list) or len(answers)!=3 or any(type(n) is not int or n not in range(4) for n in answers):
                 abort(400)
-            if not isinstance(scores,dict) or len(scores)>100 or type(state['expanded']) is not bool:
+            if not isinstance(scores,dict) or len(scores)>200 or type(state['expanded']) is not bool:
                 abort(400)
             if any(not isinstance(k,str) or not re.fullmatch('[a-z0-9-]{1,90}',k) for k in [state['current'],*scores]):
                 abort(400)
             if any(type(v) is not int or v not in range(1,5) for v in scores.values()):
                 abort(400)
             db.execute('BEGIN IMMEDIATE')
-            current = db.execute('SELECT revision FROM journeys WHERE uid=?',(uid,)).fetchone()
+            current = db.execute('SELECT revision,body FROM journeys WHERE uid=?',(uid,)).fetchone()
+            if current and json.loads(current['body']).get('routeVersion',105)==106 and 'routeVersion' not in state:
+                abort(409)
             if revision != (current[0] if current else 0):
                 abort(409)
             db.execute('INSERT OR REPLACE INTO journeys VALUES(?,?,?,?)',

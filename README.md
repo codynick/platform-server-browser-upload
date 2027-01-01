@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.106
+# CodyNick Portal 3.21.1-ai.107
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -404,6 +404,12 @@ self-assessments. Choosing **I’m a teacher** during setup only
 personalizes the journey.
 
 ## Revision history
+
+### 3.21.1-ai.107 - Learning projects and expanded journeys
+
+- Added 51 paired Blocks and Python projects, bringing the visible catalog to 105. Added butterfly, bear, monster and star appearances.
+- Added ten audience paths with three five-step chapters each. Learners can keep their existing route or switch to an expanded journey. Reports use the saved route.
+- Retained ai.106 simulator gadget sizing and optimized images. The learning projects support simulation. No physical device validation was performed.
 
 ### 3.21.1-ai.106 - Simulator gadget sizing and smaller images
 

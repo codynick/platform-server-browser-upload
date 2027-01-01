@@ -1,6 +1,6 @@
 'use strict';
 // Add another trusted local SVG and catalogue entry here to extend the list.
-(function(root){const looks=[
+(function(root){const looks=[{"id": "butterfly", "label": "Butterfly", "file": "sprites/appearances/butterfly.svg", "heading": 90},{"id": "bear", "label": "Bear", "file": "sprites/appearances/bear.svg", "heading": 90},{"id": "monster", "label": "Monster", "file": "sprites/appearances/monster.svg", "heading": 90},{"id": "star", "label": "Star", "file": "sprites/appearances/star.svg", "heading": 90},
   {
     "id": "rocket",
     "label": "Rocket",

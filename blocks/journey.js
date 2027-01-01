@@ -28,7 +28,7 @@ window.createJourney = function(dialog, browse) {
   'zone-09':['Grow the Ball','Raise the temperature in Simulation. Can you make the ball bigger?'],
   'demo-dfplayer-plant-sim':['Thirsty Plant','Try dry soil, then water the plant. What does it say?']
  };
- function route(answers){
+ function legacyRoute(answers){
   const [role,choice,level]=answers;
   const grade=role===0?choice:([1,2].includes(role)&&choice===1?level:-1);
   let first=core;
@@ -39,6 +39,14 @@ window.createJourney = function(dialog, browse) {
   else if(grade===3)first=['hello','zone-03','zone-11','zone-14','zone-15'];
   const pool=[...new Set([...first,...chapters.flat(),...core,...routes.flat()])].slice(0,15);
   return [pool.slice(0,5),pool.slice(5,10),pool.slice(10)];
+ }
+ function route(answers,version=105){
+  if(version!==106)return legacyRoute(answers);
+  const [role,choice,level]=answers,r=window.CodyJourneyRoutes;
+  let key=role===0?'student'+choice:role===3?'maker'+choice:role===1?(choice===1?'teacher':'student3'):(choice===1?'family':'maker1');
+  // Younger classroom groups retain age-appropriate activities; teacher tools remain in the catalog.
+  if(role===1&&choice===1&&level<2)key='student'+level;
+  const steps=r[key];return [steps.slice(0,5),steps.slice(5,10),steps.slice(10,15)];
  }
  let state=null, catalog={}, account, revision=0, staff={}, busy=false, generation=0;
 
@@ -59,7 +67,14 @@ window.createJourney = function(dialog, browse) {
  function head(){
   root.replaceChildren();
   const bar=node('div','','jrow');
-  if(state)bar.append(button('Change journey',settings));
+  if(state){
+   bar.append(button('Change journey',settings));
+   if(state.routeVersion!==106)bar.append(button('Try expanded journey',async()=>{
+    if(!confirm('Start the expanded path? Your recorded project feedback will be kept.'))return;
+    const first=route(state.answers,106).flat()[0];
+    await save({...state,routeVersion:106,current:first,pending:[],returnTo:null});map();
+   }));
+  }
   bar.append(button('Browse all '+Object.keys(catalog).length+' examples →',browse));
   if(staff.admin||staff.teacher)bar.append(button('Student journeys',()=>report()));
   bar.append(button('×',()=>dialog.close(),'jx'));
@@ -93,8 +108,8 @@ window.createJourney = function(dialog, browse) {
    choice.append(picture,node('strong',name),node('span',description),node('b',action+' →'));
    choices.append(choice);
   }
-  const returning=state&&route(state.answers).flat().includes(state.current);
-  const complete=returning&&route(state.answers).flat().every(k=>finished(state.scores[k]));
+  const returning=state&&route(state.answers,state.routeVersion).flat().includes(state.current);
+  const complete=returning&&route(state.answers,state.routeVersion).flat().every(k=>finished(state.scores[k]));
   let action='Sign in to start';
   if(signedIn)action=returning?'Resume · '+title(state.current):'Start journey';
   if(signedIn&&complete)action='Review journey';
@@ -131,7 +146,7 @@ window.createJourney = function(dialog, browse) {
    if(ticket!==generation)return;
    staff=data;revision=data.revision||0;state=data.state;
    if(!direct)return showChoices(true);
-   if(state&&route(state.answers).flat().includes(state.current))map();
+   if(state&&route(state.answers,state.routeVersion).flat().includes(state.current))map();
    else ask([]);
   }catch{
    if(ticket===generation)root.prepend(node('p','Could not load progress. Close and reopen Examples to retry.'));
@@ -171,13 +186,14 @@ window.createJourney = function(dialog, browse) {
    const card=button(label+'  ›',async()=>{
     const answers=[...a,i];
     if(answers.length<3)return ask(answers);
-    const steps=route(answers).flat();
+    const same=state&&state.answers.join()===answers.join();
+    const routeVersion=same?(state.routeVersion||105):106;
+    const steps=route(answers,routeVersion).flat();
     let start=classroom?0:[0,1,2,3][i];
     if(!classroom&&i===2)start=2;
     if(!classroom&&i===3&&steps.includes('hello'))start=1;
-    const same=state&&state.answers.join()===answers.join();
     const current=same?state.current:steps[start];
-    await save({answers,current,scores:state?.scores||{},expanded:!!(same&&state.expanded)||steps.indexOf(current)>=5,
+    await save({answers,routeVersion,current,scores:state?.scores||{},expanded:!!(same&&state.expanded)||steps.indexOf(current)>=5,
      pending:state?.pending||[],returnTo:same?state.returnTo||null:null});
     map();
    });
@@ -215,7 +231,7 @@ window.createJourney = function(dialog, browse) {
  }
  function review(view){
   head();
-  const steps=route(view.answers).flat();
+  const steps=route(view.answers,view.routeVersion).flat();
   root.append(node('h2','Review journey'),progress(steps,view.scores));
   const list=node('div','','jreview');
   for(const id of steps){
@@ -227,7 +243,7 @@ window.createJourney = function(dialog, browse) {
  function map(view=state,student='',id=view.current){
   generation++;
   head();
-  const paths=route(view.answers),steps=paths.flat();
+  const paths=route(view.answers,view.routeVersion),steps=paths.flat();
   const index=steps.indexOf(id),chapter=Math.floor(index/5);
   if(index<0)return root.append(node('p','Journey unavailable.'));
   const items=paths[chapter];
@@ -285,7 +301,7 @@ window.createJourney = function(dialog, browse) {
     image.style.backgroundSize='500% auto';
    }else{
     image.style.backgroundSize='cover';
-    image.style.backgroundImage='url(example-previews/'+k+'.webp)';
+    image.style.backgroundImage='url('+(catalog[k].preview||'example-previews/'+k+'.webp')+')';
    }
    const status=view.scores[k]||0;
    if(k===id)stop.setAttribute('aria-current','step');
@@ -402,7 +418,7 @@ window.createJourney = function(dialog, browse) {
   line.append(node('strong',(s.name||'')+' · '+s.id));
   if(s.state){
    const {answers,current,scores}=s.state;
-   const step=route(answers).flat().indexOf(current);
+   const step=route(answers,s.state.routeVersion).flat().indexOf(current);
    line.append(button('Chapter '+(1+Math.floor(step/5))+' · '+(step%5+1)+' · '+(title(current)) ,()=>map(s.state,s.name||s.id)),
     node('small',labels.slice(1).map((v,i)=>v+' '+Object.values(scores).filter(n=>n===i+1).length).join(' · ')+' · '+new Date(s.updated*1000).toLocaleString()));
   }else line.append(node('small','Not started'));
