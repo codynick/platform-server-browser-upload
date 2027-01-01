@@ -1,3 +1,7 @@
+### 3.21.1-ai.113 - Share example links
+
+- Copy a link from a catalog card or the selected journey project. Links open the original example in the editor on the current site. A checkmark and message confirm copying, with manual copying available when clipboard access is unavailable.
+
 ### 3.21.1-ai.112 - Journey navigation
 
 - Added Back to Examples to the journey header so learners can return to the opening choices without closing the dialog or changing their saved progress.

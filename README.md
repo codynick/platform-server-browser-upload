@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.112
+# CodyNick Portal 3.21.1-ai.113
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -404,6 +404,10 @@ self-assessments. Choosing **I’m a teacher** during setup only
 personalizes the journey.
 
 ## Revision history
+
+### 3.21.1-ai.113 - Share example links
+
+- Copy a link from a catalog card or the selected journey project. Links open the original example in the editor on the current site. A checkmark and message confirm copying, with manual copying available when clipboard access is unavailable.
 
 ### 3.21.1-ai.112 - Journey navigation
 
