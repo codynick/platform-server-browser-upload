@@ -11,22 +11,22 @@
 .water-asset:active .water-grab{cursor:grabbing}
 .water-asset:focus{outline:none}
 .water-asset:focus-visible{outline:2px solid #1c86d1;outline-offset:3px;border-radius:6px}
-.water-pipe{width:1300px;height:215px;z-index:3}
+.water-pipe{width:790px;height:200px;z-index:3}
 .water-valve{width:130px;height:190px;z-index:6}
-.water-tank{width:330px;height:300px;z-index:5}
+.water-tank{width:330px;height:250px;z-index:5}
 .flow-sensor{width:180px;height:150px;z-index:7}
 .flow-sensor[hidden]{display:none}
 .water-tag{position:absolute;display:flex;align-items:center;gap:7px;background:#fff;border-radius:6px;padding:7px 9px;font-size:13px;white-space:nowrap;pointer-events:auto;cursor:grab;box-shadow:0 1px 3px #10251d25;color:#202a28}
 .water-tag strong{display:block;margin-bottom:2px}.water-tag .water-note{color:#52675b}
-.water-pipe .water-tag{left:130px;top:140px}
+.water-pipe .water-tag{left:0;top:140px}
 .water-valve .water-tag{left:50%;top:132px;transform:translateX(-50%)}
-.water-tank .water-tag{left:0;top:250px}
+.water-tank .water-tag{right:345px;top:188px}
 .water-tag button{flex:none;width:26px;height:26px;padding:0;font-size:16px;cursor:pointer}
+.water-tag .water-empty{width:auto;padding:0 10px;border:1px solid #157d5c;border-radius:6px;background:#fff;color:#157d5c;font-size:13px;font-weight:700}
+.water-leak{display:flex;align-items:center;gap:4px;cursor:pointer}
 .water-gear{border:1px solid #157d5c;border-radius:50%;background:#fff;color:#157d5c}
-.water-pipe [data-tap]{pointer-events:auto;cursor:pointer}
-.water-pipe [data-tap]:focus{outline:none}.water-pipe [data-tap]:focus-visible .tap-handle{stroke:#f08a24;stroke-width:5}
-.tap-handle{transform-box:fill-box;transform-origin:center;transition:transform .2s;transform:scaleX(.3)}
-.tap-on .tap-handle{transform:none}
+.water-pipe [data-tap]{pointer-events:auto;cursor:grab;touch-action:none}.water-pipe [data-tap]:active{cursor:grabbing}
+.water-pipe [data-tap]:focus{outline:none}.water-pipe [data-tap]:focus-visible .tap-wheel>circle:first-child{stroke:#f08a24;stroke-width:5}
 .pipe-arrows{opacity:0}.flowing .pipe-arrows{opacity:1;animation:water-run var(--flow-time,1s) linear infinite}
 .leak-drops path{animation:water-drip 1s ease-in infinite}.leak-drops path+path{animation-delay:-.5s}
 .flow-turn{visibility:hidden}.turning .flow-turn{visibility:visible}
@@ -35,7 +35,6 @@
 .water-icon svg{width:40px;height:40px;display:block;margin:auto}
 .flow-icon{display:block;width:64px;height:38px;object-fit:contain}
 .water-settings select{width:100%;padding:9px;font:inherit;border:1px solid #b4c4ba;border-radius:5px}
-.water-settings .water-check{display:flex;align-items:center;gap:8px;margin:12px 0}
 @keyframes water-run{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
 @keyframes water-drip{from{transform:translateY(0);opacity:1}to{transform:translateY(60px);opacity:0}}
 @keyframes water-turn{to{transform:rotate(360deg)}}

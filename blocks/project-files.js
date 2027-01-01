@@ -83,6 +83,8 @@
    if(ask&&!confirm('Load “'+entry.title+'”? This replaces both Blocks and Python programs, dashboard widgets/layout, simulation and sprite settings. Download your current project first to keep it.'))return;
    project.editor.language=selected;await loadProject(project,id);
    window.CodyExamplePublishing?.loaded(token?{id,title:entry.title,token,version:response.headers.get('X-CodyNick-Example-Version')}:null);
+   // Examples open with the whole water scene in view, whatever the panel size.
+   setTimeout(()=>{const water=$('simulatorFrame').contentWindow?.CodyWaterAssets;if(water?.active())water.fit();},300);
    $('examplesDialog').close();say('Loaded '+entry.title+' · Both programs and scene setup restored. Programs remain stopped.');return true;
   }catch(e){say('Example could not load: '+e.message);alert('Example could not load: '+e.message);}finally{if(locked)run.disabled=previousDisabled;exampleBusy=false;window.CodyAccess?.loading(false);}
  };

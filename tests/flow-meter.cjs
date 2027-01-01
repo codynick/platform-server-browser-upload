@@ -17,28 +17,31 @@ function unzip(file){const b=fs.readFileSync(file),out={};let p=b.readUInt32LE(b
 const water=()=>S.read().scene.water,tank=()=>water().assets.find(a=>a.kind==='tank'),pipe=f=>S.update(s=>f(s.scene.water.assets.find(a=>a.kind==='pipe')));
 const controller=new AbortController(),router=new ctx.LiveRouter(new ctx.CjpHardware(ctx.CJP),S),sim=(type,args={})=>router.call(type,args,controller.signal,'SIMULATION');
 function scene({relay=false,...p}={}){const s=structuredClone(S.read().scene);s.gadgets={cjp:{x:40,y:40},flow:{x:440,y:40},...(relay?{relay:{x:970,y:60}}:{})};s.relay=0;
- S.update(d=>{d.scene=S.scene(s);d.scene.water={...M.defaults(),enabled:true,at:now,sensor:{x:470,y:640},assets:[{id:'p',kind:'pipe',x:40,y:560,on:true,flow:12,leak:false,speed:1,...p},{id:'v',kind:'valve',x:900,y:640,port:1},{id:'t',kind:'tank',x:1180,y:734,level:0}]};});}
+ S.update(d=>{d.scene=S.scene(s);d.scene.water={...M.defaults(),enabled:true,at:now,sensor:{x:273,y:640},assets:[{id:'p',kind:'pipe',x:40,y:560,on:true,flow:12,leak:false,...p},{id:'v',kind:'valve',x:480,y:640,port:1},{id:'t',kind:'tank',x:665,y:734,level:0}]};});}
 (async()=>{
  // Volume follows the flow however often the page reads it.
  scene();for(let i=0;i<100;i++){now+=100;S.read();if(i%7===0)S.update(()=>{});}near(water().volume,2);near(tank().level,2);assert.equal(await sim('cn_flow_rate'),12);near(await sim('cn_flow_total'),2);
  await sim('cn_flow_reset');assert.equal(await sim('cn_flow_total'),0);near(tank().level,2);
- // Tap off, leak, fast water and overflow.
+ // Tap off, leak and overflow.
  pipe(p=>{p.on=false;});now+=5000;assert.equal(await sim('cn_flow_total'),0);pipe(p=>{p.leak=true;});now+=10000;near(await sim('cn_flow_rate'),1.2);near(await sim('cn_flow_total'),.2);near(tank().level,2);
- pipe(p=>{p.leak=false;p.on=true;p.speed=10;});now+=10000;near(water().volume,20.2);assert.equal(tank().level,10);assert.equal(water().rate,12);
+ pipe(p=>{p.leak=false;p.on=true;p.flow=30;});now+=40000;near(water().volume,20.2);assert.equal(tank().level,10);assert.equal(water().rate,30);
  // A sleeping page adds at most two minutes.
- pipe(p=>{p.speed=1;});const before=water().volume;now+=3600000;near(water().volume-before,24);
+ pipe(p=>{p.flow=12;});const before=water().volume;now+=3600000;near(water().volume-before,24);
  // The relay controls the valve; a closed valve stops water past it, including a leak.
  scene({relay:true,leak:true});assert.equal(await sim('cn_flow_rate'),0);now+=3000;assert.equal(await sim('cn_flow_total'),0);await sim('cn_relay_set',{state:true,port:'1'});near(await sim('cn_flow_rate'),13.2);now+=3000;await sim('cn_relay_set',{state:false,port:'1'});now+=3000;near(await sim('cn_flow_total'),.66);
  // Sensor out of the pipe reads zero; slider works without World sensing; removal clears the count.
  scene();S.update(s=>{s.scene.water.sensor=null;});assert.equal(await sim('cn_flow_rate'),0);S.update(s=>{s.scene.water.enabled=false;s.scene.water.manual=6.5;});now+=6000;assert.equal(await sim('cn_flow_rate'),6.5);near(await sim('cn_flow_total'),.65);
  const gone=structuredClone(S.read().scene);delete gone.gadgets.flow;S.simCommand({action:'scene',scene:gone});assert.equal(water().volume,0);assert.throws(()=>router.check('cn_flow_rate',{},'SIMULATION'),/Flow Meter/);
  for(const bad of [{manual:31},{volume:-1},{sensor:{x:NaN,y:1}},{assets:[{id:'a',kind:'boat',x:1,y:1}]}])assert.throws(()=>M.clean({...M.defaults(),...bad}));
+ // Scenes saved by ai.114 had a longer pipe; their sensor, valve and tank stay fitted.
+ {const {layout,...w}=M.defaults(),m=M.clean({...w,enabled:true,sensor:{x:470,y:640},assets:[{id:'p',kind:'pipe',x:40,y:560,on:true,flow:12,leak:false,speed:10},{id:'v',kind:'valve',x:900,y:640,port:2},{id:'t',kind:'tank',x:1180,y:734,level:3}]}),p=m.assets[0];
+  assert.equal(m.layout,2);assert.equal(M.pipeAt(m,m.sensor,'sensor'),p);assert.equal(M.pipeAt(m,m.assets[1],'valve'),p);assert(m.assets[1].x-m.sensor.x>=132);assert.equal(M.tankFor(m,p),m.assets[2]);assert.equal(M.clean(m).sensor.x,m.sensor.x);}
  // Older saved scenes have no water.
  const old=structuredClone(S.defaults().scene);delete old.water;assert.equal(S.scene(old).water.assets.length,0);
  // Real hardware stops with a clear message and sends nothing.
  for(const type of ['cn_flow_rate','cn_flow_total','cn_flow_reset'])await assert.rejects(async()=>router.call(type,{},controller.signal,'HARDWARE'),/next CodyPi update/);ctx.CJP.connected=false;await assert.rejects(async()=>router.call('cn_flow_rate',{},controller.signal,'HARDWARE'),/next CodyPi update/);assert.throws(()=>router.check('cn_flow_rate',{},'HARDWARE'),/next CodyPi update/);ctx.CJP.connected=true;assert.equal(sent.length,0);
 
- const catalog=JSON.parse(fs.readFileSync(path.join(root,'python-examples.json'),'utf8')),ids=Object.keys(catalog).filter(id=>id.startsWith('demo-flow-'));assert.equal(ids.length,6);
+ const catalog=JSON.parse(fs.readFileSync(path.join(root,'python-examples.json'),'utf8')),ids=Object.keys(catalog).filter(id=>id.startsWith('demo-flow-'));assert.equal(ids.length,6);for(const id of ids)assert(catalog[id].alsoIn.includes('Sensors'),id);
  const B=ctx.Blockly;
  async function play(id,seconds,each=()=>{}){
   const files=unzip(path.join(root,catalog[id].archive)),programs=JSON.parse(files['programs/blocks.json']);assert(fs.statSync(path.join(root,'example-previews',id+'.webp')).size<600000);

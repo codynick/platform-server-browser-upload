@@ -405,6 +405,14 @@ personalizes the journey.
 
 ## Revision history
 
+### 3.21.1-ai.115 - Easier water controls
+
+- The water tap now controls the flow. Turn the blue wheel clockwise for more water, from closed to 30 L/min. Click it to close or reopen it; the mouse wheel and arrow keys also work. This replaces the tap flow and water speed settings.
+- Shortened the water pipe so the gadgets appear larger, and made water examples open with the whole scene in view. Scenes saved with ai.114 keep their sensor, valve and tank fitted to the pipe.
+- Added an Empty button on the tank, a Leak checkbox on the pipe and a Reset button beside the water volume on the Flow Meter.
+- Listed the six water examples under Sensors as well as Demo and Dashboards, and updated their instructions.
+- Moved the sensor cable away from the USB plug. The Flow Meter remains simulation only; no physical Flow Meter has been tested with the platform.
+
 ### 3.21.1-ai.114 - Flow Meter in the simulator
 
 - Added the Flow Meter (I2C ID 65) to the simulator. Set the flow with its slider, or drag its sensor onto a water pipe to measure the water there. The card shows litres per minute and litres since the last reset.

@@ -20,7 +20,7 @@
  const path=document.createElement('p');path.setAttribute('aria-live','polite');library.before(path);
  let catalog={},category='All examples',selected='';
  const group=e=>e.category==='Test Benches'?'Test Benches':e.ai?'AI':(e.category==='Sensors'||e.title.startsWith('Sensor Test'))?'Sensors':e.stage&&e.dashboard?'Combined projects':e.stage?'Sprites':e.dashboard?'Dashboards':'General';
- const matches=(name,e)=>name==='All examples'||(name==='Demo'?e.demo:name==='Hardware'?e.hardware:group(e)===name);
+ const matches=(name,e)=>name==='All examples'||(name==='Demo'?e.demo:name==='Hardware'?e.hardware:group(e)===name||!!e.alsoIn?.includes(name));
  function render(){
   const categories=['All examples','Test Benches','Demo','AI','General','Sensors','Hardware','Dashboards','Sprites','Combined projects'];nav.replaceChildren();results.replaceChildren();
   for(const name of categories){const count=Object.values(catalog).filter(e=>matches(name,e)).length;if(!count)continue;const b=document.createElement('button');b.type='button';b.textContent=name+' ('+count+')';b.setAttribute('aria-pressed',String(name===category));b.onclick=()=>{category=name;render();};nav.append(b);}
@@ -31,7 +31,7 @@
    count++;const card=document.createElement('button');card.type='button';card.className='example-card';card.setAttribute('aria-pressed',String(id===selected));
    const title=document.createElement('strong');title.textContent=e.title;
    const help=document.createElement('small');help.textContent=(e.help||'').split(/(?<=[.!?])\s/).slice(0,2).join(' ');
-   const tags=document.createElement('span');tags.className='example-tags';tags.textContent=[e.demo?'Demo':'',group(e),e.hardware?'Hardware':'',e.stage?'Sprite':'',e.dashboard?'Dashboard':'',e.simulation?.length?'Simulation':''].filter(Boolean).join(' · ');
+   const tags=document.createElement('span');tags.className='example-tags';tags.textContent=[e.demo?'Demo':'',group(e),...(e.alsoIn||[]),e.hardware?'Hardware':'',e.stage?'Sprite':'',e.dashboard?'Dashboard':'',e.simulation?.length?'Simulation':''].filter(Boolean).join(' · ');
    const preview=document.createElement('img');
    preview.alt='';
    preview.loading='lazy';
@@ -80,5 +80,5 @@
  back.onclick=showJourney;
  $('menuExamples').onclick=()=>showJourney();
  dialog.addEventListener('resume-journey',()=>showJourney(true));
- fetch('python-examples.json?v=3.21.1-ai.114').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=Object.fromEntries(Object.entries(data).filter(([,entry])=>!entry.mergedInto));render();if(dialog.open&&dialog.classList.contains("guided"))showJourney();}).catch(e=>{results.textContent=e.message;});
+ fetch('python-examples.json?v=3.21.1-ai.115').then(r=>{if(!r.ok)throw Error('Cannot load examples');return r.json();}).then(data=>{catalog=Object.fromEntries(Object.entries(data).filter(([,entry])=>!entry.mergedInto));render();if(dialog.open&&dialog.classList.contains("guided"))showJourney();}).catch(e=>{results.textContent=e.message;});
 })();

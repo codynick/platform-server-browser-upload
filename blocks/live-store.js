@@ -133,23 +133,35 @@ const previous=window.CodyThermalWorld.advance;window.CodyThermalWorld.advance=(
 // Classroom water model: mains, Flow Meter and relay valve, then a leak, the tap and a tank.
 (() => {
  'use strict';
- const CAPACITY=10,LEAK=1.2,SNAP=36,CENTRE=80,OUTLET={x:1258,y:154},RANGE={sensor:[180,950],valve:[150,970]};
+ const CAPACITY=10,LEAK=1.2,SNAP=36,CENTRE=80,OUTLET={x:743,y:154},RANGE={sensor:[175,475],valve:[142,510]};
  const n=(v,lo,hi,name)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<lo||v>hi)throw Error('Invalid '+name);return v;};
  const flag=(v,name)=>{if(typeof v!=='boolean')throw Error('Invalid '+name);return v;};
- const defaults=()=>({enabled:false,manual:0,rate:0,volume:0,at:Date.now(),sensor:null,assets:[]});
+ const defaults=()=>({layout:2,enabled:false,manual:0,rate:0,volume:0,at:Date.now(),sensor:null,assets:[]});
  function clean(w){
   if(!w||!Array.isArray(w.assets)||w.assets.length>20)throw Error('Invalid water scene (maximum 20 assets)');
   const ids=new Set();
-  return {enabled:flag(w.enabled,'water sensing switch'),manual:n(w.manual,0,30,'flow rate'),rate:n(w.rate,0,30,'measured flow rate'),volume:n(w.volume,0,1e9,'water volume'),at:n(w.at,0,1e15,'water timestamp'),
+  const out={layout:2,enabled:flag(w.enabled,'water sensing switch'),manual:n(w.manual,0,30,'flow rate'),rate:n(w.rate,0,30,'measured flow rate'),volume:n(w.volume,0,1e9,'water volume'),at:n(w.at,0,1e15,'water timestamp'),
    sensor:w.sensor==null?null:{x:n(w.sensor.x,0,2800,'flow sensor X'),y:n(w.sensor.y,0,1800,'flow sensor Y')},
    assets:w.assets.map(a=>{
     if(!a||typeof a.id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(a.id)||ids.has(a.id))throw Error('Invalid or duplicate water asset');ids.add(a.id);
     const out={id:a.id,kind:a.kind,x:n(a.x,0,2800,'water asset X'),y:n(a.y,0,1800,'water asset Y')};
-    if(a.kind==='pipe')return {...out,on:flag(a.on,'tap state'),flow:n(a.flow,0,30,'tap flow'),leak:flag(a.leak,'pipe leak'),speed:a.speed===10?10:1};
+    if(a.kind==='pipe')return {...out,on:flag(a.on,'tap state'),flow:n(a.flow,0,30,'tap flow'),leak:flag(a.leak,'pipe leak')};
     if(a.kind==='valve')return {...out,port:a.port===2?2:1};
     if(a.kind==='tank')return {...out,level:n(a.level,0,CAPACITY,'tank level')};
     throw Error('Invalid water asset');
    })};
+  return w.layout===2?out:shorten(out);
+ }
+ // Version ai.114 had a longer pipe. Keep its sensor, valve and tank fitted to the shorter one.
+ function shorten(w){
+  for(const pipe of w.assets.filter(a=>a.kind==='pipe')){
+   const along=(p,min,max)=>p&&Math.abs(p.y-pipe.y-CENTRE)<=SNAP&&p.x-pipe.x>=min&&p.x-pipe.x<=max;
+   const fit=(p,range,min,max)=>{p.x=pipe.x+range[0]+(p.x-pipe.x-min)*(range[1]-range[0])/(max-min);};
+   if(along(w.sensor,180,950))fit(w.sensor,RANGE.sensor,180,950);
+   for(const a of w.assets)if(a.kind==='valve'&&along(a,150,970))fit(a,RANGE.valve,150,970);
+    else if(a.kind==='tank'&&pipe.x+1258>a.x+14&&pipe.x+1258<a.x+256&&a.x>=515)a.x-=515;
+  }
+  return w;
  }
  // Sensors and valves store their centre. They are fitted when that centre is on a pipe.
  const pipeAt=(w,p,kind)=>p&&w.assets.findLast(a=>a.kind==='pipe'&&Math.abs(p.y-a.y-CENTRE)<=SNAP&&p.x-a.x>=RANGE[kind][0]&&p.x-a.x<=RANGE[kind][1])||null;
@@ -166,11 +178,11 @@ const previous=window.CodyThermalWorld.advance;window.CodyThermalWorld.advance=(
   const w=scene.water=clean(scene.water||defaults());
   // A closed or sleeping page must not add hours of water when it opens again.
   const minutes=Math.min(120,Math.max(0,(now-w.at)/1000))/60;w.at=now;
-  for(const pipe of w.assets){if(pipe.kind!=='pipe')continue;const tank=tankFor(w,pipe);if(tank)tank.level=Math.min(CAPACITY,tank.level+flow(scene,pipe).tap*pipe.speed*minutes);}
+  for(const pipe of w.assets){if(pipe.kind!=='pipe')continue;const tank=tankFor(w,pipe);if(tank)tank.level=Math.min(CAPACITY,tank.level+flow(scene,pipe).tap*minutes);}
   if(!scene.gadgets.flow){w.rate=0;return scene;}
   const pipe=w.enabled?pipeAt(w,w.sensor,'sensor'):null;
   w.rate=w.enabled?(pipe?flow(scene,pipe).total:0):w.manual;
-  w.volume=Math.min(1e9,w.volume+w.rate*(pipe?pipe.speed:1)*minutes);
+  w.volume=Math.min(1e9,w.volume+w.rate*minutes);
   return scene;
  }
  window.CodyWaterWorld={CAPACITY,LEAK,SNAP,CENTRE,OUTLET,RANGE,defaults,clean,advance,pipeAt,tankFor,valveOpen,flow};
