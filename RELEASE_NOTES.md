@@ -1,3 +1,8 @@
+### 3.21.1-ai.110 - Open journey projects in the editor
+
+- Click a journey icon to preview the project or double-click to open it in the editor. The Open in editor button provides the same action for touch and keyboard users.
+- Kept the workspace replacement confirmation and existing journey progress rules.
+
 ### 3.21.1-ai.109 - Four-season journeys
 
 - Added Spring, Summer, Autumn and Winter tabs with five projects each, seasonal landscapes, progress indicators and completion badges.

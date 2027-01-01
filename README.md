@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.109
+# CodyNick Portal 3.21.1-ai.110
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -404,6 +404,11 @@ self-assessments. Choosing **I’m a teacher** during setup only
 personalizes the journey.
 
 ## Revision history
+
+### 3.21.1-ai.110 - Open journey projects in the editor
+
+- Click a journey icon to preview the project or double-click to open it in the editor. The Open in editor button provides the same action for touch and keyboard users.
+- Kept the workspace replacement confirmation and existing journey progress rules.
 
 ### 3.21.1-ai.109 - Four-season journeys
 

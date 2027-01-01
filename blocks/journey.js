@@ -257,36 +257,9 @@ window.createJourney = function(dialog, browse) {
   const items=paths[season];
   const select=k=>map(view,student,k);
   const pending=view.pending||[];
-  const started=pending.includes(id);
-  const last=index===steps.length-1;
-  const outcome=['I did it myself','I had help','Still practicing','Skip for now'];
-  async function advance(score){
-   const scores=score?{...view.scores,[id]:score}:view.scores;
-   const next=steps[index+1];
-   const changes={...view,scores};
-   if(score)changes.pending=pending.filter(k=>k!==id);
-   // Moving around the map is independent of the account's resume point.
-   if(id===view.current&&score){
-    const reviewTarget=steps.find(k=>scores[k]===3)||steps.find(k=>!scores[k]||scores[k]===4);
-    changes.current=view.returnTo||next||reviewTarget||id;
-    changes.returnTo=null;
-   }
-   if(score)await save(changes);
-   if(score&&id===view.current)active.hidden=true;
-   if(last||(score&&steps.every(k=>finished(scores[k]))))review(changes);
-   else map(changes,'',score&&view.returnTo&&id===view.current?view.returnTo:next);
-  }
-  function prompt(){
-   const box=node('div','','jprompt');
-   box.append(node('h2','How did it go?'),node('p',title(id)));
-   outcome.forEach((label,i)=>box.append(button(label,()=>advance(i+1),'score'+(i+1))));
-   box.append(button('← Back',()=>select(id)));
-   root.replaceChildren(box);
-   box.querySelector('button').focus();
-  }
   const top=node('div','','jrow jseason-heading');
   const reviewButton=student?button('← Student journeys',()=>report()):button('Review',()=>review(view));
-  top.append(node('h2',student||'My CodyNick journey'),reviewButton,node('strong',seasons[season]+' · Step '+(index%5+1)+' of 5'));
+  top.append(node('h2',student||'My CodyNick journey'),reviewButton,node('strong'));
   root.append(top);
   if(student){
    const [role,choice,level]=view.answers;
@@ -313,9 +286,14 @@ window.createJourney = function(dialog, browse) {
   });
   root.append(tabs);
   const trail=node('div','','jmap');
+  let openButton;
   trail.dataset.season=seasons[season];
   items.forEach((k,i)=>{
-   const stop=button('',()=>select(k));
+   const stop=button('',()=>preview(k));
+   if(!student){
+    stop.title='Double-click to open in the editor';
+    stop.ondblclick=()=>openButton.click();
+   }
    const image=node('span','','jicon');
    const position=chapters[0].indexOf(k);
    const extra=chapters.slice(1).flat().indexOf(k);
@@ -332,47 +310,86 @@ window.createJourney = function(dialog, browse) {
     image.style.backgroundImage='url('+(catalog[k].preview||'example-previews/'+k+'.webp')+')';
    }
    const status=view.scores[k]||0;
-   if(k===id)stop.setAttribute('aria-current','step');
    stop.append(image,node('strong',title(k)),node('small',labels[status],'score'+status));
-   stop.setAttribute('aria-pressed',String(k===id));
    trail.append(stop);
   });
   root.append(trail);
-  const row=node('div','','jpanel');
-  const task=node('div');
-  const challenge=aliases[id]?.[1]||catalog[id].help.split(/(?<=[.!?])\s/).slice(0,2).join(' ');
-  task.append(node('h3',title(id)),node('p',challenge));
-  if(!student){
-   const previous=button('← Previous',()=>select(steps[index-1]));
-   previous.disabled=index===0;
-   const start=button(started?'Restart':view.scores[id]&&view.scores[id]!==4?'Try again':'Start →',async()=>{
-    busy=true;
-    try{
-     if(!await window.CodyProjectFiles.loadExample(id))return;
-     active.hidden=false;
-     active.textContent='Journey · '+title(id)+' · How did it go?';
-     const revisiting=view.scores[id]||index<steps.indexOf(view.current);
-     let returnTo=view.returnTo||null;
-     if(id===returnTo||(!revisiting&&id!==view.current))returnTo=null;
-     else if(id!==view.current&&revisiting&&!returnTo)returnTo=view.current;
-     await save({...view,current:id,returnTo,pending:[...new Set([...pending,id])]});
-    }finally{busy=false;}
-   },'primary');
-   task.append(previous,start,button(last?'Review journey':'Next →',()=>started?prompt():advance()));
-   if(!started&&!view.scores[id])task.append(button('Skip',()=>advance(4)));
+  // Keep the clicked icon mounted so the browser can deliver the double-click.
+  const panel=node('div');
+  root.append(panel);
+  preview(id);
+  function preview(id){
+   const index=steps.indexOf(id);
+   top.lastChild.textContent=seasons[season]+' · Step '+(index%5+1)+' of 5';
+   items.forEach((key,i)=>{
+    const stop=trail.children[i];
+    stop.setAttribute('aria-pressed',String(key===id));
+    if(key===id)stop.setAttribute('aria-current','step');
+    else stop.removeAttribute('aria-current');
+   });
+   const started=pending.includes(id);
+   const last=index===steps.length-1;
+   const outcome=['I did it myself','I had help','Still practicing','Skip for now'];
+   async function advance(score){
+    const scores=score?{...view.scores,[id]:score}:view.scores;
+    const next=steps[index+1];
+    const changes={...view,scores};
+    if(score)changes.pending=pending.filter(k=>k!==id);
+    // Moving around the map is independent of the account's resume point.
+    if(id===view.current&&score){
+     const reviewTarget=steps.find(k=>scores[k]===3)||steps.find(k=>!scores[k]||scores[k]===4);
+     changes.current=view.returnTo||next||reviewTarget||id;
+     changes.returnTo=null;
+    }
+    if(score)await save(changes);
+    if(score&&id===view.current)active.hidden=true;
+    if(last||(score&&steps.every(k=>finished(scores[k]))))review(changes);
+    else map(changes,'',score&&view.returnTo&&id===view.current?view.returnTo:next);
+   }
+   function prompt(){
+    const box=node('div','','jprompt');
+    box.append(node('h2','How did it go?'),node('p',title(id)));
+    outcome.forEach((label,i)=>box.append(button(label,()=>advance(i+1),'score'+(i+1))));
+    box.append(button('← Back',()=>select(id)));
+    root.replaceChildren(box);
+    box.querySelector('button').focus();
+   }
+   const row=node('div','','jpanel');
+   const task=node('div');
+   const challenge=aliases[id]?.[1]||catalog[id].help.split(/(?<=[.!?])\s/).slice(0,2).join(' ');
+   task.append(node('h3',title(id)),node('p',challenge));
+   if(!student){
+    const previous=button('← Previous',()=>select(steps[index-1]));
+    previous.disabled=index===0;
+    openButton=button('Open in editor →',async()=>{
+     busy=true;
+     try{
+      if(!await window.CodyProjectFiles.loadExample(id))return;
+      active.hidden=false;
+      active.textContent='Journey · '+title(id)+' · How did it go?';
+      const revisiting=view.scores[id]||index<steps.indexOf(view.current);
+      let returnTo=view.returnTo||null;
+      if(id===returnTo||(!revisiting&&id!==view.current))returnTo=null;
+      else if(id!==view.current&&revisiting&&!returnTo)returnTo=view.current;
+      await save({...view,current:id,returnTo,pending:[...new Set([...pending,id])]});
+     }finally{busy=false;}
+    },'primary');
+    task.append(previous,openButton,button(last?'Review journey':'Next →',()=>started?prompt():advance()));
+    if(!started&&!view.scores[id])task.append(button('Skip',()=>advance(4)));
+   }
+   row.append(task);
+   const feedback=node('div','','jfeedback');
+   if(student||!started){
+    feedback.append(node('strong',student?'Self-assessment':'How did it go?'));
+    feedback.append(node('span',labels[view.scores[id]||0]));
+    if(!student&&view.scores[id])feedback.append(button('Change answer',prompt));
+    else if(!student)feedback.append(node('small','Open the project to give feedback.'));
+   }else{
+    feedback.append(node('strong','How did it go?'));
+    outcome.forEach((label,i)=>feedback.append(button(label,()=>advance(i+1))));
+   }
+   row.append(feedback);panel.replaceChildren(row);
   }
-  row.append(task);
-  const feedback=node('div','','jfeedback');
-  if(student||!started){
-   feedback.append(node('strong',student?'Self-assessment':'How did it go?'));
-   feedback.append(node('span',labels[view.scores[id]||0]));
-   if(!student&&view.scores[id])feedback.append(button('Change answer',prompt));
-   else if(!student)feedback.append(node('small','Start the project to give feedback.'));
-  }else{
-   feedback.append(node('strong','How did it go?'));
-   outcome.forEach((label,i)=>feedback.append(button(label,()=>advance(i+1))));
-  }
-  row.append(feedback);root.append(row);
  }
  function settings(){
   head();
