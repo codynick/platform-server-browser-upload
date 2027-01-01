@@ -8,6 +8,7 @@
 #journey button:hover,#journey button:focus-visible,#journey button[aria-pressed=true]{outline:3px solid #04bfea;outline-offset:-3px}
 #journey .jrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:8px 0}
 #journey .jrow:first-child{justify-content:flex-end;border-bottom:1px solid #dae1ec;margin:0 0 12px;padding-bottom:10px}
+#journey .jrow .jnav{border:1px solid #d6c6ef;color:#3a0099;background:#f4efff;font-weight:700;padding:7px 13px;border-radius:10px}
 #journey .jx{font-size:25px;color:#102344;padding:3px 12px}
 #journey .jchoices{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
 #journey .jchoices.three{grid-template-columns:repeat(3,1fr)}

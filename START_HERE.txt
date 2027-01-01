@@ -1,3 +1,8 @@
+### 3.21.1-ai.112 - Journey navigation
+
+- Added Back to Examples to the journey header so learners can return to the opening choices without closing the dialog or changing their saved progress.
+- Added Change journey to the opening Examples window for signed-in learners with a saved journey.
+
 ### 3.21.1-ai.111 - Journey feedback button contrast
 
 - Gave the floating “How did it go?” button a solid purple background and bold white text across editor themes.

@@ -69,6 +69,7 @@ window.createJourney = function(dialog, browse) {
  function head(){
   root.replaceChildren();
   const bar=node('div','','jrow');
+  bar.append(button('← Back to Examples',()=>showChoices(true),'jnav'));
   if(state){
    bar.append(button('Change journey',settings));
    if(state.routeVersion!==106)bar.append(button('Try expanded journey',async()=>{
@@ -100,6 +101,7 @@ window.createJourney = function(dialog, browse) {
   const header=node('div','','jrow');
   const close=button('×',()=>dialog.close(),'jx');
   close.setAttribute('aria-label','Close');
+  if(signedIn&&state)header.append(button('Change journey',settings,'jnav'));
   header.append(close);
   const choices=node('div','','guest-choices');
   function card(art,name,description,action,handler){
