@@ -1,3 +1,7 @@
+### 3.21.1-ai.111 - Journey feedback button contrast
+
+- Gave the floating “How did it go?” button a solid purple background and bold white text across editor themes.
+
 ### 3.21.1-ai.110 - Open journey projects in the editor
 
 - Click a journey icon to preview the project or double-click to open it in the editor. The Open in editor button provides the same action for touch and keyboard users.

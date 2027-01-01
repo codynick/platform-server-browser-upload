@@ -28,10 +28,16 @@
 #journey .jmap .score3,#journey .jmap .score4{background:#ffedb8}
 #journey .jpanel{margin:14px 0;background:#e0f4ff;display:grid;grid-template-columns:1fr 30%;gap:15px;padding:19px;border-radius:18px}
 #journey .jpanel button{margin:3px;border:1px solid #b8cbe1}
-#journey .jpanel .primary,.journey-return{background:#075cec;color:white}
+#journey .jpanel .primary{background:#075cec;color:white}
 #journey .jfeedback{display:grid;text-align:center}
 #journey input,#journey select{max-width:100%;padding:10px}
-.journey-return:not([hidden]){position:fixed;right:12px;bottom:12px;z-index:500;max-width:70vw}
+/* Keep the floating feedback action legible over every editor surface and theme. */
+html body > button.journey-return:not([hidden]){
+ position:fixed;right:12px;bottom:12px;z-index:500;max-width:70vw;
+ background:#3a0099!important;color:#fff!important;font-weight:700!important;
+ box-shadow:0 2px 8px #26006140;
+}
+html body > button.journey-return:focus-visible{outline:3px solid #9464db;outline-offset:2px}
 @media(max-width:730px){
  #journey .jchoices,#journey .jchoices.three,#journey .jpanel{grid-template-columns:1fr}
  #journey .three button,#journey .jmap button{flex-direction:row}

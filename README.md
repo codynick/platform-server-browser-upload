@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.110
+# CodyNick Portal 3.21.1-ai.111
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -404,6 +404,10 @@ self-assessments. Choosing **I’m a teacher** during setup only
 personalizes the journey.
 
 ## Revision history
+
+### 3.21.1-ai.111 - Journey feedback button contrast
+
+- Gave the floating “How did it go?” button a solid purple background and bold white text across editor themes.
 
 ### 3.21.1-ai.110 - Open journey projects in the editor
 
