@@ -1411,5 +1411,92 @@
     "category": "Learning projects",
     "ai": false,
     "preview": "example-previews/learn-51.svg"
+  },
+  "demo-flow-test": {
+    "title": "Flow Meter Test",
+    "hardware": false,
+    "simulation": [
+      "flow"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/demo-flow-test.codynick",
+    "demo": true,
+    "demoOrder": 92,
+    "category": "Water",
+    "help": "No physical gadgets required. Run, then click the blue tap in Simulation. The gauge shows litres per minute, the volume counts up and the graph draws the flow. Use the pipe’s gear to change the tap. Reset volume starts the count again; the tank keeps its water. Press Stop to finish."
+  },
+  "demo-flow-bottle": {
+    "title": "Fill the Bottle",
+    "hardware": false,
+    "simulation": [
+      "flow"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/demo-flow-bottle.codynick",
+    "demo": true,
+    "demoOrder": 93,
+    "category": "Water",
+    "help": "No physical gadgets required. Choose the bottle size in Dashboard, then click the tap in Simulation. Turn the tap off when the Full light comes on. How close did you get? For a new bottle, press New bottle and empty the tank with its gear. Press Stop to finish."
+  },
+  "demo-flow-bill": {
+    "title": "Water Bill",
+    "hardware": false,
+    "simulation": [
+      "flow"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/demo-flow-bill.codynick",
+    "demo": true,
+    "demoOrder": 94,
+    "category": "Water",
+    "help": "No physical gadgets required. Set a price for one litre in Dashboard, then click the tap in Simulation. Cost is litres used times the price. Compare a fast tap with a slow one using the pipe’s gear. New bill starts again at zero. Press Stop to finish."
+  },
+  "demo-flow-filler": {
+    "title": "Automatic Tank Filler",
+    "hardware": false,
+    "simulation": [
+      "flow",
+      "relay"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/demo-flow-filler.codynick",
+    "demo": true,
+    "demoOrder": 95,
+    "category": "Water",
+    "help": "No physical gadgets required. The tap is already open, but the water valve is closed. Choose a target and press Start in Dashboard. Relay Port 1 opens the valve and closes it when the Flow Meter has counted enough water. Stop filling closes it early. Empty the tank with its gear before filling again. Press Stop to finish."
+  },
+  "demo-flow-budget": {
+    "title": "Daily Water Budget",
+    "hardware": false,
+    "simulation": [
+      "flow",
+      "relay"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/demo-flow-budget.codynick",
+    "demo": true,
+    "demoOrder": 96,
+    "category": "Water",
+    "help": "No physical gadgets required. Choose a daily limit in Dashboard, then use the tap in Simulation. When the limit is used up, Relay Port 1 closes the valve and the water stops even though the tap is open. New day gives you the full amount again. Press Stop to finish."
+  },
+  "demo-flow-leak": {
+    "title": "Leak Detective",
+    "hardware": false,
+    "simulation": [
+      "flow",
+      "relay"
+    ],
+    "stage": false,
+    "dashboard": true,
+    "archive": "examples/demo-flow-leak.codynick",
+    "demo": true,
+    "demoOrder": 97,
+    "category": "Water",
+    "help": "No physical gadgets required. The tap is off, but the pipe has a small leak. A small flow that lasts longer than the waiting time is a leak: Relay Port 1 closes the valve and the light comes on. Mend the leak with the pipe’s gear, press Check again, then turn the tap on and off to see normal use. Press Stop to finish."
   }
 }

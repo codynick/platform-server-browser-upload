@@ -8,6 +8,7 @@
  function change(fn){store.update(s=>{const w=world(s);fn(w,s);s.scene.illumination=M.clean(w);M.advance(s.scene);});refresh();}
  function move(id,x,y){change(w=>{const a=w.flashlights.find(v=>v.id===id);if(a){a.x=Math.max(0,Math.min(1400,x));a.y=Math.max(0,Math.min(1500,y));}});}
  function fitAll(){
+  if(window.CodyWaterAssets?.active())return window.CodyWaterAssets.fit();
   const s=store.read(),bounds={left:Infinity,top:Infinity,right:0,bottom:0};
   const add=(x,y,width,height)=>{bounds.left=Math.min(bounds.left,x);bounds.top=Math.min(bounds.top,y);bounds.right=Math.max(bounds.right,x+width);bounds.bottom=Math.max(bounds.bottom,y+height);};
   for(const [kind,p]of Object.entries(s.scene.gadgets)){const n=el('gadget-'+kind);if(n)add(p.x,p.y,n.offsetWidth,n.offsetHeight);}

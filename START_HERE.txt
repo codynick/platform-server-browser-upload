@@ -1,3 +1,11 @@
+### 3.21.1-ai.114 - Flow Meter in the simulator
+
+- Added the Flow Meter (I2C ID 65) to the simulator. Set the flow with its slider, or drag its sensor onto a water pipe to measure the water there. The card shows litres per minute and litres since the last reset.
+- Added three water assets: a pipe with a tap, an adjustable flow, an optional leak and a 10× speed; a valve opened by Relay Port 1 or 2; and a 10-litre tank that can overflow and be emptied.
+- Added Flow Meter blocks for water flow rate, water volume and reset, with matching Python: `flow.rate()`, `flow.total()` and `flow.reset()`.
+- Added six water examples in Blocks and Python with dashboards: Flow Meter Test, Fill the Bottle, Water Bill, Automatic Tank Filler, Daily Water Budget and Leak Detective.
+- The Flow Meter works in Simulation only in this release. With a Hardware target, its blocks stop with a message that the next CodyPi update is needed. CodyPi is unchanged, and no physical Flow Meter has been tested with the platform.
+
 ### 3.21.1-ai.113 - Share example links
 
 - Copy a link from a catalog card or the selected journey project. Links open the original example in the editor on the current site. A checkmark and message confirm copying, with manual copying available when clipboard access is unavailable.

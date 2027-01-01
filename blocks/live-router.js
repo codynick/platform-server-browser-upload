@@ -1,9 +1,11 @@
 'use strict';
+// Simulation only until the matching CodyPi firmware is released.
+const FLOW_HARDWARE='The Flow Meter works in Simulation for now. Real hardware needs the next CodyPi update. Set the target to Simulation.';
 class LiveRouter {
  constructor(hardware,store){this.hardware=hardware;this.t=hardware.t;this.store=store;this.token=null;this.runs=new WeakMap();this.fallbackRun={warned:new Set(),states:new Map()};}
  wait(ms,signal){return this.hardware.wait(ms,signal);}
  device(v,kind){if(typeof v==='string')v=v.replace(/^'|'$/g,'');return this.hardware.device(v,kind);}
- required(type,a,strict=true){if(type==='cn_log')return null;if(type.startsWith('cn_trim_'))return 'trimbar';if(type.startsWith('cn_relay_'))return 'relay';if(type.startsWith('cn_df_'))return 'dfplayer';if(type.startsWith('cn_rgb_')||type.startsWith('cn_sound_'))return 'cjp';if(type.startsWith('cn_led_'))return 'matrix';if(type.startsWith('cn_joystick_')){const id=this.device(a.device,'joy');if(strict&&![0,5].includes(id))throw Error('Simulation supports joystick 0 (Standalone) or 5 (CJP).');return id===5?'cjp':'joystick';}if(type.startsWith('cn_seven_'))return this.device(a.device,'seven')===2?'ultraseg':'seven';return {cn_air_temperature:'air',cn_air_humidity:'air',cn_light_read:'light',cn_temperature_read:'temperature',cn_soil_read:'soil',cn_motion_detect:'motion',cn_rfid_readuid:'rfid',cn_ultrasonic_read:this.device(a.device,'ultra')===1?'ultraseg':'ultrasonic'}[type];}
+ required(type,a,strict=true){if(type==='cn_log')return null;if(type.startsWith('cn_trim_'))return 'trimbar';if(type.startsWith('cn_relay_'))return 'relay';if(type.startsWith('cn_flow_'))return 'flow';if(type.startsWith('cn_df_'))return 'dfplayer';if(type.startsWith('cn_rgb_')||type.startsWith('cn_sound_'))return 'cjp';if(type.startsWith('cn_led_'))return 'matrix';if(type.startsWith('cn_joystick_')){const id=this.device(a.device,'joy');if(strict&&![0,5].includes(id))throw Error('Simulation supports joystick 0 (Standalone) or 5 (CJP).');return id===5?'cjp':'joystick';}if(type.startsWith('cn_seven_'))return this.device(a.device,'seven')===2?'ultraseg':'seven';return {cn_air_temperature:'air',cn_air_humidity:'air',cn_light_read:'light',cn_temperature_read:'temperature',cn_soil_read:'soil',cn_motion_detect:'motion',cn_rfid_readuid:'rfid',cn_ultrasonic_read:this.device(a.device,'ultra')===1?'ultraseg':'ultrasonic'}[type];}
  prepareScene(operations){
   if(!operations.some(op=>op.type!=='cn_log'&&op.type!=='cn_hardware_status'))return;
   const needed=new Set(['cjp']);
@@ -20,7 +22,7 @@ class LiveRouter {
    const gadgets={};
    for(const kind of needed)if(previous[kind])gadgets[kind]=previous[kind];
    // Place new boards beside the retained ones, without moving their controls.
-   const size=kind=>kind==='cjp'?[390,480]:kind==='relay'?[280,400]:[350,440];
+   const size=kind=>kind==='cjp'?[390,480]:kind==='relay'?[280,400]:kind==='flow'?[520,440]:[350,440];
    for(const kind of needed){
     if(gadgets[kind])continue;
     let position;
@@ -40,16 +42,18 @@ class LiveRouter {
     gadgets[kind]=position;
    }
    if(!gadgets.relay||!previous.relay)scene.relay=0;
+   if(!gadgets.flow||!previous.flow)scene.water.volume=0;
    scene.gadgets=gadgets;
   });
  }
- check(type,a,target){if(type==='cn_log'||type==='cn_hardware_status')return;if(target==='HARDWARE'){if(!this.t.connected)throw Error('CJP disconnected. Connect CJP before running hardware code.');return;}if(target!=='SIMULATION')throw Error('Unknown block target: '+target);const gadget=this.required(type,a);if(!gadget)throw Error('No simulator implementation for '+type);if(!this.store.read().scene.gadgets[gadget])throw Error('Add '+gadget+' to the simulation space before Run.');}
+ check(type,a,target){if(type==='cn_log'||type==='cn_hardware_status')return;if(target==='HARDWARE'){if(type.startsWith('cn_flow_'))throw Error(FLOW_HARDWARE);if(!this.t.connected)throw Error('CJP disconnected. Connect CJP before running hardware code.');return;}if(target!=='SIMULATION')throw Error('Unknown block target: '+target);const gadget=this.required(type,a);if(!gadget)throw Error('No simulator implementation for '+type);if(!this.store.read().scene.gadgets[gadget])throw Error('Add '+(gadget==='flow'?'Flow Meter':gadget)+' to the simulation space before Run.');}
  runState(signal){if(!signal)return this.fallbackRun;let state=this.runs.get(signal);if(!state){state={warned:new Set(),states:new Map()};this.runs.set(signal,state);}return state;}
  status(device,signal){if(!this.t.connected)return 'CJP disconnected';if(device==='cjp')return 'Connected';return this.runState(signal).states.get(device)?.message||'Not tested';}
  fallback(type){return /motion|position|click|busy|df_wait/.test(type)?false:/rfid|states/.test(type)?'':0;}
  async startupCheck(operations,signal){
  const state=this.runState(signal);if(state.startupDone)return;signal?.throwIfAborted();
  const ops=operations.filter(o=>o.target==='HARDWARE'&&o.type!=='cn_log');
+ if(ops.some(o=>o.type.startsWith('cn_flow_')))throw Error(FLOW_HARDWARE);
  if(ops.length&&!this.t.connected)throw Error('CJP disconnected. Connect CJP before running hardware code.');
  const seen=new Set(),missing=[];
  for(const op of ops){
@@ -65,6 +69,7 @@ class LiveRouter {
  }
  async call(type,a,signal,target='HARDWARE'){
  signal?.throwIfAborted();
+ if(target==='HARDWARE'&&type.startsWith('cn_flow_'))throw Error(FLOW_HARDWARE);
  if(target==='HARDWARE'&&type!=='cn_log'&&!this.t.connected)throw Error('CJP disconnected. Connect CJP before running hardware code.');
  if(type==='cn_hardware_status')return target==='SIMULATION'?'Simulation':this.status(a.device,signal);
  if(target!=='HARDWARE'||type==='cn_log')return this.callInner(type,a,signal,target);
@@ -107,6 +112,12 @@ class LiveRouter {
    s.scene.relay=a.state?s.scene.relay|bit:s.scene.relay&~bit;
   });
   return;
+ }
+ if(type.startsWith('cn_flow_')){
+  if(type==='cn_flow_reset'){this.store.update(s=>{s.scene.water.volume=0;});return;}
+  const water=this.store.read().scene.water;
+  // The gadget reports whole millilitres and millilitres per minute.
+  return Math.floor((type==='cn_flow_rate'?water.rate:water.volume)*1000+1e-6)/1000;
  }
  if(type.startsWith('cn_trim_')){
  const state=this.store.read().scene.trimbar;

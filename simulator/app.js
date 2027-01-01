@@ -23,6 +23,7 @@ const relayFace=`<div class="relay-face">
 </div>`;
 const newGadgets={
   relay:{title:'Relay',body:relayFace},
+  flow:{title:'Flow Meter',body:`<div class="photo-device flow-device"><img class="flow-photo" src="/simulator/flow-meter-box.png" alt="Flow Meter box"><div class="sensor-controls"><label for="flowValue">Flow rate (L/min)</label><input id="flowValue" type="number" min="0" max="30" step="0.1" value="0"><input id="flowSlider" type="range" min="0" max="30" step="0.1" value="0" aria-label="Simulated water flow rate"></div><div class="flow-row"><span>Water volume</span><output id="flowVolume">0.00 L</output></div><div class="flow-row"><label><input id="flowWorld" type="checkbox"> World sensing</label><button id="flowReturn" type="button">Return sensor</button></div><output id="flowState"></output></div>`},
  trimbar:{title:"Trim Bar",body:"<div style=\"width:245px;display:grid;gap:4px\"><div style=\"position:relative;aspect-ratio:3/4;overflow:hidden\"><img alt=\"Trim Bar\" src=\"/simulator/trimbar-cutout.png?v=ai.75\" style=\"display:block;width:100%;height:100%;object-fit:fill\"><div id=\"trimLEDs\" style=\"position:absolute;inset:0;pointer-events:none\"><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 41.989%,61.050% 41.298%,61.418% 44.199%,48.803% 44.268%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 40.055%,61.050% 39.019%,61.418% 40.746%,48.803% 41.713%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 37.707%,61.050% 36.740%,61.418% 38.467%,48.803% 39.503%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 35.428%,61.050% 34.461%,61.418% 36.188%,48.803% 37.224%);background:#ff2424;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 33.149%,61.050% 32.182%,61.418% 33.909%,48.803% 34.945%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 30.870%,61.050% 29.903%,61.418% 31.630%,48.803% 32.666%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 28.591%,61.050% 27.624%,61.418% 29.351%,48.803% 30.387%);background:#ff9900;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 26.312%,61.050% 25.345%,61.418% 27.072%,48.803% 28.108%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 24.033%,61.050% 23.066%,61.418% 24.793%,48.803% 25.829%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span><span aria-hidden=\"true\" style=\"position:absolute;inset:0;clip-path:polygon(48.803% 21.202%,61.050% 21.202%,61.418% 22.652%,48.803% 23.550%);background:#25e45c;opacity:0;mix-blend-mode:screen;pointer-events:none\"></span></div><div id=\"trimKnobFace\" style=\"position:absolute;left:43.9%;top:56.9%;width:22.1%;height:16.6%;border-radius:50%;background:url(/simulator/trimbar-cutout.png?v=ai.75) 56.36% 68.15% / 452.49% 602.41%;cursor:grab;touch-action:none\" role=\"slider\" tabindex=\"0\" aria-label=\"Trim Bar knob\" aria-valuemin=\"0\" aria-valuemax=\"1023\" aria-valuenow=\"512\"></div></div><output id=\"trimValue\">512</output><output id=\"trimBuzzer\">Buzzer OFF</output></div>"},
   dfplayer:{title:'Sound Player (DFPlayer)',body:"<div class=\"photo-device df-device\"><img src=\"/simulator/dfplayer/player.png?v=3.21.1-ai.83-r2\" alt=\"Sound Player\" draggable=\"false\"><strong id=\"dfTitle\">No recording selected</strong><p id=\"dfStatus\" role=\"status\">Stopped</p><progress id=\"dfProgress\" max=\"100\" value=\"0\" aria-label=\"Playback progress\"></progress><div class=\"df-controls\"><label>Volume (%) <input id=\"dfVolume\" type=\"number\" min=\"0\" max=\"100\" value=\"50\"></label><label><input id=\"dfMuted\" type=\"checkbox\"> Mute</label></div><p id=\"dfError\" role=\"alert\"></p></div>"},
   air:{title:'Air Temp/Hum',body:"<div class=\"photo-device air-device\"><img src=\"/simulator/air-th-probe.png?v=3.21.1-ai.28\" alt=\"Air Temp/Hum probe\"><div class=\"sensor-controls\"><label for=\"airTemperatureValue\">Air temperature (\u00b0C)</label><input id=\"airTemperatureValue\" type=\"number\" min=\"-55\" max=\"125\" step=\"0.1\" value=\"22\"><meter id=\"airTemperatureMeter\" min=\"-55\" max=\"125\" value=\"22\" aria-label=\"Measured air temperature\"></meter><label for=\"airHumidityValue\">Air humidity (%)</label><input id=\"airHumidityValue\" type=\"number\" min=\"0\" max=\"100\" step=\"0.1\" value=\"50\"><progress id=\"airHumidityMeter\" max=\"100\" value=\"50\" aria-label=\"Measured air humidity\"></progress></div></div>"},
@@ -52,6 +53,13 @@ if(!document.querySelector('[data-add="relay"]')){
  button.innerHTML='<span class="relay-icon"><img src="/simulator/relay-id81.png" alt=""></span><span>Relay</span>';
  document.querySelector('#gadgetPicker .toolbox').append(button);
 }
+if(!document.querySelector('[data-add="flow"]')){
+ const button=document.createElement('button');
+ button.className='tool';
+ button.dataset.add='flow';
+ button.innerHTML='<img class="flow-icon" src="/simulator/flow-meter-box.png" alt=""><span>Flow Meter</span><b aria-hidden="true">+</b>';
+ document.querySelector('#gadgetPicker .toolbox').append(button);
+}
 const trimbarStyle=document.createElement('style');
 trimbarStyle.textContent='#gadget-trimbar.stage-item,#gadget-trimbar.stage-item.selected{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}#gadget-trimbar .gadget-header{background:transparent!important;border:0!important;box-shadow:none!important}';
 document.head.append(trimbarStyle);
@@ -68,7 +76,7 @@ for(const kind of ['ultrasonic','temperature','soil','dfplayer','air']){
  photo.before(frame);
  frame.append(photo);
 }
-for(const id of ['motion','rfid','ultraseg','joystick','wifi','ultrasonic','soil','temperature']){
+for(const id of ['motion','rfid','ultraseg','joystick','wifi','ultrasonic','soil','temperature','flow']){
   $('gadget-'+id).classList.add('face84');
 }
 
@@ -253,7 +261,7 @@ function releaseInputs(){resetStick();input('');if(scene?.gadgets.joystick)input
 window.addEventListener('blur',releaseInputs);
 document.addEventListener('visibilitychange', () => {if (document.hidden)releaseInputs();});
 const labels={cjp:'CodyJoy Pro',seven:'Seven-segment',temperature:'Temperature sensor',matrix:'LED matrix',...Object.fromEntries(Object.entries(newGadgets).map(([key,value])=>[key,value.title]))};
-const defaults={relay:{x:456,y:64},trimbar:{x:460,y:100},dfplayer:{x:440,y:60},air:{x:800,y:400},light:{x:1040,y:480},motion:{x:400,y:640},rfid:{x:700,y:640},ultraseg:{x:700,y:40},seven:{x:440,y:40},temperature:{x:440,y:360},matrix:{x:760,y:360},joystick:{x:40,y:640},ultrasonic:{x:400,y:720},soil:{x:740,y:720},wifi:{x:1050,y:760}};
+const defaults={relay:{x:456,y:64},flow:{x:440,y:40},trimbar:{x:460,y:100},dfplayer:{x:440,y:60},air:{x:800,y:400},light:{x:1040,y:480},motion:{x:400,y:640},rfid:{x:700,y:640},ultraseg:{x:700,y:40},seven:{x:440,y:40},temperature:{x:440,y:360},matrix:{x:760,y:360},joystick:{x:40,y:640},ultrasonic:{x:400,y:720},soil:{x:740,y:720},wifi:{x:1050,y:760}};
 let scene=null, selected='cjp', dragging=null, pending=0, pythonConnected=false, z=1, temperatureTimer, stageZoom=1, initialFit=false;
 let camera={scale:1,x:0,y:0},panning=null,viewTouched=false;
 const viewport=$('stageViewport'),V=window.CodySimulatorViewport;
@@ -329,7 +337,14 @@ function place(kind,x,y) {
 }
 async function addGadget(kind,pos) {
   if(!scene||scene.gadgets[kind]||pythonConnected) return;
-  place(kind,(pos||defaults[kind]).x,(pos||defaults[kind]).y); select(kind); await saveScene();
+  const start={...(pos||defaults[kind])};
+  // The Flow Meter is wide and has a cable, so gadgets added beside it start in free space.
+  if(!pos&&(kind==='flow'||scene.gadgets.flow)){
+   const own=$('gadget-'+kind);own.hidden=false;const wide=k=>$('gadget-'+k).offsetWidth+(k==='flow'?200:0);
+   const blocked=k=>{const g=scene.gadgets[k],el=$('gadget-'+k);return g&&el&&start.x<g.x+wide(k)+20&&g.x<start.x+wide(kind)+20&&start.y<g.y+el.offsetHeight+20&&g.y<start.y+own.offsetHeight+20;};
+   for(let i=0;i<20;i++){const hit=Object.keys(scene.gadgets).find(blocked);if(!hit)break;start.x=scene.gadgets[hit].x+wide(hit)+24;}
+  }
+  place(kind,start.x,start.y); select(kind); await saveScene();
   renderScene(scene);
   $('gadgetPicker').close();
   fitStage();
@@ -501,7 +516,7 @@ poll();
 
 // Load the light asset UI on customized/older simulator HTML as well.
 if(!document.getElementById('lightWorldStyles')){const link=document.createElement('link');link.id='lightWorldStyles';link.rel='stylesheet';link.href='/simulator/light-world.css?v=3.21.1-ai.26';document.head.append(link);}
-if(!document.getElementById('lightWorldScript')){const script=document.createElement('script');script.id='lightWorldScript';script.src='/simulator/light-world.js?v=3.21.1-ai.28';document.head.append(script);}
+if(!document.getElementById('lightWorldScript')){const script=document.createElement('script');script.id='lightWorldScript';script.src='/simulator/light-world.js?v=3.21.1-ai.114';document.head.append(script);}
 
 if(!document.getElementById("airWorldStyles")){const e=document.createElement("link");e.id="airWorldStyles";e.rel="stylesheet";e.href="/simulator/air-world.css?v=3.21.1-ai.28";document.head.append(e);}
 if(!document.getElementById("airWorldScript")){const e=document.createElement("script");e.id="airWorldScript";e.src="/simulator/air-world.js?v=3.21.1-ai.28";document.head.append(e);}

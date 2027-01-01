@@ -28,10 +28,10 @@ const SpriteModel=require(path.join(root,'sprite-model.js'));
   try{await r.run(ws);}catch(error){if(error.message!=='Stopped')throw Error(id+': '+error.stack);}finally{ws.dispose();}
   count++;
  }
- assert.equal(count,51);assert.equal(Object.values(catalog).filter(e=>!e.mergedInto).length,105);
+ assert.equal(count,51);assert.equal(Object.values(catalog).filter(e=>!e.mergedInto).length,111);
  const c={window:{}};vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(root,'journey-routes.js'),'utf8'),c);
  for(const [key,route]of Object.entries(c.window.CodyJourneyRoutes)){assert.equal(route.length,20,key);assert.equal(new Set(route).size,20,key);for(const id of route)assert(catalog[id]&&!catalog[id].mergedInto,id);}
- console.log('PASS 51 archives decoded, all Blocks retained and executed with real Blockly/runtime; 10 valid 20-stop routes; 105 visible entries. AI models and device transport mocked.');
+ console.log('PASS 51 archives decoded, all Blocks retained and executed with real Blockly/runtime; 10 valid 20-stop routes; 111 visible entries. AI models and device transport mocked.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
 `;
 // Isolated module avoids duplicating the maintained harness.

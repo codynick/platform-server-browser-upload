@@ -165,6 +165,24 @@ class _Relay:
         return await _call(self.target, 'cn_relay_led', color=color.lower(), state=state)
 
 
+class _Flow:
+    """Flow Meter. Simulation only until the matching CodyPi update."""
+    def __init__(self, target):
+        self.target = target
+
+    async def rate(self):
+        """Water flow rate in litres per minute."""
+        return await _call(self.target, 'cn_flow_rate')
+
+    async def total(self):
+        """Litres measured since the last reset."""
+        return await _call(self.target, 'cn_flow_total')
+
+    async def reset(self):
+        """Set the measured volume to zero."""
+        return await _call(self.target, 'cn_flow_reset')
+
+
 class _TrimBar:
     def __init__(self, target):
         self.target = target
@@ -193,6 +211,7 @@ class _Target:
         self.target = target
         self.trimbar = _TrimBar(target)
         self.relay = _Relay(target)
+        self.flow = _Flow(target)
         self.dfplayer = _DFPlayer(target)
         self.air = _Air(target)
         self.light = _Sensor(target, 'cn_light_read')
@@ -433,7 +452,7 @@ async def _preflight(source):
         if isinstance(node, ast.Attribute): return path(node.value) + [node.attr]
         return []
     operations = []
-    mapping = {'trimbar':'cn_trim_raw','relay':'cn_relay_state','temperature':'cn_temperature_read', 'soil':'cn_soil_read', 'ultrasonic':'cn_ultrasonic_read', 'motion':'cn_motion_detect', 'light':'cn_light_read', 'air':'cn_air_temperature', 'dfplayer':'cn_df_busy', 'seven_segment':'cn_seven_segment_display', 'matrix':'cn_led_matrix_clear', 'led':'cn_rgb_matrix_clear', 'sound':'cn_sound_play_until_done', 'joystick':'cn_joystick_states', 'rfid':'cn_rfid_readuid'}
+    mapping = {'trimbar':'cn_trim_raw','relay':'cn_relay_state','flow':'cn_flow_rate','temperature':'cn_temperature_read', 'soil':'cn_soil_read', 'ultrasonic':'cn_ultrasonic_read', 'motion':'cn_motion_detect', 'light':'cn_light_read', 'air':'cn_air_temperature', 'dfplayer':'cn_df_busy', 'seven_segment':'cn_seven_segment_display', 'matrix':'cn_led_matrix_clear', 'led':'cn_rgb_matrix_clear', 'sound':'cn_sound_play_until_done', 'joystick':'cn_joystick_states', 'rfid':'cn_rfid_readuid'}
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call): continue
         parts = path(node.func)

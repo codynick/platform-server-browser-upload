@@ -130,24 +130,72 @@ window.CodySoilWorld={types,clean,moisture,surface,spout,contact,partial,landing
 const previous=window.CodyThermalWorld.advance;window.CodyThermalWorld.advance=(scene,now=Date.now())=>advance(previous(scene,now),now);
 })();
 
+// Classroom water model: mains, Flow Meter and relay valve, then a leak, the tap and a tank.
+(() => {
+ 'use strict';
+ const CAPACITY=10,LEAK=1.2,SNAP=36,CENTRE=80,OUTLET={x:1258,y:154},RANGE={sensor:[180,950],valve:[150,970]};
+ const n=(v,lo,hi,name)=>{if(typeof v!=='number'||!Number.isFinite(v)||v<lo||v>hi)throw Error('Invalid '+name);return v;};
+ const flag=(v,name)=>{if(typeof v!=='boolean')throw Error('Invalid '+name);return v;};
+ const defaults=()=>({enabled:false,manual:0,rate:0,volume:0,at:Date.now(),sensor:null,assets:[]});
+ function clean(w){
+  if(!w||!Array.isArray(w.assets)||w.assets.length>20)throw Error('Invalid water scene (maximum 20 assets)');
+  const ids=new Set();
+  return {enabled:flag(w.enabled,'water sensing switch'),manual:n(w.manual,0,30,'flow rate'),rate:n(w.rate,0,30,'measured flow rate'),volume:n(w.volume,0,1e9,'water volume'),at:n(w.at,0,1e15,'water timestamp'),
+   sensor:w.sensor==null?null:{x:n(w.sensor.x,0,2800,'flow sensor X'),y:n(w.sensor.y,0,1800,'flow sensor Y')},
+   assets:w.assets.map(a=>{
+    if(!a||typeof a.id!=='string'||!/^[a-zA-Z0-9_-]{1,80}$/.test(a.id)||ids.has(a.id))throw Error('Invalid or duplicate water asset');ids.add(a.id);
+    const out={id:a.id,kind:a.kind,x:n(a.x,0,2800,'water asset X'),y:n(a.y,0,1800,'water asset Y')};
+    if(a.kind==='pipe')return {...out,on:flag(a.on,'tap state'),flow:n(a.flow,0,30,'tap flow'),leak:flag(a.leak,'pipe leak'),speed:a.speed===10?10:1};
+    if(a.kind==='valve')return {...out,port:a.port===2?2:1};
+    if(a.kind==='tank')return {...out,level:n(a.level,0,CAPACITY,'tank level')};
+    throw Error('Invalid water asset');
+   })};
+ }
+ // Sensors and valves store their centre. They are fitted when that centre is on a pipe.
+ const pipeAt=(w,p,kind)=>p&&w.assets.findLast(a=>a.kind==='pipe'&&Math.abs(p.y-a.y-CENTRE)<=SNAP&&p.x-a.x>=RANGE[kind][0]&&p.x-a.x<=RANGE[kind][1])||null;
+ const valveOpen=(scene,v)=>!scene.gadgets.relay||!!(scene.relay&(1<<(v.port-1)));
+ const tankFor=(w,pipe)=>w.assets.findLast(a=>a.kind==='tank'&&pipe.x+OUTLET.x>a.x+14&&pipe.x+OUTLET.x<a.x+256&&pipe.y+OUTLET.y<a.y+215&&pipe.y+OUTLET.y>a.y-320)||null;
+ function flow(scene,pipe){
+  const valves=scene.water.assets.filter(a=>a.kind==='valve'&&pipeAt(scene.water,a,'valve')===pipe).sort((a,b)=>a.x-b.x);
+  const closed=valves.find(v=>!valveOpen(scene,v))||null;
+  const tap=!closed&&pipe.on?pipe.flow:0,leak=!closed&&pipe.leak?LEAK:0;
+  // The leak is after every meter and valve position, so the meter always sees it.
+  return {closed,tap,leak,total:Math.min(30,tap+leak)};
+ }
+ function advance(scene,now=Date.now()){
+  const w=scene.water=clean(scene.water||defaults());
+  // A closed or sleeping page must not add hours of water when it opens again.
+  const minutes=Math.min(120,Math.max(0,(now-w.at)/1000))/60;w.at=now;
+  for(const pipe of w.assets){if(pipe.kind!=='pipe')continue;const tank=tankFor(w,pipe);if(tank)tank.level=Math.min(CAPACITY,tank.level+flow(scene,pipe).tap*pipe.speed*minutes);}
+  if(!scene.gadgets.flow){w.rate=0;return scene;}
+  const pipe=w.enabled?pipeAt(w,w.sensor,'sensor'):null;
+  w.rate=w.enabled?(pipe?flow(scene,pipe).total:0):w.manual;
+  w.volume=Math.min(1e9,w.volume+w.rate*(pipe?pipe.speed:1)*minutes);
+  return scene;
+ }
+ window.CodyWaterWorld={CAPACITY,LEAK,SNAP,CENTRE,OUTLET,RANGE,defaults,clean,advance,pipeAt,tankFor,valveOpen,flow};
+})();
+
 'use strict';
 (()=>{
  if(window.CodyLiveStore)return;
  const key='codynick-live-state-v1';
- const defaults=()=>({scene:{gadgets:{cjp:{x:40,y:40}},temperature:21.1,distance:50,soil:50,light:50,airTemperature:22,airHumidity:50,dfplayer:{volume:50,muted:false},relay:0,trimbar:{raw:512,mask:0,buzzer:false},wifi_link:true,cloud_link:true,motion:false,rfid:'00000000',ultraDistance:50},leds:Array(16).fill('#000000'),matrix:{text:'',speed:1,pixels:Array(64).fill(0),mode:'pixels',revision:0},seven_segment:'',ultra_segment:'',seven_segment_text:false,ultra_segment_text:false,states:[],joystick_states:[],inputAt:0,joyAt:0,notes:[],sequence:0,widgets:{},run:null,wifi:{wifi:0,iot:0,ssid:'',slots:[]}});
+ const defaults=()=>({scene:{gadgets:{cjp:{x:40,y:40}},temperature:21.1,distance:50,soil:50,light:50,airTemperature:22,airHumidity:50,dfplayer:{volume:50,muted:false},relay:0,trimbar:{raw:512,mask:0,buzzer:false},wifi_link:true,cloud_link:true,motion:false,rfid:'00000000',ultraDistance:50,water:CodyWaterWorld.defaults()},leds:Array(16).fill('#000000'),matrix:{text:'',speed:1,pixels:Array(64).fill(0),mode:'pixels',revision:0},seven_segment:'',ultra_segment:'',seven_segment_text:false,ultra_segment_text:false,states:[],joystick_states:[],inputAt:0,joyAt:0,notes:[],sequence:0,widgets:{},run:null,wifi:{wifi:0,iot:0,ssid:'',slots:[]}});
  let memory=defaults();
  let updates;
  const changed=()=>window.dispatchEvent(new Event('codynick-live-change'));
  try{updates=new BroadcastChannel('codynick-live-updates-v1');updates.onmessage=()=>changed();}catch{}
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null)changed();});
 
- function read(){try{const s=JSON.parse(localStorage.getItem(key)||'null');if(s&&s.scene?.gadgets&&s.widgets){memory={...defaults(),...s,scene:{...defaults().scene,...s.scene}};}else{memory=defaults();}}catch{}const result=structuredClone(memory);CodyThermalWorld.advance(result.scene);CodyLightWorld.advance(result.scene);CodyAirWorld.advance(result.scene);for(const w of Object.values(result.widgets))if(w.type==='button'&&Date.now()-(w.inputAt||0)>1200){w.value=false;w.inputOwner='';}return result;}
+ function read(){try{const s=JSON.parse(localStorage.getItem(key)||'null');if(s&&s.scene?.gadgets&&s.widgets){memory={...defaults(),...s,scene:{...defaults().scene,...s.scene}};}else{memory=defaults();}}catch{}const result=structuredClone(memory);CodyThermalWorld.advance(result.scene);CodyLightWorld.advance(result.scene);CodyAirWorld.advance(result.scene);CodyWaterWorld.advance(result.scene);for(const w of Object.values(result.widgets))if(w.type==='button'&&Date.now()-(w.inputAt||0)>1200){w.value=false;w.inputOwner='';}return result;}
  function update(fn){const s=read();const result=fn(s);memory=s;localStorage.setItem(key,JSON.stringify(s));changed();updates?.postMessage('changed');return result;}
  const finite=(n,label)=>{n=Number(n);if(!Number.isFinite(n))throw Error(label+' must be a finite number');return n;};
- function scene(clean){const d=defaults().scene;const known=['cjp','seven','temperature','matrix','joystick','ultrasonic','soil','wifi','motion','rfid','ultraseg','light','air','dfplayer','trimbar','relay'];if(!clean?.gadgets||!clean.gadgets.cjp)throw Error('Simulation must contain CodyJoy Pro.');const out={...d,...clean,gadgets:{}};for(const [kind,p] of Object.entries(clean.gadgets)){if(!known.includes(kind))throw Error('Unsupported simulated gadget: '+kind);out.gadgets[kind]={x:Math.max(0,Math.min(1400,finite(p.x,'X'))),y:Math.max(0,Math.min(1500,finite(p.y,'Y')))};}for(const [n,lo,hi]of [['temperature',-55,125],['distance',0,400],['soil',0,100],['light',0,100],['airTemperature',-55,125],['airHumidity',0,100],['ultraDistance',2,400]]){out[n]=finite(out[n],n);if(out[n]<lo||out[n]>hi)throw Error('Invalid simulated '+n);}// Bits 0 and 1 are ports. Bits 2 through 4 are independent red, yellow and green LEDs.
+ function scene(clean){const d=defaults().scene;const known=['cjp','seven','temperature','matrix','joystick','ultrasonic','soil','wifi','motion','rfid','ultraseg','light','air','dfplayer','trimbar','relay','flow'];if(!clean?.gadgets||!clean.gadgets.cjp)throw Error('Simulation must contain CodyJoy Pro.');const out={...d,...clean,gadgets:{}};for(const [kind,p] of Object.entries(clean.gadgets)){if(!known.includes(kind))throw Error('Unsupported simulated gadget: '+kind);out.gadgets[kind]={x:Math.max(0,Math.min(1400,finite(p.x,'X'))),y:Math.max(0,Math.min(1500,finite(p.y,'Y')))};}for(const [n,lo,hi]of [['temperature',-55,125],['distance',0,400],['soil',0,100],['light',0,100],['airTemperature',-55,125],['airHumidity',0,100],['ultraDistance',2,400]]){out[n]=finite(out[n],n);if(out[n]<lo||out[n]>hi)throw Error('Invalid simulated '+n);}// Bits 0 and 1 are ports. Bits 2 through 4 are independent red, yellow and green LEDs.
  if(!out.gadgets.relay)out.relay=0;
  else if(!Number.isInteger(out.relay)||out.relay<0||out.relay>31)throw Error('Invalid relay outputs');
- if(clean.trimbar!=null){const t=clean.trimbar;if(!Number.isInteger(t.raw)||t.raw<0||t.raw>1023||!Number.isInteger(t.mask)||t.mask<0||t.mask>1023||typeof t.buzzer!=='boolean')throw Error('Invalid Trim Bar state');out.trimbar={raw:t.raw,mask:t.mask,buzzer:t.buzzer};}if(clean.dfplayer!=null){const c=clean.dfplayer;if(typeof c.volume!=='number'||!Number.isFinite(c.volume)||c.volume<0||c.volume>100||typeof c.muted!=='boolean')throw Error('Invalid DFPlayer settings');out.dfplayer={volume:c.volume,muted:c.muted};}if(clean.airWorld!=null)out.airWorld=CodyAirWorld.clean(clean.airWorld);else delete out.airWorld;if(clean.illumination!=null)out.illumination=CodyLightWorld.clean(clean.illumination);else delete out.illumination;if(clean.world!=null)out.world=CodyThermalWorld.clean(clean.world);else delete out.world;if(clean.garden!=null)out.garden=CodySoilWorld.clean(clean.garden);else delete out.garden;out.motion=!!out.motion;out.rfid=String(out.rfid).toUpperCase();if(!/^[0-9A-F]{8}$/.test(out.rfid))throw Error('RFID must have 8 hexadecimal characters');return out;}
+ if(clean.trimbar!=null){const t=clean.trimbar;if(!Number.isInteger(t.raw)||t.raw<0||t.raw>1023||!Number.isInteger(t.mask)||t.mask<0||t.mask>1023||typeof t.buzzer!=='boolean')throw Error('Invalid Trim Bar state');out.trimbar={raw:t.raw,mask:t.mask,buzzer:t.buzzer};}if(clean.dfplayer!=null){const c=clean.dfplayer;if(typeof c.volume!=='number'||!Number.isFinite(c.volume)||c.volume<0||c.volume>100||typeof c.muted!=='boolean')throw Error('Invalid DFPlayer settings');out.dfplayer={volume:c.volume,muted:c.muted};}// An unplugged meter loses its count. Saved scenes start counting from now.
+ out.water=CodyWaterWorld.clean({...d.water,...clean.water,at:Date.now()});if(!out.gadgets.flow){out.water.rate=0;out.water.volume=0;}
+ if(clean.airWorld!=null)out.airWorld=CodyAirWorld.clean(clean.airWorld);else delete out.airWorld;if(clean.illumination!=null)out.illumination=CodyLightWorld.clean(clean.illumination);else delete out.illumination;if(clean.world!=null)out.world=CodyThermalWorld.clean(clean.world);else delete out.world;if(clean.garden!=null)out.garden=CodySoilWorld.clean(clean.garden);else delete out.garden;out.motion=!!out.motion;out.rfid=String(out.rfid).toUpperCase();if(!/^[0-9A-F]{8}$/.test(out.rfid))throw Error('RFID must have 8 hexadecimal characters');return out;}
  function simState(){const s=read();const now=Date.now();return {...s,now:now/1000,connected:!!s.run&&now-s.run.at<3500,states:now-s.inputAt<1000?s.states:[],joystick_states:now-s.joyAt<1000?s.joystick_states:[],error:''};}
  function simCommand(c){return update(s=>{switch(c.action){case 'scene':{
  const next=scene(c.scene);

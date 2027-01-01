@@ -2,7 +2,7 @@
 (()=> {
  const width=640,height=360;
  const modes={auto:'Automatic',simulation:'Simulation',dashboard:'Dashboard',sprites:'Sprites',blocks:'Blocks',python:'Python',upload:'Upload image'};
- const files={cjp:'gadget.svg',seven:'seven-segment.svg',temperature:'sensor.png',matrix:'matrix.svg',air:'air-th-probe.png',light:'light-sensor-photo.png',ultrasonic:'ultrasonic.png',soil:'soil.png',trimbar:'trimbar-cutout.png',dfplayer:'dfplayer/player.png',relay:'relay-id81.png'};
+ const files={cjp:'gadget.svg',seven:'seven-segment.svg',temperature:'sensor.png',matrix:'matrix.svg',air:'air-th-probe.png',light:'light-sensor-photo.png',ultrasonic:'ultrasonic.png',soil:'soil.png',trimbar:'trimbar-cutout.png',dfplayer:'dfplayer/player.png',relay:'relay-id81.png',flow:'flow-meter-box.png'};
  const cells={ultraseg:[0,60],motion:[627,60],rfid:[0,445],joystick:[627,445],wifi:[0,835]};
  const cache=new Map();
  function image(src){
@@ -28,7 +28,7 @@
   const widgets=Object.entries(live.widgets).sort(([a],[b])=>(p.state.layout[a]?.y||0)-(p.state.layout[b]?.y||0)||(p.state.layout[a]?.x||0)-(p.state.layout[b]?.x||0));
   const gadgets=Object.keys(scene.gadgets).filter(k=>Object.hasOwn(files,k)||Object.hasOwn(cells,k));
   const useSprites=/sprite_|stage_|\.sprite\b/.test(types+' '+py)||sprite.backdrop&&sprite.backdrop!=='white'||sprite.appearance&&sprite.appearance!=='rocket'||sprite.x||sprite.y||sprite.speech;
-  const active=gadgets.length>1||live.leds?.some(c=>c!=='#000000')||/cn_(rgb|joystick|sound|relay|trim|ultrasonic|temperature|motion|rfid|air|soil|light|seven|led|df)_|\bsimulation\./.test(types+' '+py);
+  const active=gadgets.length>1||live.leds?.some(c=>c!=='#000000')||/cn_(rgb|joystick|sound|relay|flow|trim|ultrasonic|temperature|motion|rfid|air|soil|light|seven|led|df)_|\bsimulation\./.test(types+' '+py);
   const scores={simulation:active?4+Math.min(5,gadgets.length-1)+Number(!!scene.world?.assets?.length):0,
    dashboard:widgets.length?4+Math.min(5,widgets.length):0,
    sprites:useSprites&&sprite.visible!==false?5+Number(sprite.backdrop!=='white')+Math.min(3,(types.match(/sprite_/g)||[]).length):0};
