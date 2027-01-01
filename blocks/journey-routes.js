@@ -15,7 +15,12 @@ window.CodyJourneyRoutes={
     "learn-05",
     "demo-dfplayer-plant-sim",
     "learn-09",
-    "learn-10"
+    "learn-10",
+    "learn-11",
+    "learn-12",
+    "learn-15",
+    "learn-46",
+    "learn-47"
   ],
   "student1": [
     "stage-keyboard",
@@ -32,7 +37,12 @@ window.CodyJourneyRoutes={
     "learn-17",
     "dashboard-controls",
     "zone-02",
-    "learn-19"
+    "learn-19",
+    "learn-21",
+    "learn-22",
+    "learn-23",
+    "learn-48",
+    "learn-50"
   ],
   "student2": [
     "zone-08",
@@ -49,7 +59,12 @@ window.CodyJourneyRoutes={
     "demo-relay-fan-sim",
     "learn-25",
     "zone-10",
-    "learn-34"
+    "learn-34",
+    "learn-30",
+    "learn-32",
+    "learn-33",
+    "learn-50",
+    "learn-51"
   ],
   "student3": [
     "hello",
@@ -66,7 +81,12 @@ window.CodyJourneyRoutes={
     "learn-35",
     "ai-speech-transcription",
     "learn-36",
-    "ai-voice-question-answer"
+    "ai-voice-question-answer",
+    "learn-39",
+    "learn-40",
+    "learn-41",
+    "learn-44",
+    "learn-45"
   ],
   "teacher": [
     "zone-04",
@@ -83,7 +103,12 @@ window.CodyJourneyRoutes={
     "learn-18",
     "learn-43",
     "ai-image-workbench",
-    "learn-45"
+    "learn-45",
+    "learn-16",
+    "learn-31",
+    "learn-34",
+    "learn-47",
+    "learn-51"
   ],
   "family": [
     "zone-04",
@@ -100,7 +125,12 @@ window.CodyJourneyRoutes={
     "demo-dfplayer-basics-sim",
     "ai-text-to-speech",
     "learn-10",
-    "learn-47"
+    "learn-47",
+    "learn-07",
+    "learn-11",
+    "learn-14",
+    "learn-22",
+    "learn-51"
   ],
   "maker1": [
     "zone-08",
@@ -117,7 +147,12 @@ window.CodyJourneyRoutes={
     "learn-34",
     "demo-relay-fan-sim",
     "learn-33",
-    "learn-30"
+    "learn-30",
+    "learn-18",
+    "learn-21",
+    "learn-23",
+    "learn-27",
+    "learn-29"
   ],
   "maker0": [
     "stage-keyboard",
@@ -134,7 +169,12 @@ window.CodyJourneyRoutes={
     "learn-46",
     "learn-48",
     "learn-10",
-    "learn-47"
+    "learn-47",
+    "learn-03",
+    "learn-04",
+    "learn-08",
+    "learn-09",
+    "learn-36"
   ],
   "maker2": [
     "zone-03",
@@ -151,7 +191,12 @@ window.CodyJourneyRoutes={
     "learn-34",
     "learn-49",
     "learn-50",
-    "learn-51"
+    "learn-51",
+    "learn-16",
+    "learn-18",
+    "learn-31",
+    "learn-39",
+    "learn-42"
   ],
   "maker3": [
     "ai-image-workbench",
@@ -168,6 +213,11 @@ window.CodyJourneyRoutes={
     "ai-voice-question-answer",
     "learn-45",
     "learn-47",
-    "learn-34"
+    "learn-34",
+    "learn-10",
+    "learn-14",
+    "learn-44",
+    "learn-46",
+    "learn-48"
   ]
 };

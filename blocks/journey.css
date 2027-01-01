@@ -190,3 +190,42 @@
  #journey .jfeedback strong,#journey .jfeedback small{grid-column:1/-1}
  #journey .jmap button[aria-current=step] .jicon:before{left:-8px;top:50%;transform:translateY(-50%);border:7px solid transparent;border-left:10px solid #064cdd}
 }
+
+/* Season navigation */
+#journey .jseason-heading h2{margin-right:auto}
+#journey .jseason-heading button{font-size:14px;padding:5px 10px}
+#journey .jseasons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:7px 0 12px}
+#journey [data-season=Spring]{--ink:#a72463;--wash:#fff1f6;--scene:url(journey/spring.webp)}
+#journey [data-season=Summer]{--ink:#875301;--wash:#fff8da;--scene:url(journey/meadow.webp)}
+#journey [data-season=Autumn]{--ink:#a1370b;--wash:#ffefe3;--scene:url(journey/autumn.webp)}
+#journey [data-season=Winter]{--ink:#135ba8;--wash:#eaf6ff;--scene:url(journey/winter.webp)}
+#journey .jseason{display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:left;gap:6px 9px;background:var(--wash);color:var(--ink);padding:8px 13px;border:2px solid transparent;box-shadow:none}
+#journey .jseason-icon{font:22px/1 "Segoe UI Emoji",sans-serif}
+#journey .jseason strong{font-size:18px}
+#journey .jseason small{font-size:15px;white-space:nowrap}
+#journey .jseason[aria-pressed=true]{outline:0;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+#journey .jseason:hover{outline:none;border-color:var(--ink)}
+#journey .jseason:focus-visible{outline:3px solid #1438bb;outline-offset:2px}
+#journey .jseason .jtrack{grid-column:1/-1;width:100%;gap:4px}
+#journey .jseason .jtrack span{height:8px;line-height:8px;font-size:0;background:#ffffffce;border:1px solid #1f396438}
+#journey .jseason .jtrack :is(.score1,.score2){background:var(--ink)}
+#journey .jseason .jtrack .score4{background:#fff;color:#b51231;font-size:12px;border-color:#dc3440}
+#journey .jmap[data-season]{background-image:var(--scene);background-color:var(--wash)}
+@media(prefers-reduced-motion:no-preference){
+ #journey .jmap[data-season]{animation:journey-arrive .2s ease-out}
+ @keyframes journey-arrive{from{opacity:.75;transform:translateY(3px)}}
+}
+@media(max-width:850px){
+ #journey .jseasons{gap:5px}
+ #journey .jseason{padding:6px;gap:4px}
+ #journey .jseason-icon{font-size:16px}
+ #journey .jseason strong,#journey .jseason small{font-size:14px}
+}
+@media(max-width:640px){
+ #journey .jseasons{grid-template-columns:repeat(2,minmax(0,1fr));margin:5px 0}
+ #journey .jseason-heading h2{font-size:18px}
+ #journey .jseason-heading>strong{font-size:13px}
+ #journey .jseason .jtrack span{height:5px;line-height:5px}
+ #journey .jseason small{font-size:12px}
+ #journey .jseason .jtrack .score4{font-size:9px}
+}

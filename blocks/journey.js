@@ -41,12 +41,14 @@ window.createJourney = function(dialog, browse) {
   return [pool.slice(0,5),pool.slice(5,10),pool.slice(10)];
  }
  function route(answers,version=105){
-  if(version!==106)return legacyRoute(answers);
   const [role,choice,level]=answers,r=window.CodyJourneyRoutes;
   let key=role===0?'student'+choice:role===3?'maker'+choice:role===1?(choice===1?'teacher':'student3'):(choice===1?'family':'maker1');
   // Younger classroom groups retain age-appropriate activities; teacher tools remain in the catalog.
   if(role===1&&choice===1&&level<2)key='student'+level;
-  const steps=r[key];return [steps.slice(0,5),steps.slice(5,10),steps.slice(10,15)];
+  // Keep the first 15 IDs in place for both stored route formats.
+  const steps=r[key];
+  const first=version===106?[steps.slice(0,5),steps.slice(5,10),steps.slice(10,15)]:legacyRoute(answers);
+  return [...first,steps.slice(15,20)];
  }
  let state=null, catalog={}, account, revision=0, staff={}, busy=false, generation=0;
 
@@ -120,7 +122,7 @@ window.createJourney = function(dialog, browse) {
    document.getElementById('accountButton').click();
   });
   const count=Object.keys(catalog).length;
-  card('explore','Explore examples',count?'Pick any of the '+count+' examples.':'Pick an example to try.',
+  card('explore','Explore examples',count?'Pick any of the '+(count >= 100 ? '100+' : count)+' examples.':'Pick an example to try.',
    signedIn?'Browse all examples':'Browse without signing in',()=>browse(!signedIn));
   root.replaceChildren(header,node('h2','How would you like to explore?'),choices);
   root.querySelector('h2').tabIndex=-1;
@@ -213,10 +215,10 @@ window.createJourney = function(dialog, browse) {
   root.append(foot);
  }
  function title(id){return aliases[id]?.[0]||catalog[id].title.split(' - ').pop();}
+ const seasons=['Spring','Summer','Autumn','Winter'];
+ const symbols=['🌸','☀️','🍁','❄️'];
  const finished=score=>score===1||score===2;
- function progress(items,scores){
-  const done=items.filter(k=>finished(scores[k])).length;
-  const bar=node('div','','jprogress');
+ function progressTrack(items,scores){
   const track=node('div','','jtrack');
   track.setAttribute('role','img');
   track.setAttribute('aria-label',items.map(k=>title(k)+': '+labels[scores[k]||0]).join(', '));
@@ -226,13 +228,19 @@ window.createJourney = function(dialog, browse) {
    segment.title=title(k)+' · '+labels[score];
    track.append(segment);
   }
-  bar.append(node('strong',done+'/'+items.length+' done'),track);
+  return track;
+ }
+ function progress(items,scores){
+  const done=items.filter(k=>finished(scores[k])).length;
+  const bar=node('div','','jprogress');
+  bar.append(node('strong',done+'/'+items.length+' done'),progressTrack(items,scores));
   return bar;
  }
  function review(view){
   head();
   const steps=route(view.answers,view.routeVersion).flat();
-  root.append(node('h2','Review journey'),progress(steps,view.scores));
+  const complete=steps.every(k=>finished(view.scores[k]));
+  root.append(node('h2',complete?'🏆 You completed all four seasons!':'Review journey'),progress(steps,view.scores));
   const list=node('div','','jreview');
   for(const id of steps){
    const status=view.scores[id]||0;
@@ -244,9 +252,9 @@ window.createJourney = function(dialog, browse) {
   generation++;
   head();
   const paths=route(view.answers,view.routeVersion),steps=paths.flat();
-  const index=steps.indexOf(id),chapter=Math.floor(index/5);
+  const index=steps.indexOf(id),season=Math.floor(index/5);
   if(index<0)return root.append(node('p','Journey unavailable.'));
-  const items=paths[chapter];
+  const items=paths[season];
   const select=k=>map(view,student,k);
   const pending=view.pending||[];
   const started=pending.includes(id);
@@ -255,7 +263,7 @@ window.createJourney = function(dialog, browse) {
   async function advance(score){
    const scores=score?{...view.scores,[id]:score}:view.scores;
    const next=steps[index+1];
-   const changes={...view,scores,expanded:view.expanded||index===4};
+   const changes={...view,scores};
    if(score)changes.pending=pending.filter(k=>k!==id);
    // Moving around the map is independent of the account's resume point.
    if(id===view.current&&score){
@@ -263,9 +271,9 @@ window.createJourney = function(dialog, browse) {
     changes.current=view.returnTo||next||reviewTarget||id;
     changes.returnTo=null;
    }
-   if(score||changes.expanded!==view.expanded)await save(changes);
+   if(score)await save(changes);
    if(score&&id===view.current)active.hidden=true;
-   if(last)review(changes);
+   if(last||(score&&steps.every(k=>finished(scores[k]))))review(changes);
    else map(changes,'',score&&view.returnTo&&id===view.current?view.returnTo:next);
   }
   function prompt(){
@@ -276,16 +284,36 @@ window.createJourney = function(dialog, browse) {
    root.replaceChildren(box);
    box.querySelector('button').focus();
   }
-  const top=node('div','','jrow');
-  top.append(node('h2',student||'My CodyNick journey'),node('strong','Chapter '+(chapter+1)+' · Step '+(index%5+1)+' of 5'));
+  const top=node('div','','jrow jseason-heading');
+  const reviewButton=student?button('← Student journeys',()=>report()):button('Review',()=>review(view));
+  top.append(node('h2',student||'My CodyNick journey'),reviewButton,node('strong',seasons[season]+' · Step '+(index%5+1)+' of 5'));
   root.append(top);
   if(student){
    const [role,choice,level]=view.answers;
    const group=role===0?grades[choice]:role===3?interests[choice]:choice===1?grades[level]:'';
    root.append(node('strong',[roles[role],group].filter(Boolean).join(' · ')));
   }
-  root.append(progress(items,view.scores));
+  const tabs=node('div','','jseasons');
+  tabs.setAttribute('role','group');
+  tabs.setAttribute('aria-label','Journey seasons');
+  paths.forEach((path,i)=>{
+   const done=path.filter(k=>finished(view.scores[k])).length;
+   const tab=button('',()=>{
+    if(i===season)return;
+    select(path.includes(view.current)?view.current:path.find(k=>!finished(view.scores[k]))||path[0]);
+    root.querySelector('.jseasons [aria-pressed=true]').focus({preventScroll:true});
+   },'jseason');
+   tab.dataset.season=seasons[i];
+   tab.setAttribute('aria-pressed',String(i===season));
+   tab.setAttribute('aria-label',seasons[i]+', '+done+' of 5 done'+(done===5?', badge earned':''));
+   const icon=node('span',symbols[i],'jseason-icon');
+   icon.setAttribute('aria-hidden','true');
+   tab.append(icon,node('strong',seasons[i]),node('small',(done===5?'🏅 ':'')+done+'/5'),progressTrack(path,view.scores));
+   tabs.append(tab);
+  });
+  root.append(tabs);
   const trail=node('div','','jmap');
+  trail.dataset.season=seasons[season];
   items.forEach((k,i)=>{
    const stop=button('',()=>select(k));
    const image=node('span','','jicon');
@@ -345,13 +373,6 @@ window.createJourney = function(dialog, browse) {
    outcome.forEach((label,i)=>feedback.append(button(label,()=>advance(i+1))));
   }
   row.append(feedback);root.append(row);
-  const footer=node('div','','jrow');
-  if(student)footer.append(button('← Student journeys',()=>report()));
-  if(!student&&view.expanded)footer.append(button('Review',()=>review(view)));
-  if(view.expanded||student||chapter>0){
-   paths.forEach((path,i)=>footer.append(button('Chapter '+(i+1),()=>select(path[0]))));
-  }else footer.append(button('Show all chapters',async()=>{const next={...view,expanded:true};await save(next);map(next,'',id);}));
-  root.append(footer);
  }
  function settings(){
   head();
@@ -419,7 +440,7 @@ window.createJourney = function(dialog, browse) {
   if(s.state){
    const {answers,current,scores}=s.state;
    const step=route(answers,s.state.routeVersion).flat().indexOf(current);
-   line.append(button('Chapter '+(1+Math.floor(step/5))+' · '+(step%5+1)+' · '+(title(current)) ,()=>map(s.state,s.name||s.id)),
+   line.append(button(seasons[Math.floor(step/5)]+' · Step '+(step%5+1)+' · '+(title(current)) ,()=>map(s.state,s.name||s.id)),
     node('small',labels.slice(1).map((v,i)=>v+' '+Object.values(scores).filter(n=>n===i+1).length).join(' · ')+' · '+new Date(s.updated*1000).toLocaleString()));
   }else line.append(node('small','Not started'));
   return line;

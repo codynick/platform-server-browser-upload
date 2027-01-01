@@ -1,4 +1,4 @@
-# CodyNick Portal 3.21.1-ai.107
+# CodyNick Portal 3.21.1-ai.109
 
 Authentication upgrade: see [AUTH_UPGRADE.md](AUTH_UPGRADE.md) for the local ZIP command, permissions, superadmin setup/recovery and test steps. Existing CAS settings and project ownership are preserved.
 
@@ -404,6 +404,16 @@ self-assessments. Choosing **I’m a teacher** during setup only
 personalizes the journey.
 
 ## Revision history
+
+### 3.21.1-ai.109 - Four-season journeys
+
+- Added Spring, Summer, Autumn and Winter tabs with five projects each, seasonal landscapes, progress indicators and completion badges.
+- Kept the first 15 projects in order on existing journeys and added five Winter projects per path. Browsing seasons leaves saved progress intact.
+- Updated student reports to use season names and added a celebration for finishing all 20 projects.
+
+### 3.21.1-ai.108 - Explore examples caption
+
+- The Explore examples card now reads "Pick any of the 100+ examples." The catalog still shows exact counts.
 
 ### 3.21.1-ai.107 - Learning projects and expanded journeys
 

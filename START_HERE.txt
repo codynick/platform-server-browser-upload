@@ -1,3 +1,13 @@
+### 3.21.1-ai.109 - Four-season journeys
+
+- Added Spring, Summer, Autumn and Winter tabs with five projects each, seasonal landscapes, progress indicators and completion badges.
+- Kept the first 15 projects in order on existing journeys and added five Winter projects per path. Browsing seasons leaves saved progress intact.
+- Updated student reports to use season names and added a celebration for finishing all 20 projects.
+
+### 3.21.1-ai.108 - Explore examples caption
+
+- The Explore examples card now reads "Pick any of the 100+ examples." The catalog still shows exact counts.
+
 ### 3.21.1-ai.107 - Learning projects and expanded journeys
 
 - Added 51 paired Blocks and Python projects, bringing the visible catalog to 105. Added butterfly, bear, monster and star appearances.
